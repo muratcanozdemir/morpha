@@ -15,3 +15,10 @@ arrays. Image files need `pip install "morpha[io]"`.
 
 The dtype of an array picks the image class, and `LoadImage` chooses by the
 file's sample type: see the [core](api/core.md) and [io](api/io.md) references.
+
+## Component trees
+
+Filter and segment through a tree of the image's components, described in the
+[hierarchy reference](api/hierarchy.md).
+
+--8<-- "README.md:trees"

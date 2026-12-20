@@ -39,6 +39,7 @@ nav:
       - flatzones: api/flatzones.md
       - frequential: api/frequential.md
       - geometric: api/geometric.md
+      - hierarchy: api/hierarchy.md
       - histogram: api/histogram.md
       - hough: api/hough.md
       - io: api/io.md
