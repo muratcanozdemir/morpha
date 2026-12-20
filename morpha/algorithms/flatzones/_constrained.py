@@ -1,4 +1,4 @@
-"""Constrained connectivity (Soille, 2008) on the 8-connected pixel graph.
+"""Constrained connectivity (Soille, 2008) on the 4- or 8-connected pixel graph.
 
 The (alpha, omega)-connected component of a pixel is its largest alpha'-connected
 component, alpha' <= alpha, whose global range does not exceed omega. The components of
@@ -12,14 +12,17 @@ from itertools import groupby
 
 import numpy as np
 
+from ..._validate import neighbourhood
+
 _OFFSETS = ((1, 0), (0, 1), (1, 1), (-1, 1))
 
 
-def _edges(values: np.ndarray, dissimilarity):
+def _edges(values: np.ndarray, dissimilarity, connectivity: int):
     ydim, xdim = values.shape[:2]
     index = np.arange(ydim * xdim).reshape(ydim, xdim)
     weights, first, second = [], [], []
-    for dx, dy in _OFFSETS:
+    # The first two offsets join 4-neighbours; the diagonals follow.
+    for dx, dy in _OFFSETS[: connectivity // 2]:
         here = (slice(0, ydim - dy), slice(max(0, -dx), xdim - max(0, dx)))
         there = (slice(dy, ydim), slice(max(0, dx), xdim - max(0, -dx)))
         weights.append(dissimilarity(values[here], values[there]).ravel())
@@ -28,7 +31,7 @@ def _edges(values: np.ndarray, dissimilarity):
     return np.concatenate(weights), np.concatenate(first), np.concatenate(second)
 
 
-def constrained_zones(values: np.ndarray, dissimilarity, alpha, leaf, merge):
+def constrained_zones(values: np.ndarray, dissimilarity, alpha, leaf, merge, connectivity=8):
     """Label the (alpha, omega)-connected components of ``values`` (``ydim, xdim[, cdim]``).
 
     ``leaf(i)`` gives the range statistics of pixel ``i`` and ``merge(parts)`` those of a
@@ -38,7 +41,7 @@ def constrained_zones(values: np.ndarray, dissimilarity, alpha, leaf, merge):
     """
     ydim, xdim = values.shape[:2]
     n = ydim * xdim
-    weights, first, second = _edges(values, dissimilarity)
+    weights, first, second = _edges(values, dissimilarity, connectivity)
     keep = np.flatnonzero(weights <= alpha)
     keep = keep[np.argsort(weights[keep], kind="stable")]
 
@@ -108,7 +111,7 @@ def relabel(zones: np.ndarray) -> np.ndarray:
     return lookup[zones]
 
 
-def marginal_zones(values: np.ndarray, alpha: int, omega: int):
+def marginal_zones(values: np.ndarray, alpha: int, omega: int, connectivity: int = 8):
     """Zones of integer ``(ydim, xdim, cdim)`` data: every channel obeys alpha and omega."""
     flat = values.reshape(-1, values.shape[2]).tolist()
 
@@ -120,10 +123,13 @@ def marginal_zones(values: np.ndarray, alpha: int, omega: int):
     def dissimilarity(a, b):
         return np.abs(a - b).max(axis=-1)
 
-    return constrained_zones(values, dissimilarity, alpha, lambda i: (flat[i], flat[i]), merge)
+    neighbourhood(connectivity)
+    return constrained_zones(
+        values, dissimilarity, alpha, lambda i: (flat[i], flat[i]), merge, connectivity
+    )
 
 
-def hue_zones(values: np.ndarray, alpha: float, omega: float):
+def hue_zones(values: np.ndarray, alpha: float, omega: float, connectivity: int = 8):
     """Zones of ``(ydim, xdim)`` hues in [0, 1], with the circular distance."""
     flat = values.ravel().tolist()
 
@@ -147,4 +153,7 @@ def hue_zones(values: np.ndarray, alpha: float, omega: float):
                 bisect.insort(hues, h)
         return hues, spread
 
-    return constrained_zones(values, distance, alpha, lambda i: ([flat[i]], 0.0), merge)
+    neighbourhood(connectivity)
+    return constrained_zones(
+        values, distance, alpha, lambda i: ([flat[i]], 0.0), merge, connectivity
+    )

@@ -2,17 +2,18 @@
 
 from __future__ import annotations
 
+from ..._validate import neighbourhood
 from ..._numerics import Point
 from ...Algorithm import Algorithm
 from ...BooleanImage import BooleanImage
 from ...GlobalException import GlobalException
 from ...Image import Image
-from ...util.Tools import Tools
 
 
 class ConnectedComponents(Algorithm):
     def __init__(self):
         super().__init__()
+        self.connectivity = 8
         self.output: list[list[Point]] | None = None
         self.input: Image | None = None
         self.inputFields = "input"
@@ -25,6 +26,7 @@ class ConnectedComponents(Algorithm):
         self._list2: list[Point] = []
 
     def execute(self) -> None:
+        neighbourhood(self.connectivity)
         if self.input.getCDim() != 1:
             raise GlobalException("Sorry, only mono-channel images for now...")
 
@@ -62,7 +64,7 @@ class ConnectedComponents(Algorithm):
 
             self._temp2.setXYBoolean(x, y, True)
 
-            for n in Tools.N:
+            for n in neighbourhood(self.connectivity):
                 _x = x + n.x
                 _y = y + n.y
                 if (
@@ -83,5 +85,7 @@ class ConnectedComponents(Algorithm):
         return pixels
 
     @staticmethod
-    def invoke(img: Image) -> list[list[Point]]:
-        return ConnectedComponents().preprocess(img)
+    def invoke(img: Image, connectivity: int = 8) -> list[list[Point]]:
+        algorithm = ConnectedComponents()
+        algorithm.connectivity = connectivity
+        return algorithm.preprocess(img)

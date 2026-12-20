@@ -2,21 +2,18 @@
 
 from __future__ import annotations
 
+from ..._validate import neighbourhood
 from ..._numerics import Point
 from ...Algorithm import Algorithm
 from ...BooleanImage import BooleanImage
 from ...GlobalException import GlobalException
 from ...Image import Image
 
-_N = [
-    Point(1, 0), Point(0, 1), Point(-1, 0), Point(0, -1),
-    Point(1, 1), Point(-1, -1), Point(-1, 1), Point(1, -1),
-]  # fmt: skip
-
 
 class ConnectedComponentFromSeed(Algorithm):
     def __init__(self):
         super().__init__()
+        self.connectivity = 8
         self.output: list[Point] | None = None
         self.input: Image | None = None
         self.seed: Point | None = None
@@ -30,6 +27,7 @@ class ConnectedComponentFromSeed(Algorithm):
         self.outputFields = "output"
 
     def execute(self) -> None:
+        neighbourhood(self.connectivity)
         if self.input.getCDim() != 1:
             raise GlobalException("Sorry, only mono-channel images for now...")
         self.xdim = self.input.getXDim()
@@ -69,9 +67,9 @@ class ConnectedComponentFromSeed(Algorithm):
 
             self.temp2.setXYBoolean(x, y, True)
 
-            for i in range(len(_N)):
-                _x = x + _N[i].x
-                _y = y + _N[i].y
+            for n in neighbourhood(self.connectivity):
+                _x = x + n.x
+                _y = y + n.y
                 if _x >= 0 and _x < self.xdim and _y >= 0 and _y < self.ydim:
                     if not self.temp.getXYBoolean(_x, _y):
                         q = img.getXYBoolean(_x, _y)
@@ -89,5 +87,7 @@ class ConnectedComponentFromSeed(Algorithm):
         return pixels
 
     @staticmethod
-    def invoke(img: Image, seed: Point) -> list[Point]:
-        return ConnectedComponentFromSeed().preprocess(img, seed)
+    def invoke(img: Image, seed: Point, connectivity: int = 8) -> list[Point]:
+        algorithm = ConnectedComponentFromSeed()
+        algorithm.connectivity = connectivity
+        return algorithm.preprocess(img, seed)

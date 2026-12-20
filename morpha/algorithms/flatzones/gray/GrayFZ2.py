@@ -2,18 +2,19 @@
 
 from __future__ import annotations
 
+from ...._validate import neighbourhood
 from ...._numerics import Point
 from ....Algorithm import Algorithm
 from ....BooleanImage import BooleanImage
 from ....GlobalException import GlobalException
 from ....Image import Image
 from ....IntegerImage import IntegerImage
-from ....util.Tools import Tools
 
 
 class GrayFZ2(Algorithm):
     def __init__(self):
         super().__init__()
+        self.connectivity = 8
         self.input: Image | None = None
         self.output: list[list[Point]] | None = None
         self.inputFields = "input"
@@ -26,6 +27,7 @@ class GrayFZ2(Algorithm):
         self._temp: BooleanImage | None = None
 
     def execute(self) -> None:
+        neighbourhood(self.connectivity)
         self.xdim = self.input.getXDim()
         self.ydim = self.input.getYDim()
 
@@ -64,7 +66,7 @@ class GrayFZ2(Algorithm):
             p = self.input.getXYByte(x, y)
             self._tempOutput.setXYInt(x, y, label)
 
-            for n in Tools.N:
+            for n in neighbourhood(self.connectivity):
                 _x = x + n.x
                 _y = y + n.y
                 if 0 <= _x < self.xdim and 0 <= _y < self.ydim:
@@ -82,5 +84,7 @@ class GrayFZ2(Algorithm):
             self._temp.setXYBoolean(t.x, t.y, False)
 
     @staticmethod
-    def invoke(img: Image) -> list[list[Point]]:
-        return GrayFZ2().preprocess(img)
+    def invoke(img: Image, connectivity: int = 8) -> list[list[Point]]:
+        algorithm = GrayFZ2()
+        algorithm.connectivity = connectivity
+        return algorithm.preprocess(img)

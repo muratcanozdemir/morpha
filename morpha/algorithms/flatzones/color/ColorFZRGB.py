@@ -2,18 +2,19 @@
 
 from __future__ import annotations
 
+from ...._validate import neighbourhood
 from ...._numerics import Point
 from ....Algorithm import Algorithm
 from ....BooleanImage import BooleanImage
 from ....GlobalException import GlobalException
 from ....Image import Image
 from ....IntegerImage import IntegerImage
-from ....util.Tools import Tools
 
 
 class ColorFZRGB(Algorithm):
     def __init__(self):
         super().__init__()
+        self.connectivity = 8
         self.input: Image | None = None
         self.output: IntegerImage | None = None
         self.inputFields = "input"
@@ -26,6 +27,7 @@ class ColorFZRGB(Algorithm):
         self._temp: BooleanImage | None = None
 
     def execute(self) -> None:
+        neighbourhood(self.connectivity)
         self.xdim = self.input.getXDim()
         self.ydim = self.input.getYDim()
         if self.input.getCDim() != 3:
@@ -61,7 +63,7 @@ class ColorFZRGB(Algorithm):
             p = self.input.getVXYByte(x, y)
             self.output.setXYInt(x, y, label)
 
-            for n in Tools.N:
+            for n in neighbourhood(self.connectivity):
                 _x = x + n.x
                 _y = y + n.y
                 if 0 <= _x < self.xdim and 0 <= _y < self.ydim:
@@ -79,5 +81,7 @@ class ColorFZRGB(Algorithm):
         self._list2.clear()
 
     @staticmethod
-    def invoke(img: Image) -> Image:
-        return ColorFZRGB().preprocess(img)
+    def invoke(img: Image, connectivity: int = 8) -> Image:
+        algorithm = ColorFZRGB()
+        algorithm.connectivity = connectivity
+        return algorithm.preprocess(img)

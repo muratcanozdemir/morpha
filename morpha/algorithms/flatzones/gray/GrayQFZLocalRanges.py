@@ -14,6 +14,7 @@ from .._constrained import marginal_zones
 class GrayQFZLocalRanges(Algorithm):
     def __init__(self):
         super().__init__()
+        self.connectivity = 8
         self.input: Image | None = None
         self.alpha: int | None = None
         self.omega: int | None = None
@@ -28,10 +29,12 @@ class GrayQFZLocalRanges(Algorithm):
             raise GlobalException("Arguments out of range.")
         xdim, ydim = self.input.getXDim(), self.input.getYDim()
         values = self.input.getByteArray().reshape(ydim, xdim, self.input.getCDim()).astype("int64")
-        _, levels = marginal_zones(values, self.alpha, self.omega)
+        _, levels = marginal_zones(values, self.alpha, self.omega, self.connectivity)
         self.output = ByteImage(self.input, False)
         self.output.setByteArray(levels.ravel())
 
     @staticmethod
-    def invoke(img: Image, alpha: int, omega: int) -> Image:
-        return GrayQFZLocalRanges().preprocess(img, alpha, omega)
+    def invoke(img: Image, alpha: int, omega: int, connectivity: int = 8) -> Image:
+        algorithm = GrayQFZLocalRanges()
+        algorithm.connectivity = connectivity
+        return algorithm.preprocess(img, alpha, omega)

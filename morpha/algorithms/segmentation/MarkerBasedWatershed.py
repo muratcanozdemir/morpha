@@ -6,6 +6,7 @@ import heapq
 
 import numpy as np
 
+from ..._validate import neighbourhood
 from ...Algorithm import Algorithm
 from ...Image import Image
 from ...IntegerImage import IntegerImage
@@ -14,6 +15,7 @@ from ...IntegerImage import IntegerImage
 class MarkerBasedWatershed(Algorithm):
     def __init__(self):
         super().__init__()
+        self.connectivity = 8
         self.inputImage: Image | None = None
         self.outputImage: Image | None = None
         self.connexity4 = False
@@ -28,7 +30,8 @@ class MarkerBasedWatershed(Algorithm):
         )
         levels = self.inputImage.getByteArray().reshape(ydim, xdim, cdim)
         steps = [(-1, -1), (0, -1), (1, -1), (-1, 0), (1, 0), (-1, 1), (0, 1), (1, 1)]
-        if self.connexity4:
+        neighbourhood(self.connectivity)
+        if self.connectivity == 4 or self.connexity4:
             steps = [(dx, dy) for dx, dy in steps if dx == 0 or dy == 0]
         labels = np.zeros((ydim, xdim, cdim), dtype=np.int64)
 
@@ -71,5 +74,7 @@ class MarkerBasedWatershed(Algorithm):
         self.outputImage.setIntArray(labels.reshape(-1))
 
     @staticmethod
-    def invoke(input: Image) -> Image:
-        return MarkerBasedWatershed().preprocess(input)
+    def invoke(input: Image, connectivity: int = 8) -> Image:
+        algorithm = MarkerBasedWatershed()
+        algorithm.connectivity = connectivity
+        return algorithm.preprocess(input)

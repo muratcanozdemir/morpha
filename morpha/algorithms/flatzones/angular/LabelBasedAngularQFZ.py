@@ -12,6 +12,7 @@ from ..gray.GrayQFZ import GrayQFZ
 class LabelBasedAngularQFZ(Algorithm):
     def __init__(self):
         super().__init__()
+        self.connectivity = 8
         self.input: Image | None = None
         self.output: Image | None = None
         self.alpha: int | None = None
@@ -29,8 +30,10 @@ class LabelBasedAngularQFZ(Algorithm):
             raise GlobalException("Arguments out of range.")
 
         dist = Hue2Distance.invoke(self.input.getChannel(0), self.refHue)
-        self.output = GrayQFZ.invoke(dist, self.alpha, self.omega)
+        self.output = GrayQFZ.invoke(dist, self.alpha, self.omega, self.connectivity)
 
     @staticmethod
-    def invoke(img: Image, alpha: int, omega: int, refHue: float) -> Image:
-        return LabelBasedAngularQFZ().preprocess(img, alpha, omega, refHue)
+    def invoke(img: Image, alpha: int, omega: int, refHue: float, connectivity: int = 8) -> Image:
+        algorithm = LabelBasedAngularQFZ()
+        algorithm.connectivity = connectivity
+        return algorithm.preprocess(img, alpha, omega, refHue)
