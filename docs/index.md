@@ -3,15 +3,11 @@
 Mathematical morphology, flat zones, segmentation,
 colour, shape, texture and statistics for Python, with a few hot loops in Rust.
 
-!!! warning "Not on PyPI"
-    The `morpha` project on PyPI is an unrelated tool. Do not `pip install morpha`.
-
-Install from GitHub. This compiles the extension, so it needs a
-[Rust toolchain](https://rustup.rs/):
-
 ```sh
-pip install "morpha @ git+https://github.com/muratcanozdemir/morpha"
+pip install morpha
 ```
+
+See [Installation](installation.md) for other ways to install.
 
 | | |
 |---|---|
@@ -19,6 +15,7 @@ pip install "morpha @ git+https://github.com/muratcanozdemir/morpha"
 | License | MIT |
 | Source | [GitHub](https://github.com/muratcanozdemir/morpha) |
 | Issues | [Tracker](https://github.com/muratcanozdemir/morpha/issues) |
+| PyPI | [morpha](https://pypi.org/project/morpha/) |
 | Releases | [GitHub releases](https://github.com/muratcanozdemir/morpha/releases) |
 
 ## Contents
