@@ -7,6 +7,8 @@ References:
 
 from __future__ import annotations
 
+import numpy as np
+
 from ......_validate import requireByteRange
 from ......_numerics import Point, trunc_div, trunc_mod
 from ......Algorithm import Algorithm
@@ -162,18 +164,18 @@ class MaxTree(Algorithm):
 
     @staticmethod
     def tree2Image(root: Node, xdim: int, ydim: int) -> Image:
-        img = ByteImage(xdim, ydim, 1)
-        img.fill(0)
-        MaxTree._fillImage(img, root)
-        return img
-
-    @staticmethod
-    def _fillImage(img: Image, node: Node | None) -> None:
-        if node is not None:
+        # A node's pixels include its subtree's, so children are written after it.
+        values = [0] * (xdim * ydim)
+        stack = [] if root is None else [root]
+        while stack:
+            node = stack.pop()
+            level = node.level
             for p in node.pixels:
-                img.setXYByte(p.x, p.y, node.level)
-            for childNode in node.children:
-                MaxTree._fillImage(img, childNode)
+                values[p.x + xdim * p.y] = level
+            stack.extend(reversed(node.children))
+        img = ByteImage(xdim, ydim, 1)
+        img.setByteArray(np.array(values, dtype=np.int64))
+        return img
 
     @staticmethod
     def invoke(image: Image) -> Node:

@@ -9,6 +9,9 @@ from __future__ import annotations
 
 from collections import deque
 
+import numpy as np
+
+from ... import _accel
 from ..._validate import requireByteRange
 from ..._numerics import Point
 from ...Algorithm import Algorithm
@@ -40,7 +43,14 @@ class Watershed(Algorithm):
 
         self.output = IntegerImage(self.xDim, self.yDim, self.cDim)
         self.output.fill(INIT)
+        native = _accel.native
         for c in range(self.cDim):
+            if native is not None:
+                levels = self.input.getByteArray()[c :: self.cDim].astype(np.uint8)
+                result = native.watershed_channel(levels.tobytes(), self.xDim, self.yDim, 8)
+                self.output.getPixels()[c :: self.cDim] = np.frombuffer(result, dtype="<i4")
+                continue
+
             flag = False
 
             fifo = deque()
