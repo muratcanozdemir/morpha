@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._validate import requireByteRange
 from ..._numerics import fdiv_arr
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
@@ -25,6 +26,7 @@ class BIC(Algorithm):
         self.outputFields = "output"
 
     def execute(self) -> None:
+        requireByteRange(self.input)
         xdim = self.input.getXDim()
         ydim = self.input.getYDim()
         cdim = self.input.getCDim()

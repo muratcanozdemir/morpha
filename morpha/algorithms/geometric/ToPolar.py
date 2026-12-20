@@ -6,6 +6,7 @@ import numpy as np
 
 from ..._numerics import det_cos_arr, det_sin_arr, trunc_div, trunc_int32_arr
 from ...Algorithm import Algorithm
+from ...GlobalException import GlobalException
 from ...Image import Image
 
 
@@ -23,6 +24,9 @@ class ToPolar(Algorithm):
         ydim = self.input.getYDim()
 
         diagonal = trunc_div(self.input.getDiagonal(), 2)
+
+        if diagonal < 1:
+            raise GlobalException("The image is too small for polar coordinates")
 
         self.output = self.input.newInstance(360, diagonal, cdim)
 

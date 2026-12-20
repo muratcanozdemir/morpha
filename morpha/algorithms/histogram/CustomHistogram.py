@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from ..._validate import requireAtLeast
+from ..._validate import requireAtLeast, requireByteRange
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -21,6 +21,7 @@ class CustomHistogram(Algorithm):
         self.outputFields = "output"
 
     def execute(self) -> None:
+        requireByteRange(self.inputImage)
         xdim = self.inputImage.getXDim()
         ydim = self.inputImage.getYDim()
         cdim = self.inputImage.getCDim()

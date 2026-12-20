@@ -23,13 +23,15 @@ class LoadFLO(Algorithm):
     def execute(self) -> None:
         with open(self.path, "rb") as file:
             data = file.read()
-        if self._bytes2Float(data, 0) != 202021.25:
+        if len(data) < 12 or self._bytes2Float(data, 0) != 202021.25:
             raise GlobalException("Sanity check failed")
 
         width = self._bytes2Integer(data, 4)
         height = self._bytes2Integer(data, 8)
         if width <= 0 or height <= 0:
             raise GlobalException("Invalid image size")
+        if len(data) != 12 + 8 * width * height:
+            raise GlobalException("The file length does not match the image size")
 
         self.output = DoubleImage(width, height, 1)
         self.output.fill(0.0)

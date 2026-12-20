@@ -14,3 +14,9 @@
   that touch the exact hull from outside.
 - `DistanceTransform`, `FeatureTransform` and other byte-valued distances
   saturate at 255.
+- Label images are single-channel `IntegerImage`s.
+- Histograms, max-tree filters and `Watershed` read pixels as bytes, so a
+  `DoubleImage` outside [0, 1] raises. Rescale it first.
+- The vectorial reconstructions, `MLambdaLeveling` and `PCA` raise on NaN.
+- Some normalised features are NaN when there is nothing to normalise by, such
+  as for an all-black image.

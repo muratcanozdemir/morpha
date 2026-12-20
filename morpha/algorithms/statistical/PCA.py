@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._validate import requireNoNaN
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
 from ...Image import Image
@@ -21,6 +22,7 @@ class PCA(Algorithm):
         self.outputFields = "output, eigenvectors, eigenvalues, mean"
 
     def execute(self) -> None:
+        requireNoNaN(self.input)
         cdim, xdim, ydim = self.input.getCDim(), self.input.getXDim(), self.input.getYDim()
         if cdim == 1:
             self.output = self.input.newInstance(True)

@@ -24,6 +24,8 @@ class Seg2Image(Algorithm):
                 for line in file:
                     line = line.rstrip("\n").rstrip("\r")
                     tags = line.split()
+                    if not tags:
+                        continue
                     if tags[0] == "width":
                         width = int(tags[1])
                     elif tags[0] == "height":
@@ -42,11 +44,16 @@ class Seg2Image(Algorithm):
                 for line in file:
                     line = line.rstrip("\n").rstrip("\r")
                     tags = line.split()
+                    if not tags:
+                        continue
 
                     segmentId = int(tags[0])
                     row = int(tags[1])
                     col1 = int(tags[2])
                     col2 = int(tags[3])
+
+                    if not (0 <= row < height and 0 <= col1 <= col2 < width):
+                        raise GlobalException("A run lies outside the image")
 
                     for x in range(col1, col2 + 1):
                         self.output.setXYInt(x, row, segmentId)
@@ -54,6 +61,8 @@ class Seg2Image(Algorithm):
 
                 if cnt != width * height:
                     raise GlobalException("Missing pixel value(s)!")
+        except GlobalException:
+            raise
         except Exception as e:
             raise GlobalException("Something wrong has happened...") from e
 

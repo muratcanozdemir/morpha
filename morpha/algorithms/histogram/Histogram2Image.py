@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from ...Algorithm import Algorithm
+from ...GlobalException import GlobalException
 from ...BooleanImage import BooleanImage
 from ...Image import Image
 
@@ -16,6 +17,8 @@ class Histogram2Image(Algorithm):
         self.outputFields = "output"
 
     def execute(self) -> None:
+        if len(self.histo) == 0 or len(self.histo) % 256:
+            raise GlobalException("Expected 256 bins per channel")
         cdim = len(self.histo) // 256
         height = 256
 

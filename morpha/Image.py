@@ -125,7 +125,7 @@ class Image(ABC):
             Tools.cmpr(abs(round_half_up(x) - x), 0.0) == 0
             and Tools.cmpr(abs(round_half_up(y) - y), 0.0) == 0
         ):
-            return self.getXYCDouble(int(x), int(y), c)
+            return self.getXYCDouble(int(round_half_up(x)), int(round_half_up(y)), c)
 
         import math
 
@@ -170,15 +170,22 @@ class Image(ABC):
         if not 0 <= c < self.cdim:
             raise GlobalException(f"No channel {c} in an image with {self.cdim} channel(s)")
         output = self.newInstanceDims(self.xdim, self.ydim, 1)
-        for x in range(self.xdim):
-            for y in range(self.ydim):
-                output.setXYDouble(x, y, self.getXYCDouble(x, y, c))
+        # Storage to storage: a round trip through another view can change values.
+        output._pixels[:] = self._pixels[c :: self.cdim]
         return output
 
     def setChannel(self, img: "Image", c: int) -> None:
+        """Replace channel ``c`` with a single-channel image of the same width and height."""
+        if not 0 <= c < self.cdim:
+            raise GlobalException(f"No channel {c} in an image with {self.cdim} channel(s)")
+        if (img.xdim, img.ydim, img.cdim) != (self.xdim, self.ydim, 1):
+            raise GlobalException("Expected a single-channel image of the same width and height")
+        if img._DTYPE == self._DTYPE:
+            self._pixels[c :: self.cdim] = img._pixels
+            return
         for x in range(self.xdim):
             for y in range(self.ydim):
-                self.setXYCByte(x, y, c, img.getXYByte(x, y))
+                self.setXYCDouble(x, y, c, img.getXYDouble(x, y))
 
     # ------------------------------------------------------------------ Construction.
     @abstractmethod

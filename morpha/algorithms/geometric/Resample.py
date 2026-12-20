@@ -38,6 +38,9 @@ class Resample(Algorithm):
         newXdim = trunc_int32(xdim * self.ratioX)
         newYdim = trunc_int32(ydim * self.ratioY)
 
+        if newXdim < 1 or newYdim < 1:
+            raise GlobalException("The ratios leave an empty image")
+
         self.output = self.input.newInstance(newXdim, newYdim, cdim)
 
         X = np.arange(newXdim, dtype=np.float64)[None, :]
