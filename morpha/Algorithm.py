@@ -2,18 +2,70 @@
 
 Subclasses name their inputs and outputs in ``inputFields`` and ``outputFields``; ``preprocess``
 binds the inputs, runs ``execute`` and returns the output.
+
+Each subclass's static ``invoke`` also takes NumPy arrays where it takes images, converting them
+as ``from_numpy`` does; if it was given one, the images it returns come back as arrays.
 """
 
 from __future__ import annotations
 
+import functools
+import inspect
 from abc import ABC, abstractmethod
+
+import numpy as np
 
 from ._numerics import split_fields
 from .GlobalException import GlobalException
+from .Image import Image
+
+_IMAGE_ANNOTATIONS = {"Image", "BooleanImage", "ByteImage", "DoubleImage", "IntegerImage"}
+
+
+def _toArrays(result):
+    if isinstance(result, Image):
+        return result.to_numpy()
+    if isinstance(result, (list, tuple)):
+        return type(result)(_toArrays(item) for item in result)
+    return result
+
+
+def _acceptingArrays(invoke):
+    signature = inspect.signature(invoke)
+    images = [
+        name
+        for name, parameter in signature.parameters.items()
+        if str(parameter.annotation).split(" |")[0].strip("'") in _IMAGE_ANNOTATIONS
+    ]
+
+    @functools.wraps(invoke)
+    def wrapper(*args, **kwargs):
+        if not any(isinstance(value, np.ndarray) for value in (*args, *kwargs.values())):
+            return invoke(*args, **kwargs)
+
+        from ._interop import from_numpy
+
+        bound = signature.bind(*args, **kwargs)
+        converted = False
+        for name in images:
+            value = bound.arguments.get(name)
+            if isinstance(value, np.ndarray):
+                bound.arguments[name] = from_numpy(value)
+                converted = True
+        result = invoke(*bound.args, **bound.kwargs)
+        return _toArrays(result) if converted else result
+
+    return wrapper
 
 
 class Algorithm(ABC):
     """Abstract base class for all algorithms."""
+
+    def __init_subclass__(cls, **kwargs):
+        super().__init_subclass__(**kwargs)
+        invoke = cls.__dict__.get("invoke")
+        if isinstance(invoke, staticmethod):
+            cls.invoke = staticmethod(_acceptingArrays(invoke.__func__))
 
     def __init__(self):
         self.inputFields = ""
