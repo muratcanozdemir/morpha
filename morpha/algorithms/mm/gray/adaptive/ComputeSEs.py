@@ -1,6 +1,10 @@
 """Morphological amoebas (Lerallut, Decenciere and Meyer). A step costs
 ``1 + floor(|difference of grey levels| / 4)``; the start pixel counts 1 and paths may not
 exceed ``size // 2``.
+
+References:
+
+- Lerallut, Decenciere and Meyer (2007), https://doi.org/10.1016/j.imavis.2006.04.018
 """
 
 from __future__ import annotations

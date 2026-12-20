@@ -1,4 +1,9 @@
-"""The 32 Zernike moments of orders 3 to 10."""
+"""The 32 Zernike moments of orders 3 to 10.
+
+References:
+
+- Teague (1980), https://doi.org/10.1364/JOSA.70.000920
+"""
 
 from __future__ import annotations
 

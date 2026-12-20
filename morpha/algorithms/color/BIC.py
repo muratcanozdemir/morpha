@@ -1,5 +1,9 @@
 """Border/interior pixel classification: two 64-colour histograms, one for pixels whose
 4-neighbours share their colour and one for the rest.
+
+References:
+
+- Stehling, Nascimento and Falcao (2002), https://doi.org/10.1145/584792.584812
 """
 
 from __future__ import annotations

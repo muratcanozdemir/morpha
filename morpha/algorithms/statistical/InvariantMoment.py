@@ -1,4 +1,9 @@
-"""Hu's seven moment invariants (orders 1 to 7) and the third-order skew invariant (8)."""
+"""Hu's seven moment invariants (orders 1 to 7) and the third-order skew invariant (8).
+
+References:
+
+- Hu (1962), https://doi.org/10.1109/TIT.1962.1057692
+"""
 
 from __future__ import annotations
 

@@ -1,4 +1,9 @@
-"""(alpha, omega)-connected components (Soille, 2008) of a grey-level image."""
+"""(alpha, omega)-connected components (Soille, 2008) of a grey-level image.
+
+References:
+
+- Soille (2008), https://doi.org/10.1109/TPAMI.2007.70817
+"""
 
 from __future__ import annotations
 

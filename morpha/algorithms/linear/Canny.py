@@ -1,4 +1,9 @@
-"""Canny edge detector."""
+"""Canny edge detector.
+
+References:
+
+- Canny (1986), https://doi.org/10.1109/TPAMI.1986.4767851
+"""
 
 from __future__ import annotations
 

@@ -1,4 +1,10 @@
-"""Hierarchical watershed (Cousty and Najman, 2011) from attribute extinction values."""
+"""Hierarchical watershed (Cousty and Najman, 2011) from attribute extinction values.
+
+References:
+
+- Cousty and Najman (2011), https://doi.org/10.1007/978-3-642-21569-8_24
+- Najman and Schmitt (1996), https://doi.org/10.1109/34.546254
+"""
 
 from __future__ import annotations
 

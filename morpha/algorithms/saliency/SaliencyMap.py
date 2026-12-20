@@ -1,5 +1,9 @@
 """Multi-scale saliency: the L*a*b* distance of each pixel from its surroundings (Achanta et al.),
 averaged over quasi-flat zones.
+
+References:
+
+- Achanta, Hemami, Estrada and Susstrunk (2009), https://doi.org/10.1109/CVPR.2009.5206596
 """
 
 from __future__ import annotations

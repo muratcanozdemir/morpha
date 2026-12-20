@@ -1,4 +1,9 @@
-"""Ratios of a valuation after openings and closings with horizontal segments."""
+"""Ratios of a valuation after openings and closings with horizontal segments.
+
+References:
+
+- Maragos (1989), https://doi.org/10.1109/34.192465
+"""
 
 from __future__ import annotations
 

@@ -1,5 +1,9 @@
 """Colour structure descriptor over 64 RGB colours: for each colour, the fraction of 8x8
 window positions that contain it.
+
+References:
+
+- Manjunath, Ohm, Vasudevan and Yamada (2001), https://doi.org/10.1109/76.927424
 """
 
 from __future__ import annotations

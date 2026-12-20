@@ -1,5 +1,9 @@
 """Attribute opening for a non-increasing criterion, with the direct, subtractive, min or max
 filtering rule (Salembier et al.; Urbach et al.).
+
+References:
+
+- Breen and Jones (1996), https://doi.org/10.1006/cviu.1996.0066
 """
 
 from __future__ import annotations

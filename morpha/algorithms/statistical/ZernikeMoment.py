@@ -1,5 +1,9 @@
 """Magnitude of the Zernike moment (n, m) over the disc circumscribing a mono-channel image,
 normalised by the total intensity.
+
+References:
+
+- Teague (1980), https://doi.org/10.1364/JOSA.70.000920
 """
 
 from __future__ import annotations
