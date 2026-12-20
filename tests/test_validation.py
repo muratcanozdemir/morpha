@@ -1,12 +1,19 @@
 """Inputs an algorithm cannot handle raise GlobalException, not an internal error."""
 
 import importlib
+import struct
 
 import numpy as np
 import pytest
 
-from morpha import BooleanImage, ByteImage, DoubleImage, GlobalException, IntegerImage, from_numpy
+from morpha import BooleanImage, ByteImage, DoubleImage, GlobalException, IntegerImage, Point, from_numpy
+from morpha.algorithms.geometric import Crop, Resample, ToPolar
+from morpha.algorithms.histogram import Equalization, Histogram, Histogram2Image
 from morpha.algorithms.histogram.CustomHistogram import CustomHistogram
+from morpha.algorithms.io import LoadFLO, LoadRAW
+from morpha.algorithms.mm.gray.connected.maxtree import MaxTree
+from morpha.algorithms.mm.multi.geo import MReconstructionByDilation
+from morpha.algorithms.segmentation import LabelsToMeanValue, OtsuThreshold, Seg2Image, Watershed
 from morpha.algorithms.linear.Gabor import Gabor
 from morpha.algorithms.linear.RotationInvariantGabor import RotationInvariantGabor
 from morpha.algorithms.mm.gray.GLambdaLeveling import GLambdaLeveling
@@ -128,3 +135,99 @@ def test_second_image_must_have_the_same_dimensions(other):
 def test_out_of_range_arguments_are_rejected(call):
     with pytest.raises(GlobalException):
         call(ByteImage(8, 8))
+
+
+@pytest.mark.parametrize(
+    "invoke",
+    [
+        lambda img: Histogram.invoke(img, False),
+        OtsuThreshold.invoke,
+        Equalization.invoke,
+        MaxTree.invoke,
+        Watershed.invoke,
+    ],
+)
+def test_values_outside_the_byte_range(invoke):
+    with pytest.raises(GlobalException, match="byte range"):
+        invoke(from_numpy(np.array([[-0.5, 0.25], [0.75, 1.5]])))
+
+
+def test_reconstruction_rejects_nan_instead_of_looping():
+    image = from_numpy(np.array([[0.0, np.nan], [0.0, 0.0]]))
+    with pytest.raises(GlobalException, match="NaN"):
+        MReconstructionByDilation.invoke(image, FlatSE.square(3), image, Lexico())
+
+
+@pytest.mark.parametrize("labels", [np.zeros((2, 2)), np.zeros((2, 2, 3), np.int32)])
+def test_label_images_must_be_single_channel_integers(labels):
+    with pytest.raises(GlobalException, match="label image"):
+        LabelsToMeanValue.invoke(from_numpy(labels), from_numpy(np.zeros((2, 2))))
+
+
+def test_negative_and_large_labels():
+    labels = from_numpy(np.array([[-7, -7], [2**31 - 1, 2**31 - 1]], np.int32))
+    image = from_numpy(np.array([[0.0, 1.0], [0.25, 0.75]]))
+    means = LabelsToMeanValue.invoke(labels, image).to_numpy()
+    assert means.tolist() == [[0.5, 0.5], [0.5, 0.5]]
+
+
+def test_get_channel_keeps_integer_values():
+    values = np.array([[-2560, -5], [65535, 2**31 - 1]], np.int32)
+    assert np.array_equal(from_numpy(values).getChannel(0).to_numpy(), values)
+
+
+def test_set_channel_keeps_double_values_and_checks_its_arguments():
+    image, channel = DoubleImage(2, 2, 3), from_numpy(np.full((2, 2), 0.5))
+    image.setChannel(channel, 1)
+    assert image.to_numpy()[0, 0].tolist() == [0.0, 0.5, 0.0]
+    with pytest.raises(GlobalException):
+        image.setChannel(channel, -1)
+    with pytest.raises(GlobalException):
+        image.setChannel(DoubleImage(3, 2), 0)
+
+
+def test_interpolated_read_just_below_a_pixel():
+    image = from_numpy(np.arange(9.0).reshape(3, 3))
+    assert image.pgetXYCDouble(1 - 1e-9, 0, 0) == 1.0
+
+
+@pytest.mark.parametrize(
+    "invoke",
+    [
+        lambda img: Resample.invoke(img, 0.1, 1.0, 0),
+        ToPolar.invoke,
+        lambda img: Crop.invoke(img, Point(0, 0), Point(0, 1)),
+    ],
+)
+def test_empty_outputs(invoke):
+    with pytest.raises(GlobalException):
+        invoke(ByteImage(1, 1))
+
+
+def test_histogram_to_image_needs_whole_channels():
+    with pytest.raises(GlobalException):
+        Histogram2Image.invoke([1.0] * 255)
+
+
+@pytest.mark.parametrize(
+    "reader, content",
+    [
+        (LoadRAW, b"1,2\n3,300\n"),
+        (LoadRAW, b"1,x\n"),
+        (LoadFLO, struct.pack("<fii", 202021.25, 2, 1) + bytes(8)),
+        (LoadFLO, struct.pack("<fii", 202021.25, 1, 1) + bytes(16)),
+        (LoadFLO, b"PIEH"),
+        (Seg2Image, b"width 2\nheight 2\ndata\n0 0 0 2\n1 1 1 1\n"),
+    ],
+)
+def test_damaged_files(tmp_path, reader, content):
+    path = tmp_path / "file"
+    path.write_bytes(content)
+    with pytest.raises(GlobalException):
+        reader.invoke(str(path))
+
+
+def test_seg_file_with_blank_lines(tmp_path):
+    path = tmp_path / "file.seg"
+    path.write_text("width 2\nheight 1\ndata\n3 0 0 1\n\n")
+    assert Seg2Image.invoke(str(path)).to_numpy().tolist() == [[3, 3]]

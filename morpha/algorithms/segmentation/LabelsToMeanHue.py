@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 
 from ..._numerics import det_atan2_arr, det_cos_arr, det_sin_arr
-from ..._validate import requireLabels
+from ..._validate import requireLabels, requireSameDimensions
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -29,10 +29,13 @@ class LabelsToMeanHue(Algorithm):
             raise GlobalException("The input and label images must be mono-channel!")
 
         requireLabels(self.labelImage)
+        requireSameDimensions(self.labelImage, self.original)
         self.output = self.original.newInstance(False)
 
         labelsArr = self.labelImage.getIntArray().reshape(yDim, xDim).T.ravel()
-        nLabels = int(labelsArr.max()) + 1 if labelsArr.size else 0
+        # Renumber from 0, so negative or very large labels cost no extra memory.
+        values, labelsArr = np.unique(labelsArr, return_inverse=True)
+        nLabels = values.size
 
         angles = self.original.getDoubleArray().reshape(yDim, xDim).T.ravel() * np.pi * 2.0
         sinSums = np.bincount(labelsArr, weights=det_sin_arr(angles), minlength=nLabels)

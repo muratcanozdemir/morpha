@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._validate import requireByteRange
 from ...Algorithm import Algorithm
 from ...Image import Image
 
@@ -18,6 +19,7 @@ class Histogram(Algorithm):
         self.outputFields = "output"
 
     def execute(self) -> None:
+        requireByteRange(self.inputImage)
         xdim = self.inputImage.getXDim()
         ydim = self.inputImage.getYDim()
         cdim = self.inputImage.getCDim()

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._validate import requireByteRange
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -24,6 +25,7 @@ class ColorStructureRGB64(Algorithm):
         self.outputFields = "output"
 
     def execute(self) -> None:
+        requireByteRange(self.input)
         cdim = self.input.getCDim()
         if cdim != 3:
             raise GlobalException("Why is the input not in color ?")

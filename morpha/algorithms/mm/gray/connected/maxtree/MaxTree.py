@@ -7,6 +7,7 @@ References:
 
 from __future__ import annotations
 
+from ......_validate import requireByteRange
 from ......_numerics import Point, trunc_div, trunc_mod
 from ......Algorithm import Algorithm
 from ......ByteImage import ByteImage
@@ -39,6 +40,7 @@ class MaxTree(Algorithm):
         self.ydim = 0
 
     def execute(self) -> None:
+        requireByteRange(self.input)
         if self.input.getCDim() != 1:
             raise GlobalException("Only grayscale images for now")
         self.xdim = self.input.getXDim()

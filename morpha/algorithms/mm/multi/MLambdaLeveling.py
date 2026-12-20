@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from ...._validate import requireSameDimensions
+from ...._validate import requireNoNaN, requireSameDimensions
 from ....Algorithm import Algorithm
 from ....GlobalException import GlobalException
 from ....Image import Image
@@ -30,6 +30,7 @@ class MLambdaLeveling(Algorithm):
         self._pixelArray: list | None = None
 
     def execute(self) -> None:
+        requireNoNaN(self.input, self.marker)
         self.xdim = self.input.getXDim()
         self.ydim = self.input.getYDim()
         if self.lambda_ < 0 or self.lambda_ > 254:

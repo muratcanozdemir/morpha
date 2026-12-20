@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from ....._validate import requireNoNaN
 from .....Algorithm import Algorithm
 from .....Image import Image
 from .....util.ordering import AlgebraicOrdering
@@ -22,6 +23,7 @@ class MReconstructionByDilation(Algorithm):
         self.outputFields = "output"
 
     def execute(self) -> None:
+        requireNoNaN(self.input, self.mask)
         self.output = self.input
         while True:
             tmp = self.output

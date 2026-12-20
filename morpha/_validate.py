@@ -6,12 +6,29 @@ import numpy as np
 
 from .GlobalException import GlobalException
 from .Image import Image
+from .IntegerImage import IntegerImage
 
 
 def requireLabels(img: Image) -> None:
-    """Raise unless ``img`` can be read as integer labels."""
-    if not hasattr(img, "getIntArray"):
-        raise GlobalException(f"Expected a label image (IntegerImage), got {type(img).__name__}")
+    """Raise unless ``img`` is a single-channel ``IntegerImage``."""
+    if not isinstance(img, IntegerImage) or img.getCDim() != 1:
+        raise GlobalException(
+            f"Expected a single-channel label image (IntegerImage), got {type(img).__name__} "
+            f"with {img.getCDim()} channel(s)"
+        )
+
+
+def requireByteRange(img: Image) -> None:
+    """Raise unless every pixel of ``img`` reads as a byte, from 0 to 255."""
+    values = img.getByteArray()
+    if values.size and (values.min() < 0 or values.max() > 255):
+        raise GlobalException("Pixel values are outside the byte range ([0, 1] for a DoubleImage)")
+
+
+def requireNoNaN(*images: Image) -> None:
+    """Raise if a pixel is NaN, which no ordering can place."""
+    if any(np.isnan(img.getDoubleArray()).any() for img in images):
+        raise GlobalException("The image holds NaN values")
 
 
 def requireQuantisedHSY(pixels: np.ndarray, levels: tuple[int, int, int], source: str) -> None:

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from collections import deque
 
+from ..._validate import requireByteRange
 from ..._numerics import Point
 from ...Algorithm import Algorithm
 from ...Image import Image
@@ -32,6 +33,7 @@ class Watershed(Algorithm):
         self.outputFields = "output"
 
     def execute(self) -> None:
+        requireByteRange(self.input)
         self.xDim = self.input.getXDim()
         self.yDim = self.input.getYDim()
         self.cDim = self.input.getCDim()

@@ -41,6 +41,9 @@ class Crop(Algorithm):
         downRightX = max(self.p1.x, self.p2.x)
         downRightY = max(self.p1.y, self.p2.y)
 
+        if upLeftX == downRightX or upLeftY == downRightY:
+            raise GlobalException("Error: the rectangle is empty")
+
         self.output = self.input.newInstance(downRightX - upLeftX, downRightY - upLeftY, cdim)
 
         src = self.input.getDoubleArray().reshape(ydim, xdim, cdim)
