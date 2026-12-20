@@ -299,6 +299,25 @@ class Image(ABC):
     def setBooleanArray(self, a: np.ndarray) -> None:
         """Bulk equivalent of ``setBoolean(i, a[i])`` for every i."""
 
+    # ------------------------------------------------------------------ NumPy.
+    @abstractmethod
+    def _values(self) -> np.ndarray:
+        """Flat copy of the pixel values in the class's own dtype."""
+
+    def to_numpy(self) -> np.ndarray:
+        """A copy of the pixels, shaped ``(height, width)`` for one channel and
+        ``(height, width, channels)`` otherwise. The dtype is ``bool``,
+        ``uint8``, ``int32`` or ``float64`` according to the image class.
+        """
+        shape = (self.ydim, self.xdim) if self.cdim == 1 else (self.ydim, self.xdim, self.cdim)
+        return self._values().reshape(shape)
+
+    def __array__(self, dtype=None, copy=None) -> np.ndarray:
+        if copy is False:
+            raise ValueError("converting an image to an array always copies")
+        array = self.to_numpy()
+        return array if dtype is None else array.astype(dtype, copy=False)
+
     def view3d(self) -> np.ndarray:
         """Storage reshaped to ``[y][x][c]``, matching the index formula."""
         return self._pixels.reshape(self.ydim, self.xdim, self.cdim)

@@ -1,3 +1,4 @@
+from ._interop import from_numpy
 from ._numerics import Point
 from .Algorithm import Algorithm
 from .BooleanImage import BooleanImage
@@ -16,4 +17,5 @@ __all__ = [
     "Image",
     "IntegerImage",
     "Point",
+    "from_numpy",
 ]

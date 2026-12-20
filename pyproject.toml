@@ -44,6 +44,10 @@ classifiers = [
 ]
 dependencies = ["numpy>=2.0"]
 
+[project.optional-dependencies]
+# PNG, JPEG, TIFF and other image files (morpha.algorithms.io).
+io = ["pillow>=11"]
+
 [project.urls]
 Documentation = "https://muratcanozdemir.github.io/morpha/"
 Repository = "https://github.com/muratcanozdemir/morpha"
@@ -60,6 +64,7 @@ test = [
     # Reference implementations for tests/test_ground_truth_*.py, which are
     # skipped where these have no wheels.
     "higra>=0.6.13; python_version < '3.15' and (platform_machine == 'x86_64' or platform_machine == 'AMD64' or platform_machine == 'arm64')",
+    "pillow>=11; python_version < '3.15'",
     "scikit-image>=0.26; python_version < '3.15'",
     "scipy>=1.16; python_version < '3.15'",
 ]

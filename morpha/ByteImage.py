@@ -41,6 +41,9 @@ class ByteImage(Image):
     def newInstanceDims(self, xdim: int, ydim: int, cdim: int) -> Image:
         return ByteImage(xdim, ydim, cdim)
 
+    def _values(self) -> np.ndarray:
+        return self.getByteArray().astype(np.uint8)
+
     # ------------------------------------------------------------------
     def fillDouble(self, p: float) -> None:
         self._pixels[:] = wrap_int8(round_half_up(255.0 * p + -128.0))

@@ -16,6 +16,12 @@ pip install "morpha @ git+https://github.com/muratcanozdemir/morpha"
 
 Each [release](https://github.com/muratcanozdemir/morpha/releases) also carries the same sdist and wheels.
 
+Reading and writing image files (PNG, JPEG, TIFF, ...) needs Pillow:
+
+```sh
+pip install "morpha[io]"
+```
+
 ## Environment variables
 
 | Variable | Effect |

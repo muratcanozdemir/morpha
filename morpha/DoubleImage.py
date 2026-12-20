@@ -58,6 +58,9 @@ class DoubleImage(Image):
     def newInstanceDims(self, xdim: int, ydim: int, cdim: int) -> Image:
         return DoubleImage(xdim, ydim, cdim)
 
+    def _values(self) -> np.ndarray:
+        return self._pixels.copy()
+
     # ------------------------------------------------------------------
     def fillDouble(self, p: float) -> None:
         self._pixels[:] = p
