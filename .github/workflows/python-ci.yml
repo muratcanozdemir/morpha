@@ -90,6 +90,9 @@ jobs:
         env:
           MORPHA_REQUIRE_NATIVE: ${{ matrix.impl == 'native' && '1' || '' }}
           MORPHA_PURE_PYTHON: ${{ matrix.impl == 'pure' && '1' || '' }}
+          # The scikit-image/SciPy/Higra comparisons must not skip where those
+          # libraries have wheels (not yet on 3.15).
+          MORPHA_REQUIRE_GROUND_TRUTH: ${{ matrix.python != '3.15' && '1' || '' }}
         run: uv run --locked --group test pytest -q --cov=morpha --cov-report=term-missing
 
   # Platform wheels + sdist, each installed and re-tested (shared with

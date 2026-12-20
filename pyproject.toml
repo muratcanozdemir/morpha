@@ -54,7 +54,15 @@ Changelog = "https://github.com/muratcanozdemir/morpha/blob/main/CHANGELOG.md"
 # published package's metadata, unlike the old `[test]`/`[lint]` extras.
 # `uv sync` installs the `dev` group by default.
 [dependency-groups]
-test = ["pytest>=9.2", "pytest-cov>=7.1"]
+test = [
+    "pytest>=9.2",
+    "pytest-cov>=7.1",
+    # Reference implementations for tests/test_ground_truth_*.py, which are
+    # skipped where these have no wheels.
+    "higra>=0.6.13; python_version < '3.15' and (platform_machine == 'x86_64' or platform_machine == 'AMD64' or platform_machine == 'arm64')",
+    "scikit-image>=0.26; python_version < '3.15'",
+    "scipy>=1.16; python_version < '3.15'",
+]
 lint = ["ruff>=0.17"]
 docs = ["zensical>=0.1.7", "mkdocstrings-python>=2.0"]
 dev = [{ include-group = "test" }, { include-group = "lint" }]
@@ -91,17 +99,8 @@ filterwarnings = ["error::RuntimeWarning"]
 source = ["morpha"]
 
 [tool.coverage.report]
-# No --cov-fail-under is set (deliberately, not an oversight): the baseline
-# is ~84% line coverage, but a meaningful chunk of the gap is legitimately
-# hard to hit -- defensive branches that are
-# provably dead for any in-range input (the many `else: print("sorun var
-# ...")` debug branches across the HSY conversion family, for instance),
-# and error/exception paths. Picking a number without separating "real gap"
-# from "structurally unreachable" would either fail the build on code that
-# can't be tested, or be set low enough to be meaningless. Run
-# `pytest --cov=morpha --cov-report=term-missing` to see the current report
-# before deciding on a threshold, package-by-package rather than one
-# repo-wide number.
+# No --cov-fail-under: run `pytest --cov=morpha --cov-report=term-missing` to see
+# the current report.
 
 [tool.ruff]
 line-length = 100
