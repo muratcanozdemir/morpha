@@ -74,6 +74,24 @@ print(img.getXDim(), img.getYDim(), np.array_equal(img.to_numpy(), pixels))  # 4
 ```
 <!-- --8<-- [end:io] -->
 
+Every `invoke` also takes arrays directly, and then returns arrays:
+
+<!-- --8<-- [start:arrays] -->
+```python
+import numpy as np
+from morpha.algorithms.mm.gray import GDilation
+from morpha.util.se.FlatSE import FlatSE
+
+pixels = np.zeros((5, 7), dtype=np.uint8)
+pixels[2, 3] = 200
+
+print(GDilation.invoke(pixels, FlatSE.square(3)).sum())  # 1800
+```
+<!-- --8<-- [end:arrays] -->
+
+The dtype is read as by `from_numpy`: pass 16-bit intensities as floats, such as
+`array / 65535`.
+
 ## Component trees
 
 `morpha.algorithms.hierarchy` builds max-trees, min-trees, trees of shapes,
