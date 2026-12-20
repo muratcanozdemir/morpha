@@ -1,10 +1,3 @@
-"""This test replays exactly the same sequence of operations in Python and asserts bit-exact
-agreement -- doubles are compared by their IEEE-754 bit pattern, not by tolerance, because
-the failure modes being guarded against (round-half-even instead of round-half-up, an
-unbiased byte store, a non-wrapping shift) produce values that are close enough to survive
-any reasonable epsilon.
-"""
-
 from __future__ import annotations
 
 import struct
@@ -18,25 +11,86 @@ GOLDEN = Path(__file__).parent / "goldens" / "core.txt"
 
 TYPES = ["ByteImage", "BooleanImage", "IntegerImage", "DoubleImage"]
 
-BYTE_VALS = [0, 1, 2, 63, 64, 127, 128, 129, 200, 254, 255,
-             256, 257, -1, -2, -128, -129, 300, 1000, -1000]
+BYTE_VALS = [
+    0,
+    1,
+    2,
+    63,
+    64,
+    127,
+    128,
+    129,
+    200,
+    254,
+    255,
+    256,
+    257,
+    -1,
+    -2,
+    -128,
+    -129,
+    300,
+    1000,
+    -1000,
+]
 
-INT_VALS = [0, 1, -1, 255, 256, 65536, 1 << 24, (1 << 24) - 1,
-            -(1 << 24), 2147483647, -2147483648,
-            2147483646, -2147483647,
-            123456789, -123456789]
+INT_VALS = [
+    0,
+    1,
+    -1,
+    255,
+    256,
+    65536,
+    1 << 24,
+    (1 << 24) - 1,
+    -(1 << 24),
+    2147483647,
+    -2147483648,
+    2147483646,
+    -2147483647,
+    123456789,
+    -123456789,
+]
 
-DBL_VALS = [0.0, 1.0, 0.5, 0.25, 0.75, -0.0, -1.0, 2.0, -2.0,
-            0.1, 0.2, 0.3, 1.0 / 3.0, 2.0 / 3.0,
-            1.0 / 255.0, 2.0 / 255.0, 127.0 / 255.0, 128.0 / 255.0,
-            254.0 / 255.0, 0.5 / 255.0, 1.5 / 255.0, 2.5 / 255.0,
-            0.49999999999999994, 1e-300, 1e300, -1e300,
-            0.0019607843137254902, 0.5019607843137255]
+DBL_VALS = [
+    0.0,
+    1.0,
+    0.5,
+    0.25,
+    0.75,
+    -0.0,
+    -1.0,
+    2.0,
+    -2.0,
+    0.1,
+    0.2,
+    0.3,
+    1.0 / 3.0,
+    2.0 / 3.0,
+    1.0 / 255.0,
+    2.0 / 255.0,
+    127.0 / 255.0,
+    128.0 / 255.0,
+    254.0 / 255.0,
+    0.5 / 255.0,
+    1.5 / 255.0,
+    2.5 / 255.0,
+    0.49999999999999994,
+    1e-300,
+    1e300,
+    -1e300,
+    0.0019607843137254902,
+    0.5019607843137255,
+]
 
 
 def fresh(t: str) -> Image:
-    return {"ByteImage": ByteImage, "BooleanImage": BooleanImage,
-            "IntegerImage": IntegerImage, "DoubleImage": DoubleImage}[t](1, 1, 1)
+    return {
+        "ByteImage": ByteImage,
+        "BooleanImage": BooleanImage,
+        "IntegerImage": IntegerImage,
+        "DoubleImage": DoubleImage,
+    }[t](1, 1, 1)
 
 
 def parse_double(s: str) -> float:
@@ -130,32 +184,50 @@ def generate() -> list[tuple]:
         for y in range(4):
             for x in range(3):
                 for c in range(2):
-                    row(t, "index", f"{x},{y},{c}",
-                        (img.getXYCBoolean(x, y, c), img.getXYCByte(x, y, c),
-                         img.getXYCInt(x, y, c), img.getXYCDouble(x, y, c)))
+                    row(
+                        t,
+                        "index",
+                        f"{x},{y},{c}",
+                        (
+                            img.getXYCBoolean(x, y, c),
+                            img.getXYCByte(x, y, c),
+                            img.getXYCInt(x, y, c),
+                            img.getXYCDouble(x, y, c),
+                        ),
+                    )
 
     for t in TYPES:
         img = fresh(t).newInstance(5, 5, 1)
         for y in range(5):
             for x in range(5):
                 img.setXYByte(x, y, (x * 5 + y) * 7 % 256)
-        row(t, "helpers", "-",
-            (img.getSize(), img.getDiagonal(), img.isEmpty(0), img.isFull(0)))
-        row(t, "maximum", "-",
-            (img.getXYCMaximum(0).x, img.getXYCMaximum(0).y,
-             img.getXYCMinimum(0).x, img.getXYCMinimum(0).y))
+        row(t, "helpers", "-", (img.getSize(), img.getDiagonal(), img.isEmpty(0), img.isFull(0)))
+        row(
+            t,
+            "maximum",
+            "-",
+            (
+                img.getXYCMaximum(0).x,
+                img.getXYCMaximum(0).y,
+                img.getXYCMinimum(0).x,
+                img.getXYCMinimum(0).y,
+            ),
+        )
 
     d = DoubleImage(3, 1, 1)
     d.setXYDouble(0, 0, -1e250)
     d.setXYDouble(1, 0, -1e200)
     d.setXYDouble(2, 0, -1e100)
-    row("DoubleImage", "maxSentinel", "-",
-        (d.getXYCMaximum(0).x, d.getXYCMaximum(0).y, 0, 0.0))
+    row("DoubleImage", "maxSentinel", "-", (d.getXYCMaximum(0).x, d.getXYCMaximum(0).y, 0, 0.0))
     d2 = DoubleImage(3, 1, 1)
     for i in range(3):
         d2.setXYDouble(i, 0, -1e35)
-    row("DoubleImage", "maxSentinelBelow", "-",
-        (d2.getXYCMaximum(0).x, d2.getXYCMaximum(0).y, 0, 0.0))
+    row(
+        "DoubleImage",
+        "maxSentinelBelow",
+        "-",
+        (d2.getXYCMaximum(0).x, d2.getXYCMaximum(0).y, 0, 0.0),
+    )
 
     d = DoubleImage(4, 4, 1)
     for y in range(4):
@@ -164,19 +236,26 @@ def generate() -> list[tuple]:
     coords = [0.0, 0.5, 1.25, 2.75, 3.0, 2.999999]
     for px in coords:
         for py in coords:
-            row("DoubleImage", "pget", (px, py),
-                (False, 0, 0, d.pgetXYCDouble(px, py, 0)))
+            row("DoubleImage", "pget", (px, py), (False, 0, 0, d.pgetXYCDouble(px, py, 0)))
 
     for src in TYPES:
         a = fresh(src).newInstance(2, 2, 1)
         for i in range(4):
             a.setByte(i, i * 60)
         for dst in TYPES:
-            b = {"ByteImage": ByteImage, "BooleanImage": BooleanImage,
-                 "IntegerImage": IntegerImage, "DoubleImage": DoubleImage}[dst](a, True)
+            b = {
+                "ByteImage": ByteImage,
+                "BooleanImage": BooleanImage,
+                "IntegerImage": IntegerImage,
+                "DoubleImage": DoubleImage,
+            }[dst](a, True)
             for i in range(4):
-                row(f"{src}->{dst}", "copy", str(i),
-                    (b.getBoolean(i), b.getByte(i), b.getInt(i), b.getDouble(i)))
+                row(
+                    f"{src}->{dst}",
+                    "copy",
+                    str(i),
+                    (b.getBoolean(i), b.getByte(i), b.getInt(i), b.getDouble(i)),
+                )
 
     for t in TYPES:
         img = fresh(t).newInstance(2, 2, 3)
@@ -190,9 +269,17 @@ def generate() -> list[tuple]:
             ch = img.getChannel(c)
             for y in range(2):
                 for x in range(2):
-                    row(t, "getChannel", f"{c}:{x},{y}",
-                        (ch.getXYBoolean(x, y), ch.getXYByte(x, y),
-                         ch.getXYInt(x, y), ch.getXYDouble(x, y)))
+                    row(
+                        t,
+                        "getChannel",
+                        f"{c}:{x},{y}",
+                        (
+                            ch.getXYBoolean(x, y),
+                            ch.getXYByte(x, y),
+                            ch.getXYInt(x, y),
+                            ch.getXYDouble(x, y),
+                        ),
+                    )
 
     return rows
 
@@ -225,12 +312,12 @@ def test_core_matches_golden():
         ):
             if not cells_agree(g_cell, a_cell):
                 failures.append(
-                    f"line {n} {g_type}.{g_op}({g_arg}) col{col}: "
-                    f"got={a_cell!r} want={g_cell}"
+                    f"line {n} {g_type}.{g_op}({g_arg}) col{col}: got={a_cell!r} want={g_cell}"
                 )
 
     assert not failures, (
         f"{len(failures)} of {len(golden)} golden rows differ:"
-        f"\n  " + "\n  ".join(failures[:40])
+        f"\n  "
+        + "\n  ".join(failures[:40])
         + (f"\n  ... and {len(failures) - 40} more" if len(failures) > 40 else "")
     )

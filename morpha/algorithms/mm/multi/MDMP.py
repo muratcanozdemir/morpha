@@ -1,14 +1,6 @@
-"""The vectorial Differential Morphological Profile -- ``size`` steps of erosion-based
-reconstruction (closing-side response, at output indices ``[size, 2*size)``) and ``size``
-steps of dilation-based reconstruction (opening-side response, at output indices ``[0,
-size)``), each step's contribution being the absolute difference from the previous step's
-reconstruction. Fixed to a ``FlatSE.cross(3)`` structuring element and
-``MFastReconstruction``'s FIFO-based reconstruction, unlike the ``mm.gray`` DMP family.
-"""
+"""Differential morphological profile by reconstruction, for a vector ordering."""
 
 from __future__ import annotations
-
-import traceback
 
 from ....Algorithm import Algorithm
 from ....GlobalException import GlobalException
@@ -62,9 +54,5 @@ class MDMP(Algorithm):
             previous = current
 
     @staticmethod
-    def invoke(image: Image, size: int, or_: AlgebraicOrdering) -> list[Image | None] | None:
-        try:
-            return MDMP().preprocess(image, size, or_)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, size: int, or_: AlgebraicOrdering) -> list[Image | None]:
+        return MDMP().preprocess(image, size, or_)

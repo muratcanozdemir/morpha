@@ -1,11 +1,8 @@
-"""Erode the input by one step, then clamp it back to the mask (``max(erode, mask)``)."""
+"""One erosion step limited by a mask."""
 
 from __future__ import annotations
 
-import traceback
-
 from .....Algorithm import Algorithm
-from .....GlobalException import GlobalException
 from .....Image import Image
 from .....util.se import FlatSE
 from ....arithmetic.Maximum import Maximum
@@ -26,9 +23,5 @@ class GGeodesicErosion(Algorithm):
         self.output = Maximum.invoke(GErosion.invoke(self.inputImage, self.se), self.mask)
 
     @staticmethod
-    def invoke(image: Image, se: FlatSE, mask: Image) -> Image | None:
-        try:
-            return GGeodesicErosion().preprocess(image, se, mask)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, se: FlatSE, mask: Image) -> Image:
+        return GGeodesicErosion().preprocess(image, se, mask)

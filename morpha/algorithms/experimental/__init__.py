@@ -1,4 +1,4 @@
-"""The ``morpha.algorithms.experimental`` package."""
+"""Experimental operators."""
 
 from .AreaLimits import AreaLimits
 from .Weird import Weird

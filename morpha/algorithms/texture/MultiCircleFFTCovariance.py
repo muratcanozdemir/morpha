@@ -1,18 +1,8 @@
-"""Opens/ closes a mono-channel image with a growing circular SE (``FlatSE.circle((i-1)*step +
-1)`` for ``i`` in ``1..len``), FFTs the result, and records ``howManyCircles``
-concentric-ring volumes of the FFT magnitude (``Tools.circularVolume``) per scale, each
-normalised by the corresponding ring's volume in the unfiltered input's own FFT.
-
-``output`` layout: ``[opening rows (len) ++ closing rows (len)]``, each row
-``howManyCircles`` wide -- index ``(i-1)*howManyCircles + j`` for openings,
-``howManyCircles*len + (i-1)*howManyCircles + j`` for closings.
-"""
+"""Volumes of rings of the spectrum after filtering with circles."""
 
 from __future__ import annotations
 
-import traceback
-
-from ..._numerics import jdiv
+from ..._numerics import fdiv
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
 from ...GlobalException import GlobalException
@@ -55,7 +45,7 @@ class MultiCircleFFTCovariance(Algorithm):
 
             fft = FFT.invoke(tmp, True, 2)
             for j in range(self.howManyCircles):
-                self.output[(i - 1) * self.howManyCircles + j] = jdiv(
+                self.output[(i - 1) * self.howManyCircles + j] = fdiv(
                     Tools.circularVolume(fft[0], 0, j, self.howManyCircles), originalValues[j]
                 )
 
@@ -63,18 +53,10 @@ class MultiCircleFFTCovariance(Algorithm):
 
             fft = FFT.invoke(tmp, True, 2)
             for j in range(self.howManyCircles):
-                self.output[
-                    self.howManyCircles * self.len + (i - 1) * self.howManyCircles + j
-                ] = jdiv(
-                    Tools.circularVolume(fft[0], 0, j, self.howManyCircles), originalValues[j]
+                self.output[self.howManyCircles * self.len + (i - 1) * self.howManyCircles + j] = (
+                    fdiv(Tools.circularVolume(fft[0], 0, j, self.howManyCircles), originalValues[j])
                 )
 
     @staticmethod
-    def invoke(
-        image: Image, length: int, step: int, howManyCircles: int
-    ) -> list[float] | None:
-        try:
-            return MultiCircleFFTCovariance().preprocess(image, length, step, howManyCircles)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, length: int, step: int, howManyCircles: int) -> list[float]:
+        return MultiCircleFFTCovariance().preprocess(image, length, step, howManyCircles)

@@ -1,4 +1,4 @@
-"""The ``morpha.algorithms.flatzones.angular`` package."""
+"""Quasi-flat zones of angular (hue) data."""
 
 from .AngularQFZ import AngularQFZ
 from .AngularQFZ2 import AngularQFZ2

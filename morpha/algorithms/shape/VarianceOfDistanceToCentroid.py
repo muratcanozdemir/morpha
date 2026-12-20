@@ -1,12 +1,8 @@
-"""The intensity-weighted variance of each pixel's distance to the image centroid around
-``MeanDistanceToCentroid``.
-"""
+"""Intensity-weighted variance of the distance to the centroid."""
 
 from __future__ import annotations
 
-import traceback
-
-from ..._numerics import jdiv
+from ..._numerics import fdiv
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -38,15 +34,13 @@ class VarianceOfDistanceToCentroid(Algorithm):
             for x in range(xdim):
                 tmpDist = Distance.EuclideanDistance(x, y, centroid.x, centroid.y)
                 self.output += (
-                    self.input.getXYDouble(x, y) * (meanDistance - tmpDist) * (meanDistance - tmpDist)
+                    self.input.getXYDouble(x, y)
+                    * (meanDistance - tmpDist)
+                    * (meanDistance - tmpDist)
                 )
 
-        self.output = jdiv(self.output, Tools.volume(self.input, 0))
+        self.output = fdiv(self.output, Tools.volume(self.input, 0))
 
     @staticmethod
-    def invoke(img: Image) -> float | None:
-        try:
-            return VarianceOfDistanceToCentroid().preprocess(img)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(img: Image) -> float:
+        return VarianceOfDistanceToCentroid().preprocess(img)

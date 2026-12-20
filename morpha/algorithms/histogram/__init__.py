@@ -1,4 +1,4 @@
-"""The ``morpha.algorithms.histogram`` package."""
+"""Histograms and histogram-based transforms."""
 
 from .ContrastStretch import ContrastStretch
 from .CustomHistogram import CustomHistogram

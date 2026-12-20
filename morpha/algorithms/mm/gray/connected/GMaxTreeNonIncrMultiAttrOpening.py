@@ -1,11 +1,6 @@
-"""The multichannel analogue of ``GMaxTreeNonIncrAttrOpening``, but only the ``MAX``
-(post-order cascading) strategy is implemented here -- passing any other
-``filteringStrategy`` raises "Invalid filtering strategy".
-"""
+"""Max-rule attribute opening with the tree built on one channel."""
 
 from __future__ import annotations
-
-import traceback
 
 from .....Algorithm import Algorithm
 from .....GlobalException import GlobalException
@@ -58,9 +53,5 @@ class GMaxTreeNonIncrMultiAttrOpening(Algorithm):
         return node
 
     @staticmethod
-    def invoke(image: Image, channel: int, c: Attribute) -> Image | None:
-        try:
-            return GMaxTreeNonIncrMultiAttrOpening().preprocess(image, channel, c, None)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, channel: int, c: Attribute) -> Image:
+        return GMaxTreeNonIncrMultiAttrOpening().preprocess(image, channel, c, None)

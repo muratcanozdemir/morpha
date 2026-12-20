@@ -1,14 +1,6 @@
-"""Quantizes a mono-channel image to 32 levels (``byte // 8``), then at 8 growing
-circular-opening/closing scales (radius ``2i-1`` for ``i`` in ``1..8``) records a 32-bin
-normalised histogram of the result.
-
-``output`` layout: ``[opening histograms (8*32) ++ closing histograms
-(8*32)]``, each scale's 32-bin histogram contiguous.
-"""
+"""32-bin histograms of openings and closings at eight scales."""
 
 from __future__ import annotations
-
-import traceback
 
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
@@ -56,9 +48,5 @@ class MultiResolutionHistogram(Algorithm):
                 self.output[SCALES * BINS + (i - 1) * BINS + j] = histo[j]
 
     @staticmethod
-    def invoke(image: Image) -> list[float] | None:
-        try:
-            return MultiResolutionHistogram().preprocess(image)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image) -> list[float]:
+        return MultiResolutionHistogram().preprocess(image)

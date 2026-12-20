@@ -1,15 +1,8 @@
-"""Population standard deviation of a mono-channel image (divides by ``size``, not ``size -
-1``).
-
-Vectorized the same way as ``Variance``: ``(p - mean) ** 2`` computed
-elementwise, then reduced with ``np.cumsum(...)[-1]`` to preserve the
-exact left-to-right summation order before the final ``sqrt``.
-"""
+"""Population standard deviation of a mono-channel image."""
 
 from __future__ import annotations
 
 import math
-import traceback
 
 import numpy as np
 
@@ -41,9 +34,5 @@ class SDev(Algorithm):
         self.output = math.sqrt(sdev / size)
 
     @staticmethod
-    def invoke(img: Image) -> float | None:
-        try:
-            return SDev().preprocess(img)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(img: Image) -> float:
+        return SDev().preprocess(img)

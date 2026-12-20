@@ -1,20 +1,8 @@
-"""An area-opening/ closing granulometry curve. For ``len`` increasing area thresholds (``i *
-step`` for ``i`` in ``1..len``), applies ``GAreaOpening``/ ``GAreaClosing`` and records a
-per-channel valuation of the result, normalised by the valuation of the unfiltered input --
-10 possible valuations (raw volume, several statistical moments, and FFT-domain variants of
-each, all sharing the same switch with ``CircularGranulometry``, which differs only in
-*which* opening/closing it granulometrizes with).
-
-``output`` is laid out as ``[channel][opening curve (len) ++ closing curve
-(len)]``, flattened -- index ``c * len * 2 + i`` for openings, ``c * len *
-2 + len + i`` for closings.
-"""
+"""Ratios of a valuation after area openings and closings of increasing size."""
 
 from __future__ import annotations
 
-import traceback
-
-from ..._numerics import jdiv
+from ..._numerics import fdiv
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
 from ...GlobalException import GlobalException
@@ -63,17 +51,18 @@ class AreaGranulometry(Algorithm):
         for i in range(1, self.len + 1):
             tmp = GAreaOpening.invoke(self.input, i * self.step)
             for c in range(cdim):
-                self.output[c * self.len * 2 + i - 1] = jdiv(
+                self.output[c * self.len * 2 + i - 1] = fdiv(
                     self._valuation(tmp, c), originalValues[c]
                 )
 
             tmp = GAreaClosing.invoke(self.input, i * self.step)
             for c in range(cdim):
-                self.output[c * self.len * 2 + self.len + i - 1] = jdiv(
+                self.output[c * self.len * 2 + self.len + i - 1] = fdiv(
                     self._valuation(tmp, c), originalValues[c]
                 )
 
     def _valuation(self, img: Image, channel: int) -> float:
+        img, channel = img.getChannel(channel), 0
         if self.valuation == VOLUME:
             return Tools.volume(img, channel)
         if self.valuation == VARIANCE:
@@ -101,9 +90,5 @@ class AreaGranulometry(Algorithm):
         raise GlobalException("Invalid valuation type")
 
     @staticmethod
-    def invoke(image: Image, length: int, step: int, valuation: int) -> list[float] | None:
-        try:
-            return AreaGranulometry().preprocess(image, length, step, valuation)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, length: int, step: int, valuation: int) -> list[float]:
+        return AreaGranulometry().preprocess(image, length, step, valuation)

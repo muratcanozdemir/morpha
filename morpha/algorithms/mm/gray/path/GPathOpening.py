@@ -1,18 +1,10 @@
-"""Grayscale path opening via 256 binary thresholds, exactly the same pattern
-as ``GAreaOpening``/``mm.gray.connected``: at each level ``t``, the
-binary path-opened threshold set is written into the output wherever it's
-still True, so higher thresholds (processed later) overwrite lower ones and
-each pixel ends up at the highest surviving threshold.
-"""
+"""Grey-level path opening by threshold decomposition."""
 
 from __future__ import annotations
-
-import traceback
 
 import numpy as np
 
 from .....Algorithm import Algorithm
-from .....GlobalException import GlobalException
 from .....Image import Image
 from ....segmentation.Threshold import Threshold
 from ...binary.path.BPathOpening import BPathOpening
@@ -32,10 +24,7 @@ class GPathOpening(Algorithm):
     def execute(self) -> None:
         self.output = self.input.newInstance(False)
         self.output.fill(0)
-        # Vectorized equivalent of the per-pixel ``setByte`` overwrite below
-        # -- see ``GAreaOpening.execute`` for the identical pattern and
-        # reasoning (fancy-index mask assignment in threshold order in
-        # place of the Python ``for p`` loop, later ``t`` still winning).
+        # Threshold decomposition: the highest level at which a pixel survives wins.
         out = np.zeros(self.output.size(), dtype=np.int64)
         for t in range(1, 256):
             stackLevel = Threshold.invoke(self.input, _BYTE_TO_DOUBLE * t)
@@ -46,9 +35,5 @@ class GPathOpening(Algorithm):
         self.output.setByteArray(out)
 
     @staticmethod
-    def invoke(image: Image, length: int) -> Image | None:
-        try:
-            return GPathOpening().preprocess(image, length)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, length: int) -> Image:
+        return GPathOpening().preprocess(image, length)

@@ -1,11 +1,8 @@
-"""``GMaxTreeIncrMultiAttrOpening`` of the inverted image, inverted back."""
+"""As ``GMaxTreeIncrAttrClosing``, with the tree built on one channel."""
 
 from __future__ import annotations
 
-import traceback
-
 from .....Algorithm import Algorithm
-from .....GlobalException import GlobalException
 from .....Image import Image
 from ....point.Inversion import Inversion
 from .attribute.Attribute import Attribute
@@ -24,13 +21,11 @@ class GMaxTreeIncrMultiAttrClosing(Algorithm):
 
     def execute(self) -> None:
         self.output = Inversion.invoke(
-            GMaxTreeIncrMultiAttrOpening.invoke(Inversion.invoke(self.input), self.channel, self.crit)
+            GMaxTreeIncrMultiAttrOpening.invoke(
+                Inversion.invoke(self.input), self.channel, self.crit
+            )
         )
 
     @staticmethod
-    def invoke(image: Image, channel: int, c: Attribute) -> Image | None:
-        try:
-            return GMaxTreeIncrMultiAttrClosing().preprocess(image, channel, c)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, channel: int, c: Attribute) -> Image:
+        return GMaxTreeIncrMultiAttrClosing().preprocess(image, channel, c)

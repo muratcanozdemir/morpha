@@ -1,10 +1,6 @@
-"""Dilation by a per-pixel adaptive structuring element (``se[x][y]``, from ``ComputeSEs``)
-rather than one fixed SE for the whole image.
-"""
+"""Adaptive dilation."""
 
 from __future__ import annotations
-
-import traceback
 
 import numpy as np
 
@@ -39,27 +35,9 @@ class ADilation(Algorithm):
         self._executeGeneral()
 
     def _executeGeneral(self) -> None:
-        """Vectorized equivalent of the per-pixel ``_getMax`` scan below.
-
-        Unlike ``GDilation``, every pixel has its *own* SE
-        (``self.se[x][y]``), so there's no single offset that applies
-        uniformly across the whole image -- the shift-and-reduce trick used
-        elsewhere in ``mm/gray`` doesn't directly apply. What's still
-        vectorizable is the coordinate-index dimension: pad every pixel's
-        coordinate list out to the longest one in the image
-        (``maxCoords``), so ``coords[x][y][k]`` is defined (with a validity
-        mask marking padding) for every pixel at once, then process one
-        coordinate slot ``k`` at a time across the whole image with
-        per-pixel (rather than uniform) offset arrays and fancy indexing.
-        This still pays one Python-level pass over every pixel to gather
-        each one's coordinate list (unavoidable -- ``self.se`` is a plain
-        Python list of per-pixel ``FlatSE`` objects, not something NumPy can
-        read in bulk), but moves the O(coords) inner scan -- the dominant
-        cost for any reasonably sized adaptive SE -- out of Python.
-
-        The running maximum uses ``candidate > result`` + ``np.where``, not
-        ``np.maximum``, so a NaN candidate is skipped rather than
-        propagated -- see ``GDilation._executeGeneral``'s docstring."""
+        """Every pixel has its own SE, so the coordinate lists are padded to the longest one and
+        one coordinate slot is processed at a time across the whole image. NaN samples are skipped.
+        """
         img = self.input.getDoubleArray().reshape(self.ydim, self.xdim)
 
         coordLists = [
@@ -99,26 +77,6 @@ class ADilation(Algorithm):
             result = np.where(result > -DOUBLE_MAX_VALUE, result, img)
         self.output.setDoubleArray(result.reshape(-1))
 
-    def _executeGeneralScalar(self) -> None:
-        for x in range(self.xdim):
-            for y in range(self.ydim):
-                self.output.setXYDouble(x, y, self._getMax(self.input, x, y, self.se[x][y].getCoords()))
-
-    def _getMax(self, img: Image, x: int, y: int, coords) -> float:
-        maximum = -DOUBLE_MAX_VALUE
-        for p in coords:
-            _x = x - p.x
-            _y = y - p.y
-            if 0 <= _x < self.xdim and 0 <= _y < self.ydim:
-                v = img.getXYDouble(_x, _y)
-                if v > maximum:
-                    maximum = v
-        return maximum if maximum > -DOUBLE_MAX_VALUE else img.getXYDouble(x, y)
-
     @staticmethod
-    def invoke(image: Image, se: list[list[FlatSE]]) -> Image | None:
-        try:
-            return ADilation().preprocess(image, se)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, se: list[list[FlatSE]]) -> Image:
+        return ADilation().preprocess(image, se)

@@ -1,11 +1,8 @@
-"""``GAreaOpening`` of the inverted image, inverted back."""
+"""Area closing."""
 
 from __future__ import annotations
 
-import traceback
-
 from .....Algorithm import Algorithm
-from .....GlobalException import GlobalException
 from .....Image import Image
 from ....point.Inversion import Inversion
 from .GAreaOpening import GAreaOpening
@@ -24,9 +21,5 @@ class GAreaClosing(Algorithm):
         self.output = Inversion.invoke(GAreaOpening.invoke(Inversion.invoke(self.input), self.area))
 
     @staticmethod
-    def invoke(image: Image, area: int) -> Image | None:
-        try:
-            return GAreaClosing().preprocess(image, area)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, area: int) -> Image:
+        return GAreaClosing().preprocess(image, area)

@@ -1,16 +1,8 @@
-"""At ``scales`` growing Gabor filter sizes (``i*60/scales + 1`` for ``i`` in ``1..scales``,
-both width and height), applies ``linear.RotationInvariantGabor`` over 6 fixed orientations
-(0 to 5pi/6 in pi/6 steps) and records the mean/stddev of the result per scale.
-
-``output`` layout: ``[mean_1, sdev_1, mean_2, sdev_2, ...]``, interleaved
-per scale (index ``2*(i-1)`` / ``2*(i-1)+1``).
-"""
+"""Mean and standard deviation of rotation-invariant Gabor responses at several scales."""
 
 from __future__ import annotations
 
-import traceback
-
-from ..._numerics import idiv
+from ..._numerics import trunc_div
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -45,7 +37,7 @@ class RotationInvariantGaborFeatures(Algorithm):
 
         self.output = [0.0] * (self.scales * 2)
         for i in range(1, self.scales + 1):
-            dim = idiv(i * 60, self.scales) + 1
+            dim = trunc_div(i * 60, self.scales) + 1
             tmp = RotationInvariantGabor.invoke(
                 self.input, 1.0, _ORIENTATIONS, 0.0, 0.5, 1.0, dim, dim
             )
@@ -56,9 +48,5 @@ class RotationInvariantGaborFeatures(Algorithm):
             self.output[2 * (i - 1) + 1] = sdev
 
     @staticmethod
-    def invoke(image: Image, scales: int) -> list[float] | None:
-        try:
-            return RotationInvariantGaborFeatures().preprocess(image, scales)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, scales: int) -> list[float]:
+        return RotationInvariantGaborFeatures().preprocess(image, scales)

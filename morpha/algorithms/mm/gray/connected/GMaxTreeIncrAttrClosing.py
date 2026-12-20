@@ -1,11 +1,8 @@
-"""``GMaxTreeIncrAttrOpening`` of the inverted image, inverted back."""
+"""Attribute closing for an increasing criterion."""
 
 from __future__ import annotations
 
-import traceback
-
 from .....Algorithm import Algorithm
-from .....GlobalException import GlobalException
 from .....Image import Image
 from ....point.Inversion import Inversion
 from .attribute.Attribute import Attribute
@@ -27,9 +24,5 @@ class GMaxTreeIncrAttrClosing(Algorithm):
         )
 
     @staticmethod
-    def invoke(image: Image, c: Attribute) -> Image | None:
-        try:
-            return GMaxTreeIncrAttrClosing().preprocess(image, c)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, c: Attribute) -> Image:
+        return GMaxTreeIncrAttrClosing().preprocess(image, c)

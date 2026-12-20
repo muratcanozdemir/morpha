@@ -1,18 +1,6 @@
-"""Pixelwise equality (via ``Tools.cmpr``'s epsilon), short-circuiting on the first mismatch.
-
-The mismatch mask is computed for the whole array at once, but the
-observable side effect -- the single ``print(..., file=sys.stderr)`` for
-the *first* mismatching pixel, then stop -- is produced by
-only ever printing the lowest-index ``True`` in the mask (found via
-``np.argmax``, which returns the first occurrence of the max value; on an
-all-``False`` mask it harmlessly returns index 0, guarded by ``.any()``
-first).
-"""
+"""Whether two images are equal within ``Tools.epsilon``."""
 
 from __future__ import annotations
-
-import sys
-import traceback
 
 import numpy as np
 
@@ -41,14 +29,8 @@ class Equal(Algorithm):
             diff = p1 - p2
         mismatch = ~((diff >= -Tools.epsilon) & (diff <= Tools.epsilon))
         if mismatch.any():
-            i = int(mismatch.argmax())
-            print(f"{float(p1[i])} {float(p2[i])}", file=sys.stderr)
             self.output = False
 
     @staticmethod
-    def invoke(image1: Image, image2: Image) -> bool | None:
-        try:
-            return Equal().preprocess(image1, image2)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image1: Image, image2: Image) -> bool:
+        return Equal().preprocess(image1, image2)

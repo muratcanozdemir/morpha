@@ -1,5 +1,3 @@
-"""Smoke-tested in test_statistical_golden.py only, not golden-verified."""
-
 from __future__ import annotations
 
 import math
@@ -7,8 +5,8 @@ import struct
 from pathlib import Path
 
 import pytest
-
 from _platform import libm_ulp
+
 from morpha import BooleanImage, ByteImage
 from morpha.algorithms.statistical import (
     NMSE,
@@ -170,7 +168,6 @@ def test_statistical_matches_golden():
     for order in range(1, 9):
         check_vector(f"InvariantMoment(g,{order})", InvariantMoment.invoke(g, order))
 
-    # ZernikeMoment chains Math.atan2/cos/sin/pow.
     check_value("ZernikeMoment(g,4,2)", ZernikeMoment.invoke(g, 4, 2), max_ulp=libm_ulp(2))
     check_value("ZernikeMoment(g,6,0)", ZernikeMoment.invoke(g, 6, 0), max_ulp=libm_ulp(2))
     check_value("ZernikeMoment(g,5,3)", ZernikeMoment.invoke(g, 5, 3), max_ulp=libm_ulp(2))
@@ -182,10 +179,6 @@ def test_statistical_matches_golden():
         [0.0, 0.0, 1.0],
     ]
     mean = [0.4, 0.4, 0.4]
-    check_double(
-        "ReversePCA(rgb,eigenvectors,mean)", ReversePCA.invoke(rgb, eigenvectors, mean)
-    )
+    check_double("ReversePCA(rgb,eigenvectors,mean)", ReversePCA.invoke(rgb, eigenvectors, mean))
 
-    assert not failures, (
-        f"{len(failures)} golden checks failed:\n  " + "\n  ".join(failures[:40])
-    )
+    assert not failures, f"{len(failures)} golden checks failed:\n  " + "\n  ".join(failures[:40])

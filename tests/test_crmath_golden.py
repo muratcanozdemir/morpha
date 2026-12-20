@@ -1,16 +1,3 @@
-"""The correctly rounded functions in ``morpha._native`` (``src/cm``,
-Rust translations of CORE-MATH) against outputs frozen from the C originals
-CORE-MATH C, bit for bit.
-
-``tests/goldens/crmath.txt`` was generated once, before the C was removed, by calling the C
-build of each function on 2,000 inputs per function -- weighted towards the inputs that
-reach CORE-MATH's accurate phases (multiples of pi/2^k for sin/cos/tan, arguments near 1 for
-log/log10/pow) as well as uniform ranges and random bit patterns. It can't be regenerated
-from this tree; the translation itself was verified against the C far more extensively. This
-test keeps checking it on every platform the wheels are built for -- including that
-``f64::mul_add`` is a true fused multiply-add there, which the accurate phases depend on.
-"""
-
 from __future__ import annotations
 
 import struct

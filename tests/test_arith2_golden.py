@@ -1,7 +1,3 @@
-"""AbsSubtraction, Minimum, Maximum, Equal, AdditionC, SubtractionC, and Subtraction are
-already covered by test_mm_golden.py / test_geo_golden.py.
-"""
-
 from __future__ import annotations
 
 import struct
@@ -127,6 +123,4 @@ def test_arith2_matches_golden():
                 if bits(parse_double(g)) != bits(a):
                     failures.append(f"Absolute(d): value mismatch got={a} want={g}")
 
-    assert not failures, (
-        f"{len(failures)} golden checks failed:\n  " + "\n  ".join(failures[:40])
-    )
+    assert not failures, f"{len(failures)} golden checks failed:\n  " + "\n  ".join(failures[:40])

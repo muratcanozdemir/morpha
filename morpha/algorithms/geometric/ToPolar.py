@@ -1,16 +1,11 @@
-"""Resample an image into polar coordinates (360 columns of angle x half-diagonal rows of
-radius), centred on the image, clamping any out-of-bounds sample to the border.
-"""
+"""Resample into polar coordinates about the centre."""
 
 from __future__ import annotations
 
-import traceback
-
 import numpy as np
 
-from ..._numerics import idiv, jcos_arr, jint_arr, jsin_arr
+from ..._numerics import det_cos_arr, det_sin_arr, trunc_div, trunc_int32_arr
 from ...Algorithm import Algorithm
-from ...GlobalException import GlobalException
 from ...Image import Image
 
 
@@ -27,7 +22,7 @@ class ToPolar(Algorithm):
         xdim = self.input.getXDim()
         ydim = self.input.getYDim()
 
-        diagonal = idiv(self.input.getDiagonal(), 2)
+        diagonal = trunc_div(self.input.getDiagonal(), 2)
 
         self.output = self.input.newInstance(360, diagonal, cdim)
 
@@ -40,11 +35,11 @@ class ToPolar(Algorithm):
         rhoIdx = np.arange(diagonal, dtype=np.float64)
 
         rad = thetaIdx * 3.141592653589793 / 180.0
-        cosT = jcos_arr(rad)
-        sinT = jsin_arr(rad)
+        cosT = det_cos_arr(rad)
+        sinT = det_sin_arr(rad)
 
-        x = rhoIdx[:, None] * cosT[None, :] + idiv(xdim, 2)
-        y = rhoIdx[:, None] * sinT[None, :] + idiv(ydim, 2)
+        x = rhoIdx[:, None] * cosT[None, :] + trunc_div(xdim, 2)
+        y = rhoIdx[:, None] * sinT[None, :] + trunc_div(ydim, 2)
 
         x = np.minimum(x, xdim - 1)
         y = np.minimum(y, ydim - 1)
@@ -52,17 +47,13 @@ class ToPolar(Algorithm):
         x = np.maximum(x, 0.0)
         y = np.maximum(y, 0.0)
 
-        xi = jint_arr(x)
-        yi = jint_arr(y)
+        xi = trunc_int32_arr(x)
+        yi = trunc_int32_arr(y)
 
         img = self.input.getDoubleArray().reshape(ydim, xdim, cdim)
         gathered = img[yi, xi, :]
         self.output.setDoubleArray(gathered.reshape(-1))
 
     @staticmethod
-    def invoke(image: Image) -> Image | None:
-        try:
-            return ToPolar().preprocess(image)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image) -> Image:
+        return ToPolar().preprocess(image)

@@ -1,27 +1,8 @@
-"""Salembier's flooding algorithm for building a max-tree over a grayscale
-image: a hierarchical queue processes pixels in increasing grey-level order,
-recursively flooding into any newly-discovered higher level before
-continuing the current one, so that by the time a level finishes every pixel
-reachable from it at a higher level has already been assigned a component
-root. ``parent`` (an ``IntegerImage``) is a union-find over flat pixel
-indices (``y*xdim+x``) built during flooding; the second pass below turns
-that into the actual ``Node`` tree, and the two passes after canonicalise it
-by merging any parent/child pair that ended up at the same level (a node and
-its child can't have equal level after canonicalisation, by construction of
-a max-tree, so this collapses the redundant duplicate the flood pass leaves
-behind).
-
-Recursion depth is bounded by the number of distinct grey levels between
-the current level and the next discovered one (at most 256, one per byte
-value), not by pixel count, so this does not risk Python's recursion limit
-the way a naive per-pixel-recursive flood fill would.
-"""
+"""Max-tree construction by flooding (Salembier, Oliveras and Garrido)."""
 
 from __future__ import annotations
 
-import traceback
-
-from ......_numerics import Point, idiv, imod
+from ......_numerics import Point, trunc_div, trunc_mod
 from ......Algorithm import Algorithm
 from ......ByteImage import ByteImage
 from ......GlobalException import GlobalException
@@ -82,8 +63,8 @@ class MaxTree(Algorithm):
             for x in range(self.xdim):
                 p = self._parent.getXYInt(x, y)
 
-                _x = imod(p, self.xdim)
-                _y = idiv(p, self.xdim)
+                _x = trunc_mod(p, self.xdim)
+                _y = trunc_div(p, self.xdim)
 
                 n = self._nodes[y][x]
 
@@ -188,9 +169,5 @@ class MaxTree(Algorithm):
                 MaxTree._fillImage(img, childNode)
 
     @staticmethod
-    def invoke(image: Image) -> Node | None:
-        try:
-            return MaxTree().preprocess(image)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image) -> Node:
+        return MaxTree().preprocess(image)

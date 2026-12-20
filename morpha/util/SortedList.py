@@ -1,7 +1,5 @@
-"""A list that keeps itself ordered by inserting each element at the first position where the
-comparator returns negative — an insertion sort spread across the adds.
-
- ``insert`` is a no-op.
+"""A list kept ordered by a comparator: ``add`` and ``append`` put each element where the
+comparator says, and ``insert`` is ignored.
 """
 
 from __future__ import annotations
@@ -13,8 +11,7 @@ class SortedList(list):
         super().__init__()
         self.comparator = comparator
 
-    def insert(self, index: int, element) -> None:
-        ...
+    def insert(self, index: int, element) -> None: ...
 
     def add(self, o) -> bool:
         i = 0

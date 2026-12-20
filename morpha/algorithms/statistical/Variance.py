@@ -1,16 +1,6 @@
-"""Population variance of a mono-channel image (divides by ``size``, not ``size - 1``) -- the
-same accumulation as ``SDev``, minus the final ``sqrt``.
-
-Vectorized the same way as ``Mean``: ``(p - mean) ** 2`` computed
-elementwise over the whole flat array (elementwise-identical to the scalar
-loop's ``p = getDouble(i)``), then reduced with the sequential
-``np.cumsum(...)[-1]`` trick to preserve the exact left-to-right summation
-order.
-"""
+"""Population variance of a mono-channel image."""
 
 from __future__ import annotations
-
-import traceback
 
 import numpy as np
 
@@ -42,9 +32,5 @@ class Variance(Algorithm):
         self.output = sdev / size
 
     @staticmethod
-    def invoke(img: Image) -> float | None:
-        try:
-            return Variance().preprocess(img)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(img: Image) -> float:
+        return Variance().preprocess(img)

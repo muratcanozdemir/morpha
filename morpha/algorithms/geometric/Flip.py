@@ -1,8 +1,6 @@
-"""Mirror an image horizontally or vertically, through the byte view."""
+"""Mirror horizontally or vertically."""
 
 from __future__ import annotations
-
-import traceback
 
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
@@ -28,10 +26,6 @@ class Flip(Algorithm):
 
         self.output = self.input.newInstance(False)
 
-        # Pure axis-reversal copy: the flat storage's index formula
-        # ``c + cdim * (x + xdim * y)`` reshapes to ``[y][x][c]``, so
-        # mirroring is a single reversed-slice assignment on that view --
-        # no per-pixel formula involved.
         img = self.input.getByteArray().reshape(ydim, xdim, cdim)
         if self.direction == Flip.horizontal:
             flipped = img[:, ::-1, :]
@@ -42,9 +36,5 @@ class Flip(Algorithm):
         self.output.setByteArray(flipped.reshape(-1))
 
     @staticmethod
-    def invoke(image: Image, direction: int) -> Image | None:
-        try:
-            return Flip().preprocess(image, direction)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, direction: int) -> Image:
+        return Flip().preprocess(image, direction)

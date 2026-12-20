@@ -1,14 +1,9 @@
-"""The same four-direction two-point-SE erosion scheme as ``MorphologicalCovariance``, valuated
-by the ``(momentX, momentY)`` spatial moment (per channel) instead of plain volume.
-"""
+"""Spatial-moment covariance in four orientations."""
 
 from __future__ import annotations
 
-import traceback
-
-from ..._numerics import Point, jdiv
+from ..._numerics import Point, fdiv
 from ...Algorithm import Algorithm
-from ...GlobalException import GlobalException
 from ...Image import Image
 from ...util.se.FlatSE import FlatSE
 from ..mm.gray.GErosion import GErosion
@@ -43,7 +38,7 @@ class SpatialMorphologicalCovariance(Algorithm):
 
             moments = SpatialMoment.invoke(tmp, self.momentX, self.momentY)
             for c in range(cdim):
-                self.output[c * 4 * self.len + i - 1] = jdiv(moments[c], originalVolumes[c])
+                self.output[c * 4 * self.len + i - 1] = fdiv(moments[c], originalVolumes[c])
 
             se = FlatSE(side, side, Point(i, i))
             se.setXYBoolean(0, 0, True)
@@ -53,7 +48,7 @@ class SpatialMorphologicalCovariance(Algorithm):
 
             moments = SpatialMoment.invoke(tmp, self.momentX, self.momentY)
             for c in range(cdim):
-                self.output[c * 4 * self.len + self.len + i - 1] = jdiv(
+                self.output[c * 4 * self.len + self.len + i - 1] = fdiv(
                     moments[c], originalVolumes[c]
                 )
 
@@ -65,7 +60,7 @@ class SpatialMorphologicalCovariance(Algorithm):
 
             moments = SpatialMoment.invoke(tmp, self.momentX, self.momentY)
             for c in range(cdim):
-                self.output[c * 4 * self.len + 2 * self.len + i - 1] = jdiv(
+                self.output[c * 4 * self.len + 2 * self.len + i - 1] = fdiv(
                     moments[c], originalVolumes[c]
                 )
 
@@ -77,14 +72,10 @@ class SpatialMorphologicalCovariance(Algorithm):
 
             moments = SpatialMoment.invoke(tmp, self.momentX, self.momentY)
             for c in range(cdim):
-                self.output[c * 4 * self.len + 3 * self.len + i - 1] = jdiv(
+                self.output[c * 4 * self.len + 3 * self.len + i - 1] = fdiv(
                     moments[c], originalVolumes[c]
                 )
 
     @staticmethod
-    def invoke(image: Image, length: int, momentX: int, momentY: int) -> list[float] | None:
-        try:
-            return SpatialMorphologicalCovariance().preprocess(image, length, momentX, momentY)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, length: int, momentX: int, momentY: int) -> list[float]:
+        return SpatialMorphologicalCovariance().preprocess(image, length, momentX, momentY)

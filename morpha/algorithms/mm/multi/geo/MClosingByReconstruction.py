@@ -1,13 +1,8 @@
-"""Dilate, then reconstruct by erosion (``inverse=True``) under the original image, via the
-fast FIFO-based ``MFastReconstruction``.
-"""
+"""Dilation followed by reconstruction by erosion."""
 
 from __future__ import annotations
 
-import traceback
-
 from .....Algorithm import Algorithm
-from .....GlobalException import GlobalException
 from .....Image import Image
 from .....util.ordering import AlgebraicOrdering
 from .....util.se import FlatSE
@@ -31,9 +26,5 @@ class MClosingByReconstruction(Algorithm):
         self.output = MFastReconstruction.invoke(marker, self.input, CONNEXITY8, True, self.or_)
 
     @staticmethod
-    def invoke(image: Image, se: FlatSE, or_: AlgebraicOrdering) -> Image | None:
-        try:
-            return MClosingByReconstruction().preprocess(image, se, or_)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, se: FlatSE, or_: AlgebraicOrdering) -> Image:
+        return MClosingByReconstruction().preprocess(image, se, or_)

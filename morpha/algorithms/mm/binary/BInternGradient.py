@@ -7,10 +7,7 @@ made by the caller of ``BInternGradient`` propagates through to the erosion.
 
 from __future__ import annotations
 
-import traceback
-
 from ....Algorithm import Algorithm
-from ....GlobalException import GlobalException
 from ....Image import Image
 from ....util.se import FlatSE
 from ...arithmetic.AbsSubtraction import AbsSubtraction
@@ -33,9 +30,5 @@ class BInternGradient(Algorithm):
         )
 
     @staticmethod
-    def invoke(image: Image, se: FlatSE, flag: bool = True) -> Image | None:
-        try:
-            return BInternGradient().preprocess(image, se, flag)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, se: FlatSE, flag: bool = True) -> Image:
+        return BInternGradient().preprocess(image, se, flag)

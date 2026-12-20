@@ -1,15 +1,8 @@
-"""Opens/closes with a growing horizontal line SE (``FlatSE.hLine(2i+1)`` for ``i`` in
-``1..len``) and records a per-channel valuation of the result, normalised by the valuation
-of the unfiltered input -- a restricted 4-way subset (``VOLUME``, ``FOURIER_VOLUME``,
-``MOMENT1``, ``FOURIER_MOMENT1``) of the 10-way switch used by
-``AreaGranulometry``/``CircularGranulometry``.
-"""
+"""Ratios of a valuation after openings and closings with horizontal segments."""
 
 from __future__ import annotations
 
-import traceback
-
-from ..._numerics import jdiv
+from ..._numerics import fdiv
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
 from ...GlobalException import GlobalException
@@ -51,17 +44,18 @@ class LineGranulometry(Algorithm):
 
             tmp = GOpening.invoke(self.input, se)
             for c in range(cdim):
-                self.output[c * self.len * 2 + i - 1] = jdiv(
+                self.output[c * self.len * 2 + i - 1] = fdiv(
                     self._valuation(tmp, c), originalValues[c]
                 )
 
             tmp = GClosing.invoke(self.input, se)
             for c in range(cdim):
-                self.output[c * self.len * 2 + self.len + i - 1] = jdiv(
+                self.output[c * self.len * 2 + self.len + i - 1] = fdiv(
                     self._valuation(tmp, c), originalValues[c]
                 )
 
     def _valuation(self, img: Image, channel: int) -> float:
+        img, channel = img.getChannel(channel), 0
         if self.valuation == VOLUME:
             return Tools.volume(img, channel)
         if self.valuation == FOURIER_VOLUME:
@@ -75,9 +69,5 @@ class LineGranulometry(Algorithm):
         raise GlobalException("Invalid valuation type")
 
     @staticmethod
-    def invoke(image: Image, length: int, valuation: int) -> list[float] | None:
-        try:
-            return LineGranulometry().preprocess(image, length, valuation)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, length: int, valuation: int) -> list[float]:
+        return LineGranulometry().preprocess(image, length, valuation)

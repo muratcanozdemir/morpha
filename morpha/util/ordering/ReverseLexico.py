@@ -1,4 +1,4 @@
-"""RECONSTRUCTED CLASS."""
+"""Lexicographic order from the last channel to the first."""
 
 from __future__ import annotations
 

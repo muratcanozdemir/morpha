@@ -1,18 +1,4 @@
-"""Clamped ``pixel1 + pixel2`` through the double view, to ``[0.0, 1.0]``.
-
-Output type: a ``DoubleImage`` if either input is one, otherwise the same type as
-``inputImage1``.
-
-Like ``Absolute``, ``invoke`` does not catch ``GlobalException`` here --
-deliberately not harmonised with the rest of the package.
-
-``max(min(x, 1.0), 0.0)`` is verified bit-exact against ``np.clip(x, 0.0,
-1.0)`` across the full nan/inf/general-value sweep, including NaN (both
-propagate NaN here, since the *inner* ``min`` sees the variable operand
-first: ``min(nan, 1.0)`` keeps the NaN because ``1.0 < nan`` is false, and
-the outer ``max`` then keeps it the same way) -- see ``Subtraction`` for the
-opposite nesting order, which does *not* preserve NaN.
-"""
+"""Pixelwise ``a + b``, clipped to [0, 1]."""
 
 from __future__ import annotations
 

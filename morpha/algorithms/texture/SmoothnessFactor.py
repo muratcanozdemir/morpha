@@ -1,12 +1,8 @@
-"""Rank-filters a mono-channel image with a square SE at the median rank (``size*size // 2``)
-and returns the ratio of the filtered image's volume to the original's.
-"""
+"""Volume of the median-filtered image relative to the original."""
 
 from __future__ import annotations
 
-import traceback
-
-from ..._numerics import idiv, jdiv
+from ..._numerics import fdiv
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -28,16 +24,11 @@ class SmoothnessFactor(Algorithm):
         if self.input.getCDim() != 1:
             raise GlobalException("The input image must be grayscale")
 
-        filtered = GRankFilter.invoke(
-            self.input, FlatSE.square(self.size), idiv(self.size * self.size, 2)
-        )
+        se = FlatSE.square(self.size)
+        filtered = GRankFilter.invoke(self.input, se, len(se.getCoords()) // 2)
 
-        self.output = jdiv(Tools.volume(filtered, 0), Tools.volume(self.input, 0))
+        self.output = fdiv(Tools.volume(filtered, 0), Tools.volume(self.input, 0))
 
     @staticmethod
-    def invoke(image: Image, size: int) -> float | None:
-        try:
-            return SmoothnessFactor().preprocess(image, size)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, size: int) -> float:
+        return SmoothnessFactor().preprocess(image, size)

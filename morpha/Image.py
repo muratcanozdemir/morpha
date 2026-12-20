@@ -16,7 +16,7 @@ from abc import ABC, abstractmethod
 
 import numpy as np
 
-from ._numerics import Point, jround
+from ._numerics import Point, round_half_up
 
 
 class Image(ABC):
@@ -120,7 +120,10 @@ class Image(ABC):
         """Bilinearly interpolated read at fractional coordinates."""
         from .util.Tools import Tools
 
-        if Tools.cmpr(abs(jround(x) - x), 0.0) == 0 and Tools.cmpr(abs(jround(y) - y), 0.0) == 0:
+        if (
+            Tools.cmpr(abs(round_half_up(x) - x), 0.0) == 0
+            and Tools.cmpr(abs(round_half_up(y) - y), 0.0) == 0
+        ):
             return self.getXYCDouble(int(x), int(y), c)
 
         import math
@@ -136,12 +139,7 @@ class Image(ABC):
         p3 = self.getXYCDouble(ll, min(k + 1, self.ydim - 1), c)
         p4 = self.getXYCDouble(min(ll + 1, self.xdim - 1), min(k + 1, self.ydim - 1), c)
 
-        return (
-            (1.0 - a) * (1.0 - b) * p1
-            + a * (1.0 - b) * p2
-            + (1.0 - a) * b * p3
-            + a * b * p4
-        )
+        return (1.0 - a) * (1.0 - b) * p1 + a * (1.0 - b) * p2 + (1.0 - a) * b * p3 + a * b * p4
 
     def setVXYDouble(self, x: int, y: int, p) -> None:
         for c in range(self.cdim):
@@ -194,9 +192,7 @@ class Image(ABC):
         raise TypeError(f"newInstance takes 1 or 3 arguments, got {len(args)}")
 
     def hasSameDimensionsAs(self, img: "Image") -> bool:
-        return not (
-            self.xdim != img.xdim or self.ydim != img.ydim or self.cdim != img.cdim
-        )
+        return not (self.xdim != img.xdim or self.ydim != img.ydim or self.cdim != img.cdim)
 
     # ------------------------------------------------------------------
     def getXYCMaximum(self, c: int) -> Point:
@@ -240,7 +236,7 @@ class Image(ABC):
     def getDiagonal(self) -> int:
         import math
 
-        return int(jround(math.sqrt(self.xdim * self.xdim + self.ydim * self.ydim)))
+        return int(round_half_up(math.sqrt(self.xdim * self.xdim + self.ydim * self.ydim)))
 
     @abstractmethod
     def fillDouble(self, p: float) -> None: ...
@@ -315,7 +311,4 @@ class Image(ABC):
         self._pixels = np.zeros(self.xdim * self.ydim * self.cdim, dtype=self._DTYPE)
 
     def __repr__(self) -> str:
-        return (
-            f"{type(self).__name__}(xdim={self.xdim}, ydim={self.ydim}, "
-            f"cdim={self.cdim})"
-        )
+        return f"{type(self).__name__}(xdim={self.xdim}, ydim={self.ydim}, cdim={self.cdim})"

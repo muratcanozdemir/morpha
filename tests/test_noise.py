@@ -1,7 +1,4 @@
-"""Property tests for ``morpha.algorithms.noise``.
-
-These tests seed it and check the properties that define each generator instead.
-"""
+"""Property tests for ``morpha.algorithms.noise``: seeded, checking what defines each generator."""
 
 from __future__ import annotations
 
@@ -11,9 +8,9 @@ import statistics
 import numpy as np
 import pytest
 
+from morpha.algorithms.noise import Gaussian, Speckle
 from morpha.ByteImage import ByteImage
 from morpha.DoubleImage import DoubleImage
-from morpha.algorithms.noise import Gaussian, Speckle
 
 W = H = 64
 

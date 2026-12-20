@@ -1,19 +1,10 @@
-"""CIE XYZ to CIE L*a*b*, plus a ``scaleToByte`` helper other conversions reuse to fit L*a*b*
-into a ``ByteImage``.
-
-``Math.pow(Xfrac, 0.333333)`` uses a domain-safe base: only reached when
-``Xfrac > 0.008856``, so a plain ``**`` is fine here (no ``jpow`` needed --
-contrast with ``point.Power``, whose exponent/base are both caller-supplied
-and unconstrained).
-"""
+"""CIE XYZ to CIE L*a*b* (D65 white)."""
 
 from __future__ import annotations
 
-import traceback
-
 import numpy as np
 
-from ..._numerics import jint_arr, jpow, jpow_arr, jround_arr
+from ..._numerics import det_pow, det_pow_arr, round_half_up_arr, trunc_int32_arr
 from ...Algorithm import Algorithm
 from ...ByteImage import ByteImage
 from ...DoubleImage import DoubleImage
@@ -54,13 +45,19 @@ class XYZ2LAB(Algorithm):
 
         with np.errstate(invalid="ignore"):
             Xfrac = np.where(
-                Xfrac > _THRESHOLD, jpow_arr(Xfrac, 0.333333), (903.29999999999995 * Xfrac + 16.0) / 116.0
+                Xfrac > _THRESHOLD,
+                det_pow_arr(Xfrac, 1.0 / 3.0),
+                (903.29999999999995 * Xfrac + 16.0) / 116.0,
             )
             Yfrac = np.where(
-                Yfrac > _THRESHOLD, jpow_arr(Yfrac, 0.333333), (903.29999999999995 * Yfrac + 16.0) / 116.0
+                Yfrac > _THRESHOLD,
+                det_pow_arr(Yfrac, 1.0 / 3.0),
+                (903.29999999999995 * Yfrac + 16.0) / 116.0,
             )
             Zfrac = np.where(
-                Zfrac > _THRESHOLD, jpow_arr(Zfrac, 0.333333), (903.29999999999995 * Zfrac + 16.0) / 116.0
+                Zfrac > _THRESHOLD,
+                det_pow_arr(Zfrac, 1.0 / 3.0),
+                (903.29999999999995 * Zfrac + 16.0) / 116.0,
             )
 
         lab = np.empty((ydim, xdim, cdim), dtype=np.float64)
@@ -80,15 +77,15 @@ class XYZ2LAB(Algorithm):
         Yfrac = y / Yn
         Zfrac = z / Zn
         if Xfrac > _THRESHOLD:
-            Xfrac = jpow(Xfrac, 0.333333)
+            Xfrac = det_pow(Xfrac, 1.0 / 3.0)
         else:
             Xfrac = (903.29999999999995 * Xfrac + 16.0) / 116.0
         if Yfrac > _THRESHOLD:
-            Yfrac = jpow(Yfrac, 0.333333)
+            Yfrac = det_pow(Yfrac, 1.0 / 3.0)
         else:
             Yfrac = (903.29999999999995 * Yfrac + 16.0) / 116.0
         if Zfrac > _THRESHOLD:
-            Zfrac = jpow(Zfrac, 0.333333)
+            Zfrac = det_pow(Zfrac, 1.0 / 3.0)
         else:
             Zfrac = (903.29999999999995 * Zfrac + 16.0) / 116.0
 
@@ -106,17 +103,13 @@ class XYZ2LAB(Algorithm):
         doubles = lab.getDoubleArray().reshape(ydim, xdim, cdim)
 
         out = np.empty((ydim, xdim, cdim), dtype=np.int64)
-        out[:, :, 0] = jint_arr(jround_arr(doubles[:, :, 0] * 2.55))
-        out[:, :, 1] = jint_arr(jround_arr(doubles[:, :, 1] + 128.0))
-        out[:, :, 2] = jint_arr(jround_arr(doubles[:, :, 2] + 128.0))
+        out[:, :, 0] = trunc_int32_arr(round_half_up_arr(doubles[:, :, 0] * 2.55))
+        out[:, :, 1] = trunc_int32_arr(round_half_up_arr(doubles[:, :, 1] + 128.0))
+        out[:, :, 2] = trunc_int32_arr(round_half_up_arr(doubles[:, :, 2] + 128.0))
 
         bimg.setByteArray(out.reshape(-1))
         return bimg
 
     @staticmethod
-    def invoke(image: Image) -> Image | None:
-        try:
-            return XYZ2LAB().preprocess(image)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image) -> Image:
+        return XYZ2LAB().preprocess(image)

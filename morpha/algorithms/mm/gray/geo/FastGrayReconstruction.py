@@ -1,29 +1,13 @@
-"""Vincent's hybrid grayscale reconstruction algorithm: a raster-order forward
-scan, an anti-raster-order backward scan seeding a FIFO queue wherever a
-pixel's backward-scan value could still be pulled up (down, in the inverse
-case) by a not-yet-visited neighbour, then queue-driven propagation until
-stable. This converges in far fewer passes than the naive fixpoint loop
-``GReconstructionByDilation``/``GReconstructionByErosion`` use.
-
-Method names describe the *outer* clamp the caller applies (``output = min(minForward(...),
-mask)`` etc.), not what each one computes internally -- ``minForward`` internally takes a
-running ``max`` over already-visited neighbours (propagating the reconstruction-by-dilation
-forward pass) while ``maxForward`` internally takes a running ``min`` (the
-erosion/``inverse`` dual).
-
-The private ``Fifo`` inner class is just a list-backed FIFO; folded into a
-plain ``collections.deque`` here rather than kept as a nested class, since
-Python has no analogous need for an inner class to close over ``self``.
+"""Hybrid grey-level reconstruction (Vincent, 1993). ``inverse`` selects reconstruction by
+erosion instead of by dilation.
 """
 
 from __future__ import annotations
 
-import traceback
 from collections import deque
 
 from ....._numerics import Point
 from .....Algorithm import Algorithm
-from .....GlobalException import GlobalException
 from .....Image import Image
 
 CONNEXITY4 = 0
@@ -84,7 +68,9 @@ class FastGrayReconstruction(Algorithm):
 
             while f:
                 p = f.popleft()
-                self._checkNeighbours(p.x, p.y, c, f, self.output.getXYCByte(p.x, p.y, c), self.inverse)
+                self._checkNeighbours(
+                    p.x, p.y, c, f, self.output.getXYCByte(p.x, p.y, c), self.inverse
+                )
 
     # ------------------------------------------------------------------
     def _maxForward(self, x: int, y: int, c: int) -> int:
@@ -146,14 +132,12 @@ class FastGrayReconstruction(Algorithm):
     # ------------------------------------------------------------------
     def _checkFifo(self, x: int, y: int, c: int, val: int, inverse: bool) -> bool:
         if not inverse:
-            return (
-                self.output.getXYCByte(x, y, c) < val
-                and self.output.getXYCByte(x, y, c) < self.mask.getXYCByte(x, y, c)
-            )
-        return (
-            self.output.getXYCByte(x, y, c) > val
-            and self.output.getXYCByte(x, y, c) > self.mask.getXYCByte(x, y, c)
-        )
+            return self.output.getXYCByte(x, y, c) < val and self.output.getXYCByte(
+                x, y, c
+            ) < self.mask.getXYCByte(x, y, c)
+        return self.output.getXYCByte(x, y, c) > val and self.output.getXYCByte(
+            x, y, c
+        ) > self.mask.getXYCByte(x, y, c)
 
     def _updateFifo(self, x: int, y: int, c: int, inverse: bool) -> bool:
         val = self.output.getXYCByte(x, y, c)
@@ -163,14 +147,20 @@ class FastGrayReconstruction(Algorithm):
             return True
         if self.connexity == CONNEXITY4:
             return False
-        if x < self.xdim - 1 and y < self.ydim - 1 and self._checkFifo(x + 1, y + 1, c, val, inverse):
+        if (
+            x < self.xdim - 1
+            and y < self.ydim - 1
+            and self._checkFifo(x + 1, y + 1, c, val, inverse)
+        ):
             return True
         if x > 0 and y < self.ydim - 1 and self._checkFifo(x - 1, y + 1, c, val, inverse):
             return True
         return False
 
     # ------------------------------------------------------------------
-    def _checkNeighbours(self, x: int, y: int, c: int, f: "deque[Point]", val: int, inverse: bool) -> None:
+    def _checkNeighbours(
+        self, x: int, y: int, c: int, f: "deque[Point]", val: int, inverse: bool
+    ) -> None:
         if x > 0:
             self._checkPixel(x - 1, y, c, f, val, inverse)
         if y > 0:
@@ -190,7 +180,9 @@ class FastGrayReconstruction(Algorithm):
         if x < self.xdim - 1 and y < self.ydim - 1:
             self._checkPixel(x + 1, y + 1, c, f, val, inverse)
 
-    def _checkPixel(self, x: int, y: int, c: int, f: "deque[Point]", val: int, inverse: bool) -> None:
+    def _checkPixel(
+        self, x: int, y: int, c: int, f: "deque[Point]", val: int, inverse: bool
+    ) -> None:
         if (
             not inverse
             and self.output.getXYCByte(x, y, c) < val
@@ -208,9 +200,5 @@ class FastGrayReconstruction(Algorithm):
 
     # ------------------------------------------------------------------
     @staticmethod
-    def invoke(marker: Image, mask: Image, connexity: int, flag: bool) -> Image | None:
-        try:
-            return FastGrayReconstruction().preprocess(marker, mask, connexity, flag)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(marker: Image, mask: Image, connexity: int, flag: bool) -> Image:
+        return FastGrayReconstruction().preprocess(marker, mask, connexity, flag)

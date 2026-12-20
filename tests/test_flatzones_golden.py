@@ -1,9 +1,3 @@
-"""Not covered here: ``ColorQFZRGB``, ``ColorQFZLSH``, ``ColorQFZRGBByte``.
-
-``load_golden`` tolerates this: a line with no matching first field is simply never looked
-up.
-"""
-
 from __future__ import annotations
 
 from pathlib import Path
@@ -160,9 +154,7 @@ def test_flatzones_matches_golden():
             failures.append(f"{name}-count: missing from golden")
             return
         if int(count_row[3]) != len(ccs):
-            failures.append(
-                f"{name}-count: got={len(ccs)} want={count_row[3]}"
-            )
+            failures.append(f"{name}-count: got={len(ccs)} want={count_row[3]}")
             return
         for i, cc in enumerate(ccs):
             check_points(f"{name}[{i}]", cc)
@@ -199,6 +191,4 @@ def test_flatzones_matches_golden():
     multi4 = make_multi4()
     check_int("QFZMultiMarginal(multi4,10,60)", QFZMultiMarginal.invoke(multi4, 10, 60))
 
-    assert not failures, (
-        f"{len(failures)} golden checks failed:\n  " + "\n  ".join(failures[:40])
-    )
+    assert not failures, f"{len(failures)} golden checks failed:\n  " + "\n  ".join(failures[:40])

@@ -1,13 +1,8 @@
-"""The same 10-way valuation switch as ``HorizontalMorphologicalCovariance``, but
-opening/closing with a growing circular SE (``FlatSE.circle((i-1)*step + 1)``) instead of a
-two-point horizontal SE.
-"""
+"""Ratios of a valuation after openings and closings with circles."""
 
 from __future__ import annotations
 
-import traceback
-
-from ..._numerics import jdiv
+from ..._numerics import fdiv
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
 from ...GlobalException import GlobalException
@@ -58,11 +53,11 @@ class RotationInvariantMorphologicalCovariance(Algorithm):
 
             tmp = GOpening.invoke(self.input, se)
 
-            self.output[i - 1] = jdiv(self._valuation(tmp), originalValue)
+            self.output[i - 1] = fdiv(self._valuation(tmp), originalValue)
 
             tmp = GClosing.invoke(self.input, se)
 
-            self.output[self.len + i - 1] = jdiv(self._valuation(tmp), originalValue)
+            self.output[self.len + i - 1] = fdiv(self._valuation(tmp), originalValue)
 
     def _valuation(self, img: Image | None) -> float:
         if self.valuation == VOLUME:
@@ -95,11 +90,5 @@ class RotationInvariantMorphologicalCovariance(Algorithm):
         raise GlobalException("Invalid valuation type")
 
     @staticmethod
-    def invoke(image: Image, length: int, step: int, valuation: int) -> list[float] | None:
-        try:
-            return RotationInvariantMorphologicalCovariance().preprocess(
-                image, length, step, valuation
-            )
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, length: int, step: int, valuation: int) -> list[float]:
+        return RotationInvariantMorphologicalCovariance().preprocess(image, length, step, valuation)

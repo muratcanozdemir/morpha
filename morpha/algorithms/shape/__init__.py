@@ -1,29 +1,4 @@
-"""The ``morpha.algorithms.shape`` package.
-
-**Confirmed to hang forever**: ``ConvexAreaRatio``, ``ConvexPerimeterRatio``,
-``Dispersion``, ``EdgeBackForeRatioHistogram``.
-
-**Confirmed to always return ``None``**: ``MultiLobeMeanShapeFeatures`` (a genuine no-op
-stub -- ``execute()`` never assigns ``output``), ``AxisOfSymmetry``,
-``CentroidContourDistance`` (``execute()`` never assigns ``output`` *and* ``invoke`` calls
-``preprocess`` with 2 arguments against a 1-name ``inputFields``, so ``Algorithm``'s own
-parameter-count check raises before ``execute()`` ever runs).
-
-``FPFT`` and ``DFTZernikeMoments`` inherit the ``FFT``/``IFFT``
-always-returns-all-zero bug (``ComplexNumber.cSum``/``cDiff`` mutate their
-first argument in place and return a fresh all-zero array -- see
-``morpha/algorithms/frequential/``), so both always produce a degenerate
-(all-zero or constant) result.
-
-Duplicate-class pairs: ``AreaWidthFactor``/``NormalizedWidthFactor``,
-``RegionalMomentsOfInertia``/``RegionalMomentsOfInertia2``,
-``GrayConnectedComponents``/``GrayConnectedComponents2`` (the latter differs only in
-reporting components as a per-pixel ``[x][y]`` lookup table instead of a flat list).
-
-``BorderCovariance`` and ``BorderGranulometry`` are out of scope (depend on the unported
-`texture` package); ``mpeg7shapeB.BullsEyeScore`` and ``mpeg7shapeB.FeatureExtractor`` (a
-dataset-path demo script, no reusable API) are out of scope too.
-"""
+"""Shape descriptors and connected components."""
 
 from .AngleCodeHistogram import AngleCodeHistogram
 from .AreaWidthFactor import AreaWidthFactor
@@ -49,7 +24,6 @@ from .GrayConnectedComponents import GrayConnectedComponents
 from .GrayConnectedComponents2 import GrayConnectedComponents2
 from .MeanDistanceToCentroid import MeanDistanceToCentroid
 from .MorphologicalElongation import MorphologicalElongation
-from .MultiLobeMeanShapeFeatures import MultiLobeMeanShapeFeatures
 from .MultiScaleCCCount import MultiScaleCCCount
 from .NormalizedWidthFactor import NormalizedWidthFactor
 from .Orientation import Orientation
@@ -84,7 +58,6 @@ __all__ = [
     "GrayConnectedComponents2",
     "MeanDistanceToCentroid",
     "MorphologicalElongation",
-    "MultiLobeMeanShapeFeatures",
     "MultiScaleCCCount",
     "NormalizedWidthFactor",
     "Orientation",

@@ -1,26 +1,8 @@
-"""Attribute opening via max-tree pruning for a *non-increasing* (non-monotone) predicate,
-where -- unlike ``GMaxTreeIncrAttrOpening`` -- a failing node's descendants might still
-pass, so whole-subtree pruning isn't safe. Three distinct restructuring strategies:
-
-- ``DIRECT``: drop a failing node but reparent its children onto its own
-  parent, splicing it out of the tree rather than removing its subtree.
-- ``MIN``: drop a failing node and its entire subtree (same shape as
-  ``GMaxTreeIncrAttrOpening``, just applied without the increasing-predicate
-  justification).
-- ``MAX`` (the default): post-order leaf pruning that cascades upward -- a
-  leaf is dropped if it fails; an internal node is then evaluated the same
-  way once *all* of its children have been pruned away, so failure
-  propagates up through chains of now-childless ancestors.
-
-Python has no equivalent mid-iteration removal-by-reference.
-
-``test_connected_golden.py``
-special-cases this row accordingly.
+"""Attribute opening for a non-increasing criterion, with the direct, subtractive, min or max
+filtering rule (Salembier et al.; Urbach et al.).
 """
 
 from __future__ import annotations
-
-import traceback
 
 from .....Algorithm import Algorithm
 from .....GlobalException import GlobalException
@@ -68,6 +50,11 @@ class GMaxTreeNonIncrAttrOpening(Algorithm):
                 root = None
             else:
                 self._minRuleNode(root)
+        elif self.filteringStrategy == SUBTRACTIVE:
+            if not self.crit.test(root.pixels, self.input):
+                root = None
+            else:
+                root = self._subtractiveNode(root, root.level, 0)[0]
         elif self.filteringStrategy == MAX:
             root = self._maxRule(root)
         else:
@@ -93,23 +80,34 @@ class GMaxTreeNonIncrAttrOpening(Algorithm):
             self._minRuleNode(n)
 
     def _directNode(self, node: Node) -> None:
-        new_children = []
-        for n in node.children:
-            if not self.crit.test(n.pixels, self.input):
-                new_children.extend(n.children)
-                for m in n.children:
-                    m.parent = node
+        kept = []
+        for child in node.children:
+            self._directNode(child)
+            if self.crit.test(child.pixels, self.input):
+                kept.append(child)
             else:
-                new_children.append(n)
-        node.children = new_children
-        for n in node.children:
-            self._directNode(n)
+                kept.extend(child.children)
+        for child in kept:
+            child.parent = node
+        node.children = kept
+
+    def _subtractiveNode(self, node: Node, level: int, drop: int) -> list[Node]:
+        """The subtrees replacing ``node``, whose unfiltered parent had grey level ``level``."""
+        removed = not self.crit.test(node.pixels, self.input)
+        if removed:
+            drop += node.level - level
+        kept = []
+        for child in node.children:
+            kept.extend(self._subtractiveNode(child, node.level, drop))
+        if removed:
+            return kept
+        node.level -= drop
+        node.children = kept
+        for child in kept:
+            child.parent = node
+        return [node]
 
     # ------------------------------------------------------------------
     @staticmethod
-    def invoke(image: Image, c: Attribute, filteringStrategy: int | None = None) -> Image | None:
-        try:
-            return GMaxTreeNonIncrAttrOpening().preprocess(image, c, filteringStrategy)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, c: Attribute, filteringStrategy: int | None = None) -> Image:
+        return GMaxTreeNonIncrAttrOpening().preprocess(image, c, filteringStrategy)

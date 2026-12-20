@@ -1,17 +1,11 @@
-"""``GFloatingDilation`` with the SE reflected and ``min``/bilinear-read in place of ``max``.
-
-``FloatingFlatSE.reflection()`` returns ``self`` rather than a reflected copy.
-"""
+"""Erosion with sub-pixel offsets."""
 
 from __future__ import annotations
 
-import traceback
-
 import numpy as np
 
-from ....._numerics import DOUBLE_MAX_VALUE, jround
+from ....._numerics import DOUBLE_MAX_VALUE, round_half_up
 from .....Algorithm import Algorithm
-from .....GlobalException import GlobalException
 from .....Image import Image
 from .....util.se import FloatingFlatSE
 from .....util.Tools import Tools
@@ -40,12 +34,7 @@ class GFloatingErosion(Algorithm):
         self._executeGeneral()
 
     def _executeGeneral(self) -> None:
-        """Vectorized equivalent of the per-pixel ``_getMin``/
-        ``pgetXYCDouble`` scan below -- see
-        ``GFloatingDilation._executeGeneral``'s docstring for the full
-        reasoning (min in place of max, ``+DOUBLE_MAX_VALUE`` sentinel,
-        ``candidate < result`` comparison in place of ``candidate >
-        result``, otherwise identical)."""
+        """Minimum over the SE offsets, sampling bilinearly where an offset is not integral."""
         img = self.input.getDoubleArray().reshape(self.ydim, self.xdim, self.cdim)
         result = np.full((self.ydim, self.xdim, self.cdim), DOUBLE_MAX_VALUE, dtype=np.float64)
 
@@ -57,12 +46,12 @@ class GFloatingErosion(Algorithm):
                 px, py = p.x, p.y
                 xs = xIdx - px
                 ys = yIdx - py
-                valid = (
-                    (ys >= 0.0) & (ys < self.ydim)
-                )[:, None] & ((xs >= 0.0) & (xs < self.xdim))[None, :]
+                valid = ((ys >= 0.0) & (ys < self.ydim))[:, None] & (
+                    (xs >= 0.0) & (xs < self.xdim)
+                )[None, :]
 
-                exactX = Tools.cmpr(abs(jround(-px) - (-px)), 0.0) == 0
-                exactY = Tools.cmpr(abs(jround(-py) - (-py)), 0.0) == 0
+                exactX = Tools.cmpr(abs(round_half_up(-px) - (-px)), 0.0) == 0
+                exactY = Tools.cmpr(abs(round_half_up(-py) - (-py)), 0.0) == 0
 
                 if exactX and exactY:
                     cx = np.clip(np.floor(xs).astype(np.int64), 0, self.xdim - 1)
@@ -96,29 +85,6 @@ class GFloatingErosion(Algorithm):
             result = np.where(result < DOUBLE_MAX_VALUE, result, img)
         self.output.setDoubleArray(result.reshape(-1))
 
-    def _executeGeneralScalar(self) -> None:
-        for x in range(self.xdim):
-            for y in range(self.ydim):
-                for c in range(self.cdim):
-                    self.output.setXYCDouble(
-                        x, y, c, self._getMin(self.input, x, y, c, self.se.getCoords())
-                    )
-
-    def _getMin(self, img: Image, x: int, y: int, c: int, coords) -> float:
-        minimum = DOUBLE_MAX_VALUE
-        for p in coords:
-            _x = x - p.x
-            _y = y - p.y
-            if 0.0 <= _x < self.xdim and 0.0 <= _y < self.ydim:
-                v = img.pgetXYCDouble(_x, _y, c)
-                if v < minimum:
-                    minimum = v
-        return minimum if minimum < DOUBLE_MAX_VALUE else img.getXYCDouble(x, y, c)
-
     @staticmethod
-    def invoke(image: Image, se: FloatingFlatSE) -> Image | None:
-        try:
-            return GFloatingErosion().preprocess(image, se)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, se: FloatingFlatSE) -> Image:
+        return GFloatingErosion().preprocess(image, se)

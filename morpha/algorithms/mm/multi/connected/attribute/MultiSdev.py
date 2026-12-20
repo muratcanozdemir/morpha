@@ -1,6 +1,4 @@
-"""Passes zones whose mean euclidean distance from the per-channel mean vector, scaled by 255,
-reaches ``threshold``.
-"""
+"""Mean distance of the pixel vectors to their mean, on a 0-255 scale, at least ``threshold``."""
 
 from __future__ import annotations
 
@@ -15,26 +13,20 @@ class MultiSdev(MultiAttribute):
     def test(self, pixels, img) -> bool:
         mean = [0.0] * img.getCDim()
         sdev = 0.0
-        n = pixels.getHead()
-        while n is not None:
-            p = n.getDatum()
+        for p in pixels:
             for c in range(len(mean)):
                 mean[c] += img.getXYCDouble(p.x, p.y, c)
-            n = n.getNext()
 
         for c in range(len(mean)):
-            mean[c] /= pixels.size()
+            mean[c] /= len(pixels)
 
-        n = pixels.getHead()
-        while n is not None:
-            p = n.getDatum()
+        for p in pixels:
             vector = img.getVXYDouble(p.x, p.y)
             sdev += Distance.euclidean(mean, vector)
-            n = n.getNext()
 
         sdev *= 255.0
 
-        sdev /= pixels.size()
+        sdev /= len(pixels)
         if sdev < self.threshold:
             return False
         return True

@@ -14,7 +14,7 @@ GeometricVolume(1)	false
 HyperRectangleEdgeDifference(0)	true
 HyperRectangleEdgeDifference(1)	false
 SphereRadius(0)	true
-SphereRadius(1)	true
+SphereRadius(1)	false
 MultiEntropy(0.0)	true
 MultiSdev(0)	true
 MultiSdev(1)	false
@@ -23,7 +23,7 @@ InvariantMoment(0.0,1)	true
 InvariantMoment(0.0,2)	true
 InvariantMoment(0.0,3)	true
 InvariantMoment(0.0,4)	true
-InvariantMoment(0.0,5)	false
+InvariantMoment(0.0,5)	true
 InvariantMoment(0.0,6)	true
 InvariantMoment(0.0,7)	true
 InvariantMoment(0.0,8)	true

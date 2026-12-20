@@ -1,13 +1,8 @@
-"""A max-tree-node area-ratio histogram. Builds the max-tree, then for every node computes the
-ratio of its own flat-zone size to its parent's (``1.0`` for the root, which has no parent),
-buckets ``ceil(ratio * size)`` clamped to ``[1, size]`` into a histogram of ``size`` bins,
-and normalises by the total node count at the end.
-"""
+"""Histogram of area ratios between max-tree nodes and their parents."""
 
 from __future__ import annotations
 
 import math
-import traceback
 
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
@@ -57,9 +52,5 @@ class CCBasedAreaProfile(Algorithm):
             self._processNode(n)
 
     @staticmethod
-    def invoke(image: Image, size: int) -> list[float] | None:
-        try:
-            return CCBasedAreaProfile().preprocess(image, size)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, size: int) -> list[float]:
+        return CCBasedAreaProfile().preprocess(image, size)

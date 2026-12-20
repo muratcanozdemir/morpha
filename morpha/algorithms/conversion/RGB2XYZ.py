@@ -1,15 +1,19 @@
-"""SRGB (normalised to [0, 1]) to CIE XYZ via the standard linear transform matrix."""
+"""sRGB to CIE XYZ (D65)."""
 
 from __future__ import annotations
 
-import traceback
-
 import numpy as np
 
+from ..._numerics import det_pow_arr
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
 from ...GlobalException import GlobalException
 from ...Image import Image
+
+
+def srgb_to_linear(v: np.ndarray) -> np.ndarray:
+    """Undo the sRGB transfer function (IEC 61966-2-1) on values in [0, 1]."""
+    return np.where(v <= 0.04045, v / 12.92, det_pow_arr((v + 0.055) / 1.055, 2.4))
 
 
 class RGB2XYZ(Algorithm):
@@ -31,7 +35,7 @@ class RGB2XYZ(Algorithm):
 
         # Elementwise linear combination -- vectorizes losslessly.
         rgb = self.input.getByteArray().reshape(ydim, xdim, cdim).astype(np.float64)
-        N = 0.00392156862745098 * rgb
+        N = srgb_to_linear(rgb / 255.0)
         rN, gN, bN = N[:, :, 0], N[:, :, 1], N[:, :, 2]
 
         xyz = np.empty((ydim, xdim, cdim), dtype=np.float64)
@@ -43,9 +47,7 @@ class RGB2XYZ(Algorithm):
 
     @staticmethod
     def convert(r: int, g: int, b: int) -> list[float]:
-        rN = 0.00392156862745098 * r
-        gN = 0.00392156862745098 * g
-        bN = 0.00392156862745098 * b
+        rN, gN, bN = srgb_to_linear(np.array([r, g, b]) / 255.0).tolist()
 
         return [
             0.4124564 * rN + 0.3575761 * gN + 0.1804375 * bN,
@@ -54,9 +56,5 @@ class RGB2XYZ(Algorithm):
         ]
 
     @staticmethod
-    def invoke(image: Image) -> Image | None:
-        try:
-            return RGB2XYZ().preprocess(image)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image) -> Image:
+        return RGB2XYZ().preprocess(image)

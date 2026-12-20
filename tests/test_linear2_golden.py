@@ -1,5 +1,3 @@
-"""Convolution and Sobel are golden-verified separately via test_linhist_golden.py."""
-
 from __future__ import annotations
 
 from pathlib import Path
@@ -91,12 +89,8 @@ def test_linear2_matches_golden():
         RotationInvariantGabor.invoke(g, 1.0, orientations2, 0.0, 0.5, 1.0, 5, 5),
     )
 
-    # Canny: no golden (see module docstring); just check it runs and
-    # produces a sane binary-ish [0,1] output of the right shape.
     canny_out = Canny.invoke(g, 0.2, 0.5)
     assert canny_out is not None
     assert (canny_out.getXDim(), canny_out.getYDim(), canny_out.getCDim()) == (12, 12, 1)
 
-    assert not failures, (
-        f"{len(failures)} golden checks failed:\n  " + "\n  ".join(failures[:40])
-    )
+    assert not failures, f"{len(failures)} golden checks failed:\n  " + "\n  ".join(failures[:40])

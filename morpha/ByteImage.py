@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from ._numerics import ishl, ishr, jbyte, jbyte_arr, jround, jround_arr
+from ._numerics import round_half_up, round_half_up_arr, shl32, shr32, wrap_int8, wrap_int8_arr
 from .Image import Image
 
 
@@ -43,10 +43,10 @@ class ByteImage(Image):
 
     # ------------------------------------------------------------------
     def fillDouble(self, p: float) -> None:
-        self._pixels[:] = jbyte(jround(255.0 * p + -128.0))
+        self._pixels[:] = wrap_int8(round_half_up(255.0 * p + -128.0))
 
     def fillInt(self, p: int) -> None:
-        self._pixels[:] = jbyte(p + -128)
+        self._pixels[:] = wrap_int8(p + -128)
 
     def fillBoolean(self, p: bool) -> None:
         self._pixels[:] = 127 if p else -128
@@ -62,32 +62,34 @@ class ByteImage(Image):
         return int(self._pixels[i]) - -128
 
     def setByte(self, i: int, p: int) -> None:
-        self._pixels[i] = jbyte(p + -128)
+        self._pixels[i] = wrap_int8(p + -128)
 
     def getInt(self, i: int) -> int:
-        return ishl(int(self._pixels[i]), 24)
+        return shl32(int(self._pixels[i]), 24)
 
     def setInt(self, i: int, p: int) -> None:
-        self._pixels[i] = jbyte(ishr(p, 24))
+        self._pixels[i] = wrap_int8(shr32(p, 24))
 
     def getDouble(self, i: int) -> float:
         return 0.00392156862745098 * (int(self._pixels[i]) - -128)
 
     def setDouble(self, i: int, p: float) -> None:
-        self._pixels[i] = jbyte(jround(255.0 * p + -128.0))
+        self._pixels[i] = wrap_int8(round_half_up(255.0 * p + -128.0))
 
     # ------------------------------------------------------------------
     def getDoubleArray(self) -> np.ndarray:
         return 0.00392156862745098 * (self._pixels.astype(np.int64) + 128)
 
     def setDoubleArray(self, a: np.ndarray) -> None:
-        self._pixels[:] = jbyte_arr(jround_arr(255.0 * np.asarray(a, np.float64) - 128.0))
+        self._pixels[:] = wrap_int8_arr(
+            round_half_up_arr(255.0 * np.asarray(a, np.float64) - 128.0)
+        )
 
     def getByteArray(self) -> np.ndarray:
         return self._pixels.astype(np.int64) + 128
 
     def setByteArray(self, a: np.ndarray) -> None:
-        self._pixels[:] = jbyte_arr(np.asarray(a, np.int64) - 128)
+        self._pixels[:] = wrap_int8_arr(np.asarray(a, np.int64) - 128)
 
     def getBooleanArray(self) -> np.ndarray:
         return self._pixels > -128

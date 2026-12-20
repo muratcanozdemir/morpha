@@ -1,10 +1,8 @@
-"""The intensity- weighted mean Euclidean distance from the image centroid."""
+"""Intensity-weighted mean distance to the centroid."""
 
 from __future__ import annotations
 
-import traceback
-
-from ..._numerics import jdiv
+from ..._numerics import fdiv
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -36,12 +34,8 @@ class MeanDistanceToCentroid(Algorithm):
                     x, y, centroid.x, centroid.y
                 )
 
-        self.output = jdiv(self.output, Tools.volume(self.input, 0))
+        self.output = fdiv(self.output, Tools.volume(self.input, 0))
 
     @staticmethod
-    def invoke(img: Image) -> float | None:
-        try:
-            return MeanDistanceToCentroid().preprocess(img)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(img: Image) -> float:
+        return MeanDistanceToCentroid().preprocess(img)

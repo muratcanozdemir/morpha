@@ -1,21 +1,6 @@
-"""Repeated geodesic erosion of ``marker`` under ``mask`` until it stops changing (idempotence
--- the reconstruction fixpoint).
-
-HAZARD, inherited from ``BGeodesicErosion``: on ``BooleanImage`` marker/mask, the
-``Maximum`` step it relies on computes NAND rather than OR (see ``BGeodesicErosion``'s
-docstring for the mechanism). NAND is not monotonically decreasing/increasing the way a real
-reconstruction step needs to be to guarantee convergence. Do not call this with
-boolean-typed images.
-
-Dropped rather than stubbed.
-"""
-
 from __future__ import annotations
 
-import traceback
-
 from .....Algorithm import Algorithm
-from .....GlobalException import GlobalException
 from .....Image import Image
 from .....util.se import FlatSE
 from ....arithmetic.Equal import Equal
@@ -41,9 +26,5 @@ class BReconstructionByErosion(Algorithm):
                 break
 
     @staticmethod
-    def invoke(marker: Image, se: FlatSE, mask: Image) -> Image | None:
-        try:
-            return BReconstructionByErosion().preprocess(marker, se, mask)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(marker: Image, se: FlatSE, mask: Image) -> Image:
+        return BReconstructionByErosion().preprocess(marker, se, mask)

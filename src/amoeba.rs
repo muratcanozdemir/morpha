@@ -32,9 +32,9 @@ pub fn se_side(s: i64) -> i64 {
     side
 }
 
-/// Truncating division, like `_numerics.idiv`. Rust's
+/// Truncating division, like `_numerics.trunc_div`. Rust's
 /// `/` on integers already truncates toward zero.
-fn idiv(a: i64, b: i64) -> i64 {
+fn trunc_div(a: i64, b: i64) -> i64 {
     a / b
 }
 
@@ -42,7 +42,7 @@ pub fn masks(pix: &[i64], xdim: usize, ydim: usize, size: i64) -> Result<Vec<u8>
     let n = xdim * ydim;
     let side = se_side(size * 2 + 1);
     let ss = (side * side) as usize;
-    let half = idiv(size, 2);
+    let half = trunc_div(size, 2);
     let (xd, yd) = (xdim as i64, ydim as i64);
 
     let mut out = vec![0u8; n * ss];

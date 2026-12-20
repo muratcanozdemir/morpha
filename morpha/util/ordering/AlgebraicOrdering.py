@@ -10,8 +10,7 @@ from .Ordering import Ordering
 
 class AlgebraicOrdering(Ordering):
     @abstractmethod
-    def compare(self, v1, v2) -> int:
-        ...
+    def compare(self, v1, v2) -> int: ...
 
     # ------------------------------------------------------------------
     def max(self, *args):
@@ -39,13 +38,10 @@ class AlgebraicOrdering(Ordering):
         return mn
 
     def rank(self, v, r: int):
-        """The r-th vector in ascending order.
-
-         Both languages use a stable TimSort, so vectors the
-        comparator calls equal keep their relative order on either side.
+        """The r-th vector in ascending order. The sort is stable: vectors that compare equal keep
+        their relative order.
         """
-        order = sorted(range(len(v)), key=cmp_to_key(
-            lambda i, j: self.compare(v[i], v[j])))
+        order = sorted(range(len(v)), key=cmp_to_key(lambda i, j: self.compare(v[i], v[j])))
         rows = [v[i] for i in order]
         for i, row in enumerate(rows):
             v[i] = row

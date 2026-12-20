@@ -1,13 +1,3 @@
-"""The ``morpha.algorithms.mm.binary.geo`` package.
-
-``BGeodesicErosion``/ ``BReconstructionByErosion``/``BOpeningByReconstruction``/
-``BClosingByReconstruction``/``BClearBorderObjects`` complete the package. Every
-reconstruction-loop entry point here (``BReconstructionBy{Dilation, Erosion}`` and
-everything built on them) hangs forever on ``BooleanImage`` input -- the type this whole
-package exists for -- per the NOR/NAND hazards documented in
-``BGeodesicDilation.py``/``BGeodesicErosion.py``.
-"""
-
 from .BClearBorderObjects import BClearBorderObjects
 from .BClosingByReconstruction import BClosingByReconstruction
 from .BFillHole import BFillHole

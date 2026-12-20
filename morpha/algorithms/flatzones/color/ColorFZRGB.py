@@ -1,12 +1,6 @@
-"""Strict (exact vector-equality) flat zones over a 3-channel image -- the RGB analogue of
-``flatzones.gray.GrayFZ``, using ``getVXYByte`` (all channels at once) and comparing all
-three channel values.
-"""
+"""Flat zones: 8-connected regions of identical colour."""
 
 from __future__ import annotations
-
-import sys
-import traceback
 
 from ...._numerics import Point
 from ....Algorithm import Algorithm
@@ -52,8 +46,6 @@ class ColorFZRGB(Algorithm):
                     self._createFZ(t, label)
                     label += 1
 
-        print(f"Total number of quasi flat zones: {label - 1}", file=sys.stderr)
-
     def _createFZ(self, r: Point, label: int) -> None:
         self._stack.clear()
         self._stack.append(r)
@@ -87,9 +79,5 @@ class ColorFZRGB(Algorithm):
         self._list2.clear()
 
     @staticmethod
-    def invoke(img: Image) -> Image | None:
-        try:
-            return ColorFZRGB().preprocess(img)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(img: Image) -> Image:
+        return ColorFZRGB().preprocess(img)

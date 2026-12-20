@@ -1,16 +1,8 @@
-"""The threshold-selection half of Otsu's method in isolation (returns the best-threshold index
-rather than a thresholded image -- see ``OtsuThreshold`` for the full algorithm, which does
-not call this class).
-
-It's ``new double[254]``, not a 1-element array indexed by a unicode character.
-"""
+"""Otsu's threshold, as a grey level."""
 
 from __future__ import annotations
 
-import traceback
-
 from ...Algorithm import Algorithm
-from ...GlobalException import GlobalException
 from ...Image import Image
 from ..histogram.Histogram import Histogram
 
@@ -24,10 +16,10 @@ class Otsu(Algorithm):
         self.outputFields = "output"
 
     def execute(self) -> None:
-        variances = [0.0] * 254
+        variances = [0.0] * 255
 
         histo = Histogram.invoke(self.input, False)
-        for i in range(1, 255):
+        for i in range(1, 256):
             n1 = 0.0
             n2 = 0.0
 
@@ -53,9 +45,5 @@ class Otsu(Algorithm):
         self.output = maximum + 1
 
     @staticmethod
-    def invoke(input: Image) -> int | None:
-        try:
-            return Otsu().preprocess(input)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(input: Image) -> int:
+        return Otsu().preprocess(input)

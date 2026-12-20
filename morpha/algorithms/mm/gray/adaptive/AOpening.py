@@ -1,11 +1,8 @@
-"""Erosion then dilation, both by the same per-pixel adaptive SE grid."""
+"""Adaptive erosion followed by adaptive dilation."""
 
 from __future__ import annotations
 
-import traceback
-
 from .....Algorithm import Algorithm
-from .....GlobalException import GlobalException
 from .....Image import Image
 from .....util.se import FlatSE
 from .ADilation import ADilation
@@ -26,9 +23,5 @@ class AOpening(Algorithm):
         self.output = ADilation.invoke(self.output, self.se)
 
     @staticmethod
-    def invoke(image: Image, se: list[list[FlatSE]]) -> Image | None:
-        try:
-            return AOpening().preprocess(image, se)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, se: list[list[FlatSE]]) -> Image:
+        return AOpening().preprocess(image, se)

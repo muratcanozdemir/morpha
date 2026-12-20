@@ -1,20 +1,10 @@
-"""The third standardised moment, ``mean((p-mean)^3) / mean((p-mean)^2)^1.5``.
-
-The scalar loop keeps two independent running sums (``s1``, ``s2``) off
-the same ``p`` in one pass. Splitting them into two separate
-elementwise-computed arrays and two separate ``np.cumsum(...)[-1]`` calls
-doesn't perturb either sum's own floating-point order -- each is still
-accumulated left-to-right exactly as before, just not interleaved with
-the other.
-"""
+"""Third standardised moment."""
 
 from __future__ import annotations
 
-import traceback
-
 import numpy as np
 
-from ..._numerics import jdiv, jpow
+from ..._numerics import det_pow, fdiv
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -51,12 +41,8 @@ class Skewness(Algorithm):
         s1 /= size
         s2 /= size
 
-        self.output = jdiv(s1, jpow(s2, 1.5))
+        self.output = fdiv(s1, det_pow(s2, 1.5))
 
     @staticmethod
-    def invoke(img: Image) -> float | None:
-        try:
-            return Skewness().preprocess(img)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(img: Image) -> float:
+        return Skewness().preprocess(img)

@@ -1,14 +1,10 @@
-"""Quantises an already-HSY (byte) image into 7 non-uniform hue buckets and 3 saturation/ luma
-levels each (the "733" scheme).
-"""
+"""Quantise a byte HSY image into 7 non-uniform hues and 3 levels of saturation and luma."""
 
 from __future__ import annotations
 
-import traceback
-
 import numpy as np
 
-from ..._numerics import jint_arr
+from ..._numerics import trunc_int32_arr
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -38,10 +34,10 @@ class NonUniformHSY733(Algorithm):
         hsi = self.input.getByteArray().reshape(ydim, xdim, cdim)
         h, s, i = hsi[:, :, 0].astype(np.float64), hsi[:, :, 1], hsi[:, :, 2]
 
-        sOut = jint_arr(np.floor(s / 86.0))
-        iOut = jint_arr(np.floor(i / 86.0))
+        sOut = trunc_int32_arr(np.floor(s / 86.0))
+        iOut = trunc_int32_arr(np.floor(i / 86.0))
 
-        hScaled = jint_arr(np.floor(h * 1.411764705882353))
+        hScaled = trunc_int32_arr(np.floor(h * 1.411764705882353))
         hOut = np.select(
             [
                 (hScaled >= 330) | (hScaled <= 22),
@@ -61,9 +57,5 @@ class NonUniformHSY733(Algorithm):
         self.output.setByteArray(out.reshape(-1))
 
     @staticmethod
-    def invoke(image: Image) -> Image | None:
-        try:
-            return NonUniformHSY733().preprocess(image)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image) -> Image:
+        return NonUniformHSY733().preprocess(image)

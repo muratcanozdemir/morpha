@@ -103,6 +103,4 @@ def test_floating_matches_golden():
         FloatingOpeningBasedCovariance.invoke(img, 4, 2),
     )
 
-    assert not failures, (
-        f"{len(failures)} golden checks failed:\n  " + "\n  ".join(failures[:40])
-    )
+    assert not failures, f"{len(failures)} golden checks failed:\n  " + "\n  ".join(failures[:40])

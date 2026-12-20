@@ -1,20 +1,11 @@
-"""The classic Vincent-Soille immersion-simulation watershed transform, per channel. Pixels are
-processed in ascending grey-level order (bucketed into 256 FIFO queues by byte value first);
-each level's pixels adjacent to an already-labelled region are grown via a breadth-first
-geodesic dilation (``flag`` distinguishes "still on a genuine watershed line" from
-"provisionally merged, may yet split"), and any pixel untouched by that growth seeds a brand
-new label via a second, unconditional flood fill.
-"""
+"""Vincent-Soille immersion watershed; watershed lines are labelled 0."""
 
 from __future__ import annotations
 
-import sys
-import traceback
 from collections import deque
 
 from ..._numerics import Point
 from ...Algorithm import Algorithm
-from ...GlobalException import GlobalException
 from ...Image import Image
 from ...IntegerImage import IntegerImage
 
@@ -124,9 +115,6 @@ class Watershed(Algorithm):
                                         fifo.append(Point(k, m))
                                         self.output.setXYCInt(k, m, c, currentLabel)
 
-            currentLabel -= 1
-            print(f"Number of labels:{currentLabel}", file=sys.stderr)
-
     def _calculateInputPixelDistro(self, c: int) -> list[list[Point]]:
         distro: list[list[Point]] = [[] for _ in range(256)]
         for x in range(self.xDim):
@@ -143,9 +131,5 @@ class Watershed(Algorithm):
         return False
 
     @staticmethod
-    def invoke(input: Image) -> Image | None:
-        try:
-            return Watershed().preprocess(input)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(input: Image) -> Image:
+        return Watershed().preprocess(input)

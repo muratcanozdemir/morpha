@@ -1,11 +1,8 @@
-"""Erosion then dilation, both non-flat."""
+"""Erosion followed by dilation."""
 
 from __future__ import annotations
 
-import traceback
-
 from .....Algorithm import Algorithm
-from .....GlobalException import GlobalException
 from .....Image import Image
 from .....util.se import NonFlatSE
 from .GNFDilation import GNFDilation
@@ -26,9 +23,5 @@ class GNFOpening(Algorithm):
         self.output = GNFDilation.invoke(self.output, self.se)
 
     @staticmethod
-    def invoke(image: Image, se: NonFlatSE) -> Image | None:
-        try:
-            return GNFOpening().preprocess(image, se)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, se: NonFlatSE) -> Image:
+        return GNFOpening().preprocess(image, se)

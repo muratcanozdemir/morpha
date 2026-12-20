@@ -1,10 +1,8 @@
-"""The classic ``perimeter^2 / area`` shape compactness measure."""
+"""``perimeter^2 / area``."""
 
 from __future__ import annotations
 
-import traceback
-
-from ..._numerics import jdiv
+from ..._numerics import fdiv
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -26,17 +24,13 @@ class Compactness(Algorithm):
         if cdim != 1:
             raise GlobalException("Sorry, only grayscale images for now...")
 
-        borderImage = BInternGradient.invoke(self.input, FlatSE.square(3))
+        borderImage = BInternGradient.invoke(self.input, FlatSE.square(3), False)
 
         perimeter = Tools.volume(borderImage, 0)
         area = Tools.volume(self.input, 0)
 
-        self.output = jdiv(perimeter * perimeter, area)
+        self.output = fdiv(perimeter * perimeter, area)
 
     @staticmethod
-    def invoke(img: Image) -> float | None:
-        try:
-            return Compactness().preprocess(img)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(img: Image) -> float:
+        return Compactness().preprocess(img)

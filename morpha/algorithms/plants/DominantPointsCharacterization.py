@@ -1,13 +1,8 @@
-"""A pairwise-distance histogram over the shape's dominant contour points
-(``shape.DominantPointsDetection`` at a fixed ``epsilon=20.0``), normalised by the maximum
-observed distance and bin count.
-"""
+"""Histogram of pairwise distances between dominant contour points."""
 
 from __future__ import annotations
 
-import traceback
-
-from ..._numerics import jdiv, jint
+from ..._numerics import fdiv, trunc_int32
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -43,18 +38,14 @@ class DominantPointsCharacterization(Algorithm):
 
         self.output = [0.0] * self.bins
         for d in distances:
-            bin_ = jint(jdiv(d, maxDist) * self.bins)
+            bin_ = trunc_int32(fdiv(d, maxDist) * self.bins)
             if bin_ == self.bins:
                 bin_ -= 1
             self.output[bin_] += 1.0
 
         for i in range(len(self.output)):
-            self.output[i] /= len(distances)
+            self.output[i] /= max(len(distances), 1)
 
     @staticmethod
-    def invoke(img: Image, bins: int) -> list[float] | None:
-        try:
-            return DominantPointsCharacterization().preprocess(img, bins)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(img: Image, bins: int) -> list[float]:
+        return DominantPointsCharacterization().preprocess(img, bins)

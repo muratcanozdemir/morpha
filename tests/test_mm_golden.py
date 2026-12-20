@@ -1,6 +1,4 @@
-"""This test replays the identical sequence of operations in Python and asserts byte-exact
-(grayscale) / boolean-exact (binary) agreement.
-"""
+"""Grey-level and binary morphology against recorded outputs, compared exactly."""
 
 from __future__ import annotations
 
@@ -163,11 +161,6 @@ def generate() -> list[tuple]:
         gray_row("GContrastEnhancement(g,square3)", GContrastEnhancement.invoke(g, square3))
     )
 
-    # GDMP degenerates to all-zero on the flat two-plateau "g" image (marker
-    # never fully detaches within 2 erosion/dilation steps, so every
-    # reconstruction reconverges and every AbsSubtraction is 0) -- same
-    # shape as MDMP's degeneracy on "rgb" in test_multi_golden.py. Use a
-    # concentric-ring profile instead.
     profile = ByteImage(16, 16, 1)
     for x in range(16):
         for y in range(16):
@@ -206,8 +199,7 @@ def test_mm_matches_golden():
 
         if (g_x, g_y, g_c) != (str(a_x), str(a_y), str(a_c)):
             failures.append(
-                f"line {n} {g_name}: dims differ: got={a_x}x{a_y}x{a_c} "
-                f"want={g_x}x{g_y}x{g_c}"
+                f"line {n} {g_name}: dims differ: got={a_x}x{a_y}x{a_c} want={g_x}x{g_y}x{g_c}"
             )
             continue
 
@@ -216,6 +208,7 @@ def test_mm_matches_golden():
 
     assert not failures, (
         f"{len(failures)} of {len(golden)} golden rows differ:"
-        f"\n  " + "\n  ".join(failures[:40])
+        f"\n  "
+        + "\n  ".join(failures[:40])
         + (f"\n  ... and {len(failures) - 40} more" if len(failures) > 40 else "")
     )

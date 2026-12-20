@@ -1,12 +1,6 @@
-"""``(pixel1 + pixel2) / 2`` through the double view.
-
-Output type: a ``DoubleImage`` if either input is one, otherwise the same
-type as ``input1`` (same ``instanceof`` pattern as ``Addition``/``Subtraction``).
-"""
+"""Pixelwise mean of two images."""
 
 from __future__ import annotations
-
-import traceback
 
 import numpy as np
 
@@ -40,9 +34,5 @@ class Average(Algorithm):
             self.output.setDoubleArray((p1 + p2) / 2.0)
 
     @staticmethod
-    def invoke(image1: Image, image2: Image) -> Image | None:
-        try:
-            return Average().preprocess(image1, image2)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image1: Image, image2: Image) -> Image:
+        return Average().preprocess(image1, image2)

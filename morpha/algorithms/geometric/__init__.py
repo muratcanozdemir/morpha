@@ -1,4 +1,4 @@
-"""The ``morpha.algorithms.geometric`` package."""
+"""Geometric transforms and shape geometry."""
 
 from .ConvexHull import ConvexHull
 from .Crop import Crop

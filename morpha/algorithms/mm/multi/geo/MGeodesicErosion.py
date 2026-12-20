@@ -1,13 +1,8 @@
-"""Erode the input by one step under a caller-supplied ``AlgebraicOrdering``, then clamp it
-back to the mask (``vectorial max(erode, mask)``).
-"""
+"""One erosion step limited by a mask."""
 
 from __future__ import annotations
 
-import traceback
-
 from .....Algorithm import Algorithm
-from .....GlobalException import GlobalException
 from .....Image import Image
 from .....util.ordering import AlgebraicOrdering
 from .....util.se import FlatSE
@@ -32,9 +27,5 @@ class MGeodesicErosion(Algorithm):
         )
 
     @staticmethod
-    def invoke(image: Image, se: FlatSE, mask: Image, or_: AlgebraicOrdering) -> Image | None:
-        try:
-            return MGeodesicErosion().preprocess(image, se, mask, or_)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, se: FlatSE, mask: Image, or_: AlgebraicOrdering) -> Image:
+        return MGeodesicErosion().preprocess(image, se, mask, or_)

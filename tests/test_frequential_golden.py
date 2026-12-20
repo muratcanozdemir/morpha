@@ -1,4 +1,4 @@
-"""See each file's docstring."""
+"""Fourier transforms against recorded outputs."""
 
 from __future__ import annotations
 
@@ -93,6 +93,4 @@ def test_frequential_matches_golden():
 
     check_double("IDFT2D(dft[0],dft[1])", IDFT2D.invoke(dft[0], dft[1]))
 
-    assert not failures, (
-        f"{len(failures)} golden checks failed:\n  " + "\n  ".join(failures[:40])
-    )
+    assert not failures, f"{len(failures)} golden checks failed:\n  " + "\n  ".join(failures[:40])

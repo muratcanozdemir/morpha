@@ -1,15 +1,8 @@
-"""Opens/closes a mono-channel image with a growing horizontal 2-point SE (``side = 2i+1`` for
-``i`` in ``1..len``) and records a valuation of the result normalised by the valuation of
-the unfiltered input -- a 10-way switch of valuations (superset of ``LineGranulometry``'s 4,
-plus ``VARIANCE``/``SKEWNESS``/``KURTOSIS``/Fourier-variance/Fourier-kurtosis, plus a
-``LOCATIONS`` valuation absent elsewhere in the package).
-"""
+"""Ratios of a valuation after openings and closings with horizontal point pairs."""
 
 from __future__ import annotations
 
-import traceback
-
-from ..._numerics import Point, jdiv
+from ..._numerics import Point, fdiv
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
 from ...GlobalException import GlobalException
@@ -62,11 +55,11 @@ class HorizontalMorphologicalCovariance(Algorithm):
 
             tmp = GOpening.invoke(self.input, se)
 
-            self.output[i - 1] = jdiv(self._valuation(tmp), originalValue)
+            self.output[i - 1] = fdiv(self._valuation(tmp), originalValue)
 
             tmp = GClosing.invoke(self.input, se)
 
-            self.output[self.len + i - 1] = jdiv(self._valuation(tmp), originalValue)
+            self.output[self.len + i - 1] = fdiv(self._valuation(tmp), originalValue)
 
     def _valuation(self, img: Image | None) -> float:
         if self.valuation == VOLUME:
@@ -99,9 +92,5 @@ class HorizontalMorphologicalCovariance(Algorithm):
         raise GlobalException("Invalid valuation type")
 
     @staticmethod
-    def invoke(image: Image, length: int, valuation: int) -> list[float] | None:
-        try:
-            return HorizontalMorphologicalCovariance().preprocess(image, length, valuation)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, length: int, valuation: int) -> list[float]:
+        return HorizontalMorphologicalCovariance().preprocess(image, length, valuation)

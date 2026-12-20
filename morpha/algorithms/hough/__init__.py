@@ -1,4 +1,4 @@
-"""The ``morpha.algorithms.hough`` package."""
+"""Hough transforms."""
 
 from .HoughTransformCircle import HoughTransformCircle
 from .HoughTransformLine import HoughTransformLine

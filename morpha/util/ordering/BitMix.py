@@ -4,7 +4,7 @@ significant bit of all three channels, then the next, and so on.
 
 from __future__ import annotations
 
-from ..._numerics import int32, iushr, jround
+from ..._numerics import round_half_up, ushr32, wrap_int32
 from .AlgebraicOrdering import AlgebraicOrdering
 
 
@@ -17,18 +17,18 @@ class BitMix(AlgebraicOrdering):
 
     def compare(self, v1, v2) -> int:
         for i in range(3):
-            self.p1[i] = int32(jround(v1[i] * 255.0))
-            self.p2[i] = int32(jround(v2[i] * 255.0))
+            self.p1[i] = wrap_int32(round_half_up(v1[i] * 255.0))
+            self.p2[i] = wrap_int32(round_half_up(v2[i] * 255.0))
 
         for i in range(3):
             tmp = self.p1[i]
             for j in range(7, -1, -1):
                 self.s1[i][7 - j] = tmp & 0x1
-                tmp = iushr(tmp, 1)
+                tmp = ushr32(tmp, 1)
             tmp = self.p2[i]
             for j in range(7, -1, -1):
                 self.s2[i][7 - j] = tmp & 0x1
-                tmp = iushr(tmp, 1)
+                tmp = ushr32(tmp, 1)
 
         for i in range(8):
             for ch in range(3):

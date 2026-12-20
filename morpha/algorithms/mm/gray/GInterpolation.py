@@ -1,14 +1,10 @@
-"""Builds a ``2**length + 1``-frame animation between two images by recursive
-divide-and-conquer morphological-median interpolation -- each call fills the midpoint of a
-still-empty ``[index1, index2]`` span with the median of its two (by now already-filled)
-endpoints, then recurses on each half.
+"""Morphological interpolation between two images by repeated medians, giving
+``2 ** (length + 1) + 1`` frames.
 """
 
 from __future__ import annotations
 
-import traceback
-
-from ...._numerics import jint, jpow
+from ...._numerics import det_pow, trunc_int32
 from ....Algorithm import Algorithm
 from ....GlobalException import GlobalException
 from ....Image import Image
@@ -32,7 +28,7 @@ class GInterpolation(Algorithm):
         if self.length < 0:
             raise GlobalException("Invalid sequence length!")
 
-        length = 2 * jint(jpow(2.0, self.length)) + 1
+        length = 2 * trunc_int32(det_pow(2.0, self.length)) + 1
 
         self.output = [None] * length
 
@@ -52,9 +48,5 @@ class GInterpolation(Algorithm):
         self._fillIntermediateFrames(output, index, index2)
 
     @staticmethod
-    def invoke(image: Image, image2: Image, length: int) -> list[Image | None] | None:
-        try:
-            return GInterpolation().preprocess(image, image2, length)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, image2: Image, length: int) -> list[Image | None]:
+        return GInterpolation().preprocess(image, image2, length)

@@ -1,4 +1,4 @@
-"""The ``morpha.algorithms.mm.gray.floating`` package."""
+"""Morphology with sub-pixel structuring elements, sampled by bilinear interpolation."""
 
 from .FloatingCovariance import FloatingCovariance
 from .FloatingOpeningBasedCovariance import FloatingOpeningBasedCovariance

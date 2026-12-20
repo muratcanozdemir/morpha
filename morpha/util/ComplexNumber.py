@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 
-from .._numerics import jatan, jcos, jdiv, jexp, jsin
+from .._numerics import det_atan2, det_cos, det_exp, det_sin, fdiv
 
 
 class ComplexNumber:
@@ -30,7 +30,7 @@ class ComplexNumber:
     def phaseAngle(self) -> float:
         if self.real == 0.0 and self.imag == 0.0:
             return 0.0
-        return jatan(jdiv(self.imag, self.real))
+        return det_atan2(self.imag, self.real)
 
     def cNorm(self) -> float:
         return self.real * self.real + self.imag * self.imag
@@ -38,8 +38,8 @@ class ComplexNumber:
     # ------------------------------------------------------------------
     @staticmethod
     def cExp(z: "ComplexNumber") -> "ComplexNumber":
-        x = ComplexNumber(jexp(z.real), 0.0)
-        y = ComplexNumber(jcos(z.imag), jsin(z.imag))
+        x = ComplexNumber(det_exp(z.real), 0.0)
+        y = ComplexNumber(det_cos(z.imag), det_sin(z.imag))
         return ComplexNumber.cMult(x, y)
 
     @staticmethod
@@ -51,30 +51,18 @@ class ComplexNumber:
 
     @staticmethod
     def cSum(z1: "ComplexNumber", z2: "ComplexNumber") -> "ComplexNumber":
-        """ORIGINAL DEFECT: accumulates into `z1` in place and returns a
-        freshly constructed zero. Callers using the return value get 0+0i;
-        callers reading `z1` afterwards get the sum. The same
-        pattern appears in Tools.VAddC and Tools.VSub."""
-        z3 = ComplexNumber()
-        z1.real += z2.real
-        z1.imag += z2.imag
-        return z3
+        return ComplexNumber(z1.real + z2.real, z1.imag + z2.imag)
 
     @staticmethod
     def cDiff(z1: "ComplexNumber", z2: "ComplexNumber") -> "ComplexNumber":
-        """ORIGINAL DEFECT: subtracts from `z1` in place and returns a
-        freshly constructed zero. See :meth:`cSum`."""
-        z3 = ComplexNumber()
-        z1.real -= z2.real
-        z1.imag -= z2.imag
-        return z3
+        return ComplexNumber(z1.real - z2.real, z1.imag - z2.imag)
 
     @staticmethod
     def cDiv(z1: "ComplexNumber", z2: "ComplexNumber") -> "ComplexNumber":
         z3 = ComplexNumber()
         n = z2.cNorm()
-        z3.real = jdiv(z1.real * z2.real + z1.imag * z2.imag, n)
-        z3.imag = jdiv(z2.real * z1.imag - z1.real * z2.imag, n)
+        z3.real = fdiv(z1.real * z2.real + z1.imag * z2.imag, n)
+        z3.imag = fdiv(z2.real * z1.imag - z1.real * z2.imag, n)
         return z3
 
     def __repr__(self) -> str:

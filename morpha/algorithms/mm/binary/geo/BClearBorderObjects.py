@@ -1,21 +1,7 @@
-"""Removes any foreground object that touches the image border. Reconstructs a marker that
-starts out true only where the input is true *on* the border, dilating inward to recover the
-full extent of every border-touching object, then subtracts that from the input -- leaving
-only the objects that never touched the border.
-
-HAZARD: ``marker`` is a ``BooleanImage`` and ``self.input`` is expected to be one too (this
-whole ``mm.binary`` package exists for binary masks), which drives
-``BReconstructionByDilation`` down the documented NOR/non-convergence hazard -- see that
-module's docstring.
-"""
-
 from __future__ import annotations
-
-import traceback
 
 from .....Algorithm import Algorithm
 from .....BooleanImage import BooleanImage
-from .....GlobalException import GlobalException
 from .....Image import Image
 from .....util.se import FlatSE
 from ....arithmetic.Subtraction import Subtraction
@@ -49,9 +35,5 @@ class BClearBorderObjects(Algorithm):
         self.output = Subtraction.invoke(self.input, self.output)
 
     @staticmethod
-    def invoke(image: Image) -> Image | None:
-        try:
-            return BClearBorderObjects().preprocess(image)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image) -> Image:
+        return BClearBorderObjects().preprocess(image)

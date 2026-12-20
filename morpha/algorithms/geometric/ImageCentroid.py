@@ -1,14 +1,10 @@
-"""The intensity-weighted centroid of a mono-channel image, ``(sum(x*p)/volume,
-sum(y*p)/volume)``.
-"""
+"""Intensity-weighted centroid of a mono-channel image."""
 
 from __future__ import annotations
 
-import traceback
-
 import numpy as np
 
-from ..._numerics import Point, jint
+from ..._numerics import Point, trunc_int32
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -31,13 +27,6 @@ class ImageCentroid(Algorithm):
         if cdim != 1:
             raise GlobalException("Sorry, only mono-channel for now...")
 
-        # Weighted-sum reduction: elementwise ``x*p``/``y*p`` grids, summed
-        # via ``np.cumsum(...)[-1]`` (genuinely sequential, unlike
-        # ``np.sum``'s pairwise reduction) in x-outer/y-inner order --
-        # matching the nested loop's traversal, not the flat storage's
-        # native y-outer/x-inner order -- to reproduce the exact
-        # left-to-right double summation. Same trick as
-        # ``ColorMoments._moment``.
         img = self.input.getDoubleArray().reshape(ydim, xdim).T  # [x][y]
         xIdx = np.arange(xdim, dtype=np.float64)[:, None]
         yIdx = np.arange(ydim, dtype=np.float64)[None, :]
@@ -50,12 +39,8 @@ class ImageCentroid(Algorithm):
 
         volume = Tools.volume(self.input, 0)
 
-        self.output = Point(jint(x_c / volume), jint(y_c / volume))
+        self.output = Point(trunc_int32(x_c / volume), trunc_int32(y_c / volume))
 
     @staticmethod
-    def invoke(image: Image) -> Point | None:
-        try:
-            return ImageCentroid().preprocess(image)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image) -> Point:
+        return ImageCentroid().preprocess(image)

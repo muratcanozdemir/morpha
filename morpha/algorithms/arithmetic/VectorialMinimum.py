@@ -1,10 +1,6 @@
-"""Per-pixel vectorial (multichannel) minimum under a caller-supplied
-``AlgebraicOrdering``.
-"""
+"""Per-pixel vector minimum under a given ``AlgebraicOrdering``."""
 
 from __future__ import annotations
-
-import traceback
 
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
@@ -34,9 +30,5 @@ class VectorialMinimum(Algorithm):
                 self.output.setVXYDouble(x, y, self.or_.min(p1, p2))
 
     @staticmethod
-    def invoke(image1: Image, image2: Image, or_: AlgebraicOrdering) -> Image | None:
-        try:
-            return VectorialMinimum().preprocess(image1, image2, or_)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image1: Image, image2: Image, or_: AlgebraicOrdering) -> Image:
+        return VectorialMinimum().preprocess(image1, image2, or_)

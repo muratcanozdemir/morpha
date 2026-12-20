@@ -1,24 +1,11 @@
-"""Vincent's hybrid reconstruction algorithm (see
-``mm.gray.geo.FastGrayReconstruction`` for the scalar/per-channel twin), but
-operating on whole pixel vectors at once through ``getVXYDouble``/
-``setVXYDouble`` and a caller-supplied ``AlgebraicOrdering`` in place of
-scalar ``min``/``max`` -- there's no single loop over ``cdim`` here because
-the ordering already compares full vectors.
-
-The private ``Fifo`` inner class is just a list-backed FIFO.
-
-So under 8-connexity, ``minForward`` effectively only takes the 4-connexity neighbours into
-account, and the diagonal comparisons are computed and discarded.
-"""
+"""Hybrid reconstruction (Vincent, 1993) under a total vector ordering."""
 
 from __future__ import annotations
 
-import traceback
 from collections import deque
 
 from ....._numerics import Point
 from .....Algorithm import Algorithm
-from .....GlobalException import GlobalException
 from .....Image import Image
 from .....util.ordering import AlgebraicOrdering
 
@@ -118,9 +105,9 @@ class MFastReconstruction(Algorithm):
         if self.connexity == CONNEXITY4:
             return val
         if x > 0 and y > 0:
-            self.or_.max(val, self.output.getVXYDouble(x - 1, y - 1))
+            val = self.or_.max(val, self.output.getVXYDouble(x - 1, y - 1))
         if x < self.xdim - 1 and y > 0:
-            self.or_.max(val, self.output.getVXYDouble(x + 1, y - 1))
+            val = self.or_.max(val, self.output.getVXYDouble(x + 1, y - 1))
         return val
 
     def _minBackward(self, x: int, y: int):
@@ -142,7 +129,8 @@ class MFastReconstruction(Algorithm):
         if not inverse:
             return (
                 self.or_.compare(self.output.getVXYDouble(x, y), val) < 0
-                and self.or_.compare(self.output.getVXYDouble(x, y), self.mask.getVXYDouble(x, y)) < 0
+                and self.or_.compare(self.output.getVXYDouble(x, y), self.mask.getVXYDouble(x, y))
+                < 0
             )
         return (
             self.or_.compare(self.output.getVXYDouble(x, y), val) > 0
@@ -204,9 +192,5 @@ class MFastReconstruction(Algorithm):
     @staticmethod
     def invoke(
         marker: Image, mask: Image, connexity: int, flag: bool, or_: AlgebraicOrdering
-    ) -> Image | None:
-        try:
-            return MFastReconstruction().preprocess(marker, mask, connexity, flag, or_)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    ) -> Image:
+        return MFastReconstruction().preprocess(marker, mask, connexity, flag, or_)

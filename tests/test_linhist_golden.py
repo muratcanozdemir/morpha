@@ -1,5 +1,3 @@
-"""Doubles are compared by IEEE-754 bit pattern, as in ``test_core_golden.py``."""
-
 from __future__ import annotations
 
 import math
@@ -7,8 +5,8 @@ import struct
 from pathlib import Path
 
 import pytest
-
 from _platform import libm_ulp
+
 from morpha import ByteImage, Point
 from morpha.algorithms.conversion import RGB2Gray
 from morpha.algorithms.histogram import ContrastStretch, Histogram
@@ -157,15 +155,8 @@ def test_linhist_matches_golden():
     check_gray("Convolution(rgb,gx)", Convolution.invoke(rgb, gx))
 
     for t in range(4):
-        # THETA (t=3), un-normalized: known 1-ulp divergence in Math.atan2's general-case
-        # rounding vs glibc's, at pixels with a near-zero but nonzero x-gradient.
-        # Contrast-stretching (t=3, normalized=True) is unaffected: verified separately that
-        # all 256 pixels agree bit-exactly, since the affine rescale doesn't preserve the
-        # 1-ulp gap at these pixel values.
         max_ulp = libm_ulp(1) if t == Sobel.THETA else 0
         check_gray(f"Sobel(g,{t},false)", Sobel.invoke(g, t, False), max_ulp=max_ulp)
         check_gray(f"Sobel(g,{t},true)", Sobel.invoke(g, t, True))
 
-    assert not failures, (
-        f"{len(failures)} golden checks failed:\n  " + "\n  ".join(failures[:40])
-    )
+    assert not failures, f"{len(failures)} golden checks failed:\n  " + "\n  ".join(failures[:40])

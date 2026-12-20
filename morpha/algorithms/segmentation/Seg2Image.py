@@ -1,19 +1,7 @@
-"""Parses a Berkeley Segmentation Dataset ``.seg`` text file into a labelled
-``IntegerImage``: an arbitrary number of ``key value`` header lines (only
-``width``/``height`` are read; everything else, e.g. ``format``/``date``/
-``user``, is silently ignored) up to a line whose first token is
-``data``, followed by one run-length row per line: ``segmentId row col1
-col2`` (inclusive), stamping ``segmentId`` across ``[col1, col2]`` on
-``row``. Raises if the header never supplied both dimensions, or if the
-data rows don't collectively cover every one of ``width*height`` pixels
-exactly once.
-"""
+"""Read a Berkeley segmentation ``.seg`` file as a label image."""
 
 from __future__ import annotations
 
-import traceback
-
-from ..._numerics import jsplit
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -35,7 +23,7 @@ class Seg2Image(Algorithm):
                 height = -1
                 for line in file:
                     line = line.rstrip("\n").rstrip("\r")
-                    tags = jsplit(line, " ")
+                    tags = line.split()
                     if tags[0] == "width":
                         width = int(tags[1])
                     elif tags[0] == "height":
@@ -53,7 +41,7 @@ class Seg2Image(Algorithm):
                 cnt = 0
                 for line in file:
                     line = line.rstrip("\n").rstrip("\r")
-                    tags = jsplit(line, " ")
+                    tags = line.split()
 
                     segmentId = int(tags[0])
                     row = int(tags[1])
@@ -70,9 +58,5 @@ class Seg2Image(Algorithm):
             raise GlobalException("Something wrong has happened...") from e
 
     @staticmethod
-    def invoke(path: str) -> Image | None:
-        try:
-            return Seg2Image().preprocess(path)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(path: str) -> Image:
+        return Seg2Image().preprocess(path)

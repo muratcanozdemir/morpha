@@ -1,14 +1,8 @@
-"""The convex hull's perimeter divided by the shape's own -- ``convexPerimeter / perimeter``.
-
-**Confirmed to hang forever**. This class also calls ``ConvexHull.invoke(input,
-filled=True)`` directly.
-"""
+"""Convex hull perimeter over shape perimeter."""
 
 from __future__ import annotations
 
-import traceback
-
-from ..._numerics import jdiv
+from ..._numerics import fdiv
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -39,12 +33,8 @@ class ConvexPerimeterRatio(Algorithm):
         borders = BInternGradient.invoke(self.input, FlatSE.square(3), False)
         convexPerimeter = Tools.volume(borders, 0)
 
-        self.output = jdiv(convexPerimeter, perimeter)
+        self.output = fdiv(convexPerimeter, perimeter)
 
     @staticmethod
-    def invoke(img: Image) -> float | None:
-        try:
-            return ConvexPerimeterRatio().preprocess(img)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(img: Image) -> float:
+        return ConvexPerimeterRatio().preprocess(img)

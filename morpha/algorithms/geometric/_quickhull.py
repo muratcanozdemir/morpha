@@ -1,9 +1,4 @@
-"""Points are returned in counter-clockwise order.
-
-``None`` entries in the input are filtered out, because the sole caller, ConvexHull, passes
-an array oversized due to a known ``BooleanImage.getDouble`` inversion defect -- see
-``ConvexHull.py`` for the full explanation.
-"""
+"""Convex hull of a set of points (monotone chain)."""
 
 from __future__ import annotations
 

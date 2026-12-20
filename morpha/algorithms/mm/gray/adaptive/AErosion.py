@@ -1,12 +1,6 @@
-"""Erosion by a per-pixel adaptive structuring element (``se[x][y]``, from ``ComputeSEs``).
-
-Note this does *not* reflect ``se[x][y]`` first (unlike the flat/non-flat/ floating erosions
-elsewhere in ``mm/gray``).
-"""
+"""Adaptive erosion."""
 
 from __future__ import annotations
-
-import traceback
 
 import numpy as np
 
@@ -41,12 +35,7 @@ class AErosion(Algorithm):
         self._executeGeneral()
 
     def _executeGeneral(self) -> None:
-        """Vectorized equivalent of the per-pixel ``_getMin`` scan below --
-        see ``ADilation._executeGeneral``'s docstring for the padded-
-        coordinate-slot reasoning (min in place of max, ``+DOUBLE_MAX_VALUE``
-        sentinel, ``candidate < result`` comparison, otherwise identical --
-        note this class doesn't reflect ``se[x][y]`` first, matching its
-        scalar ``_getMin`` below)."""
+        """As ``ADilation._executeGeneral``, taking the minimum; the SE is not reflected."""
         img = self.input.getDoubleArray().reshape(self.ydim, self.xdim)
 
         coordLists = [
@@ -86,26 +75,6 @@ class AErosion(Algorithm):
             result = np.where(result < DOUBLE_MAX_VALUE, result, img)
         self.output.setDoubleArray(result.reshape(-1))
 
-    def _executeGeneralScalar(self) -> None:
-        for x in range(self.xdim):
-            for y in range(self.ydim):
-                self.output.setXYDouble(x, y, self._getMin(self.input, x, y, self.se[x][y].getCoords()))
-
-    def _getMin(self, img: Image, x: int, y: int, coords) -> float:
-        minimum = DOUBLE_MAX_VALUE
-        for p in coords:
-            _x = x - p.x
-            _y = y - p.y
-            if 0 <= _x < self.xdim and 0 <= _y < self.ydim:
-                v = img.getXYDouble(_x, _y)
-                if v < minimum:
-                    minimum = v
-        return minimum if minimum < DOUBLE_MAX_VALUE else img.getXYDouble(x, y)
-
     @staticmethod
-    def invoke(image: Image, se: list[list[FlatSE]]) -> Image | None:
-        try:
-            return AErosion().preprocess(image, se)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, se: list[list[FlatSE]]) -> Image:
+        return AErosion().preprocess(image, se)

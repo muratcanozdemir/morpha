@@ -84,6 +84,4 @@ def test_path_matches_golden():
         g.setXYByte(15, y, 200)
     check("GPathOpening(g,8)", gray_row("GPathOpening(g,8)", GPathOpening.invoke(g, 8)))
 
-    assert not failures, (
-        f"{len(failures)} golden checks failed:\n  " + "\n  ".join(failures[:40])
-    )
+    assert not failures, f"{len(failures)} golden checks failed:\n  " + "\n  ".join(failures[:40])

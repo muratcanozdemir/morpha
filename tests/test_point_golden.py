@@ -5,8 +5,8 @@ import struct
 from pathlib import Path
 
 import pytest
-
 from _platform import libm_ulp
+
 from morpha import ByteImage, DoubleImage
 from morpha.algorithms.point import Inversion, Log, Power
 
@@ -46,10 +46,22 @@ def make_bi() -> ByteImage:
 
 def make_di() -> DoubleImage:
     vals = [
-        -2.0, -1.0, -0.5, 0.0,
-        0.5, 1.0, 2.0, 3.0,
-        -4.0, 10.0, 100.0, -0.0,
-        1e150, -3.0, 0.25, -0.25,
+        -2.0,
+        -1.0,
+        -0.5,
+        0.0,
+        0.5,
+        1.0,
+        2.0,
+        3.0,
+        -4.0,
+        10.0,
+        100.0,
+        -0.0,
+        1e150,
+        -3.0,
+        0.25,
+        -0.25,
     ]
     di = DoubleImage(4, 4, 1)
     i = 0
@@ -85,7 +97,7 @@ def test_point_matches_golden():
             return
         for g, a in zip(g_vals, a_vals):
             want = parse_double(g)
-            if want != want:  # NaN: golden text carries no sign/payload bits
+            if want != want:
                 if a == a:
                     failures.append(f"{name}: value mismatch got={a} want={g}")
                 continue
@@ -116,6 +128,4 @@ def test_point_matches_golden():
     check_double("Power(di,3.0)", Power.invoke(di, 3.0))
     check_double("Power(di,0.0)", Power.invoke(di, 0.0))
 
-    assert not failures, (
-        f"{len(failures)} golden checks failed:\n  " + "\n  ".join(failures[:40])
-    )
+    assert not failures, f"{len(failures)} golden checks failed:\n  " + "\n  ".join(failures[:40])

@@ -1,14 +1,8 @@
-"""The grayscale Differential Morphological Profile -- ``size`` steps of erosion-based
-reconstruction (opening-side response, at output indices ``[size, 2*size)``) and ``size``
-steps of dilation-based reconstruction (closing-side response, at output indices ``[0,
-size)``), each step's contribution being the absolute difference from the previous step's
-reconstruction. Fixed to a ``FlatSE.cross(3)`` structuring element and
-``FastGrayReconstruction``'s FIFO-based reconstruction.
+"""Differential morphological profile by reconstruction. The output lists ``size`` closing
+differences followed by ``size`` opening differences.
 """
 
 from __future__ import annotations
-
-import traceback
 
 from ....Algorithm import Algorithm
 from ....GlobalException import GlobalException
@@ -60,9 +54,5 @@ class GDMP(Algorithm):
             previous = current
 
     @staticmethod
-    def invoke(image: Image, size: int) -> list[Image | None] | None:
-        try:
-            return GDMP().preprocess(image, size)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, size: int) -> list[Image | None]:
+        return GDMP().preprocess(image, size)

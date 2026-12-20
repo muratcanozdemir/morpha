@@ -1,4 +1,4 @@
-"""The ``morpha.algorithms.mm.gray.path`` package."""
+"""Grey-level path openings."""
 
 from .GPathOpening import GPathOpening
 

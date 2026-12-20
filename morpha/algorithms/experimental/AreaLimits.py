@@ -1,11 +1,6 @@
-"""Partitions the input into strict flat zones (``flatzones.gray.GrayFZ2``) and erases (sets to
-byte ``0``) every zone whose pixel count falls outside ``[llimit, ulimit]`` -- a size-based
-flat-zone filter.
-"""
+"""Zero the flat zones whose area lies outside ``[llimit, ulimit]``."""
 
 from __future__ import annotations
-
-import traceback
 
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
@@ -41,9 +36,5 @@ class AreaLimits(Algorithm):
                     self.output.setXYByte(p.x, p.y, 0)
 
     @staticmethod
-    def invoke(input: Image, ulimit: int, llimit: int) -> Image | None:
-        try:
-            return AreaLimits().preprocess(input, ulimit, llimit)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(input: Image, ulimit: int, llimit: int) -> Image:
+        return AreaLimits().preprocess(input, ulimit, llimit)

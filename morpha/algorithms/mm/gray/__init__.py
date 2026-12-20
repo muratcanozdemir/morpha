@@ -1,4 +1,4 @@
-"""The ``morpha.algorithms.mm.gray`` package."""
+"""Grey-level morphology."""
 
 from .GBotHat import GBotHat
 from .GClosing import GClosing

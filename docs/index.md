@@ -22,6 +22,6 @@ See [Installation](installation.md) for other ways to install.
 
 - [Installation](installation.md)
 - [Quick start](quickstart.md)
-- [Known limitations](behaviour.md): read before relying on an algorithm
+- [Behaviour notes](behaviour.md): errors, boolean images and numerics
 - [API reference](api/core.md)
 - [Release history](changelog.md)

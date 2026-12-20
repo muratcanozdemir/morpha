@@ -2,10 +2,7 @@
 
 from __future__ import annotations
 
-import traceback
-
 from ....Algorithm import Algorithm
-from ....GlobalException import GlobalException
 from ....Image import Image
 from ....util.se import FlatSE
 from ...arithmetic.AbsSubtraction import AbsSubtraction
@@ -25,9 +22,5 @@ class BTopHat(Algorithm):
         self.output = AbsSubtraction.invoke(self.input, BOpening.invoke(self.input, self.se))
 
     @staticmethod
-    def invoke(image: Image, se: FlatSE) -> Image | None:
-        try:
-            return BTopHat().preprocess(image, se)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, se: FlatSE) -> Image:
+        return BTopHat().preprocess(image, se)

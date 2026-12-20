@@ -1,4 +1,4 @@
-"""The ``morpha.algorithms.mm.multi.connected`` package."""
+"""Connected operators under a vector ordering."""
 
 from .MMaxTreeIncrAttrClosing import MMaxTreeIncrAttrClosing
 from .MMaxTreeIncrAttrOpening import MMaxTreeIncrAttrOpening

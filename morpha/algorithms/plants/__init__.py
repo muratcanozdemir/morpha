@@ -1,4 +1,4 @@
-"""The ``morpha.algorithms.plants`` package."""
+"""Leaf-shape analysis."""
 
 from .Angles import Angles
 from .DominantPointsCharacterization import DominantPointsCharacterization

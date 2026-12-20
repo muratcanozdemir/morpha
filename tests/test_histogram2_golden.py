@@ -1,5 +1,3 @@
-"""Histogram and ContrastStretch are golden- verified separately via test_linhist_golden.py."""
-
 from __future__ import annotations
 
 import struct
@@ -17,11 +15,11 @@ from morpha.algorithms.conversion import (
 from morpha.algorithms.histogram import (
     CustomHistogram,
     Equalization,
+    Histogram,
+    Histogram2Image,
     HSY733Histogram,
     HSY744Histogram,
     HSY833Histogram,
-    Histogram,
-    Histogram2Image,
     RGB27Histogram,
     RGB64Histogram,
     SaturationWeightedHueHistogram,
@@ -142,6 +140,4 @@ def test_histogram2_matches_golden():
     hsy = RGB2HSY.invoke(rgb)
     check_vector("SaturationWeightedHueHistogram(hsy)", SaturationWeightedHueHistogram.invoke(hsy))
 
-    assert not failures, (
-        f"{len(failures)} golden checks failed:\n  " + "\n  ".join(failures[:40])
-    )
+    assert not failures, f"{len(failures)} golden checks failed:\n  " + "\n  ".join(failures[:40])

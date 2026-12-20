@@ -1,12 +1,6 @@
-"""Quantise each channel down to 64 levels (``(v // 64) * 64``, integer truncation).
-
-Despite the class name and its 3-channel ``DoubleImage`` output, this stores each channel
-through the *byte* view (``setXYCByte``).
-"""
+"""Quantise each channel to 4 levels (64 colours)."""
 
 from __future__ import annotations
-
-import traceback
 
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
@@ -29,20 +23,12 @@ class RGB2RGB64(Algorithm):
         if cdim != 3:
             raise GlobalException("The input must be a tristumulus RGB image")
 
-        # idiv(v, 64) == v // 64 for the non-negative v this always sees
+        # trunc_div(v, 64) == v // 64 for the non-negative v this always sees
         # (getXYCByte's range is [0, 255]), so plain floor-division is safe
-        # here without needing an idiv_arr helper.
+        # here without needing an trunc_div_arr helper.
         rgb = self.input.getByteArray()
         self.output.setByteArray((rgb // 64) * 64)
 
     @staticmethod
-    def convert(r: int, g: int, b: int) -> float:
-        return (r + g + b) / 3.0
-
-    @staticmethod
-    def invoke(image: Image) -> Image | None:
-        try:
-            return RGB2RGB64().preprocess(image)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image) -> Image:
+        return RGB2RGB64().preprocess(image)

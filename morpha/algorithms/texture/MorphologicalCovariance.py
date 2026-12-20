@@ -1,19 +1,9 @@
-"""Erodes by four two-point structuring elements per scale ``i`` (vertical, main diagonal,
-horizontal, anti-diagonal -- each a 2-pixel SE spanning ``side = 2i+1`` pixels) and records
-the fraction of original volume that survives, per channel, per direction.
-
-``output`` layout: ``[channel][vertical (len) ++ diag (len) ++ horizontal
-(len) ++ anti-diag (len)]``, flattened -- index
-``c*4*len + dir*len + i-1``.
-"""
+"""Volume ratios of erosions with point pairs in four orientations."""
 
 from __future__ import annotations
 
-import traceback
-
-from ..._numerics import Point, jdiv
+from ..._numerics import Point, fdiv
 from ...Algorithm import Algorithm
-from ...GlobalException import GlobalException
 from ...Image import Image
 from ...util.se.FlatSE import FlatSE
 from ...util.Tools import Tools
@@ -47,7 +37,7 @@ class MorphologicalCovariance(Algorithm):
 
             tmp = GErosion.invoke(self.input, se)
             for c in range(cdim):
-                self.output[c * 4 * self.len + i - 1] = jdiv(
+                self.output[c * 4 * self.len + i - 1] = fdiv(
                     Tools.volume(tmp, c), originalVolumes[c]
                 )
 
@@ -57,7 +47,7 @@ class MorphologicalCovariance(Algorithm):
 
             tmp = GErosion.invoke(self.input, se)
             for c in range(cdim):
-                self.output[c * 4 * self.len + self.len + i - 1] = jdiv(
+                self.output[c * 4 * self.len + self.len + i - 1] = fdiv(
                     Tools.volume(tmp, c), originalVolumes[c]
                 )
 
@@ -67,7 +57,7 @@ class MorphologicalCovariance(Algorithm):
 
             tmp = GErosion.invoke(self.input, se)
             for c in range(cdim):
-                self.output[c * 4 * self.len + 2 * self.len + i - 1] = jdiv(
+                self.output[c * 4 * self.len + 2 * self.len + i - 1] = fdiv(
                     Tools.volume(tmp, c), originalVolumes[c]
                 )
 
@@ -77,14 +67,10 @@ class MorphologicalCovariance(Algorithm):
 
             tmp = GErosion.invoke(self.input, se)
             for c in range(cdim):
-                self.output[c * 4 * self.len + 3 * self.len + i - 1] = jdiv(
+                self.output[c * 4 * self.len + 3 * self.len + i - 1] = fdiv(
                     Tools.volume(tmp, c), originalVolumes[c]
                 )
 
     @staticmethod
-    def invoke(image: Image, length: int) -> list[float] | None:
-        try:
-            return MorphologicalCovariance().preprocess(image, length)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, length: int) -> list[float]:
+        return MorphologicalCovariance().preprocess(image, length)

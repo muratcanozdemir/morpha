@@ -1,5 +1,3 @@
-"""RGB2Gray is golden-verified separately via test_linhist_golden.py."""
-
 from __future__ import annotations
 
 import math
@@ -7,8 +5,8 @@ import struct
 from pathlib import Path
 
 import pytest
-
 from _platform import libm_ulp
+
 from morpha import ByteImage, DoubleImage
 from morpha.algorithms.conversion import (
     HSY2RGB,
@@ -169,6 +167,4 @@ def test_conversion_matches_golden():
         EuclideanDistanceFromLABColor.invoke(rgb, 0.8, 0.2, 0.1),
     )
 
-    assert not failures, (
-        f"{len(failures)} golden checks failed:\n  " + "\n  ".join(failures[:40])
-    )
+    assert not failures, f"{len(failures)} golden checks failed:\n  " + "\n  ".join(failures[:40])

@@ -1,11 +1,8 @@
-"""``MMaxTreeNonIncrAttrOpening`` of the inverted image, inverted back."""
+"""Attribute closing for a non-increasing criterion."""
 
 from __future__ import annotations
 
-import traceback
-
 from .....Algorithm import Algorithm
-from .....GlobalException import GlobalException
 from .....Image import Image
 from .....util.ordering import AlgebraicOrdering
 from ....point.Inversion import Inversion
@@ -37,9 +34,5 @@ class MMaxTreeNonIncrAttrClosing(Algorithm):
         c: MultiAttribute,
         vo: AlgebraicOrdering,
         filteringStrategy: int | None = None,
-    ) -> Image | None:
-        try:
-            return MMaxTreeNonIncrAttrClosing().preprocess(image, c, vo, filteringStrategy)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    ) -> Image:
+        return MMaxTreeNonIncrAttrClosing().preprocess(image, c, vo, filteringStrategy)

@@ -1,22 +1,12 @@
-"""The formula therefore reduces to exactly ``Moment(momentX, momentY)`` (raw, not centred).
-
-**Vectorization note**: since ``centroidX``/``centroidY`` never leave ``0.0``, ``(x + 1 -
-centroidX[c])`` is exactly ``(x + 1)`` for every channel -- so the main loop is not just
-mathematically but *computationally* identical to ``Moment``'s, and reuses the same
-vectorized ``_momentAllChannels`` helper (see ``Moment.py``) rather than duplicating the
-weight-grid vectorization here. The ``m00``/``m01``/``m10``/``jdiv`` calls above are
-dead-store computations with no effect on ``self.output``.
-"""
+"""Central moment of each channel, taken about its intensity centroid."""
 
 from __future__ import annotations
 
-import traceback
+import numpy as np
 
-from ..._numerics import jdiv
+from ..._numerics import det_pow_arr
 from ...Algorithm import Algorithm
-from ...GlobalException import GlobalException
 from ...Image import Image
-from .Moment import Moment, _momentAllChannels
 
 
 class CentralMoment(Algorithm):
@@ -30,25 +20,22 @@ class CentralMoment(Algorithm):
         self.outputFields = "output"
 
     def execute(self) -> None:
-        cdim = self.input.getCDim()
-
-        m00 = Moment.invoke(self.input, 0, 0)
-        m01 = Moment.invoke(self.input, 0, 1)
-        m10 = Moment.invoke(self.input, 1, 0)
-
+        xdim, ydim, cdim = self.input.getXDim(), self.input.getYDim(), self.input.getCDim()
+        pixels = self.input.getDoubleArray().reshape(ydim, xdim, cdim)
+        x = np.arange(xdim, dtype=np.float64)
+        y = np.arange(ydim, dtype=np.float64)
+        self.output = []
         for c in range(cdim):
-            m10[c] = jdiv(m10[c], m00[c])
-            m01[c] = jdiv(m01[c], m00[c])
-
-        # centroidX/centroidY are always 0.0 here (known bug -- see
-        # docstring above), so this reduces exactly to Moment(momentX,
-        # momentY) for every channel.
-        self.output = _momentAllChannels(self.input, self.momentX, self.momentY)
+            f = pixels[:, :, c]
+            mass = float(f.sum())
+            if mass == 0.0:
+                self.output.append(0.0)
+                continue
+            dx = x - float((f.sum(axis=0) * x).sum()) / mass
+            dy = y - float((f.sum(axis=1) * y).sum()) / mass
+            weight = det_pow_arr(dy, self.momentY)[:, None] * det_pow_arr(dx, self.momentX)[None, :]
+            self.output.append(float((weight * f).sum()))
 
     @staticmethod
-    def invoke(input: Image, momentX: int, momentY: int) -> list[float] | None:
-        try:
-            return CentralMoment().preprocess(input, momentX, momentY)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(input: Image, momentX: int, momentY: int) -> list[float]:
+        return CentralMoment().preprocess(input, momentX, momentY)

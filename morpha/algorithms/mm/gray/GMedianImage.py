@@ -1,11 +1,6 @@
-"""The morphological median of two images -- the fixpoint of alternately dilating the pointwise
-minimum and eroding the pointwise maximum, then taking their pointwise maximum against the
-previous iterate, until stable.
-"""
+"""Morphological median of two images."""
 
 from __future__ import annotations
-
-import traceback
 
 from ....Algorithm import Algorithm
 from ....GlobalException import GlobalException
@@ -45,9 +40,5 @@ class GMedianImage(Algorithm):
         self.output = m
 
     @staticmethod
-    def invoke(image: Image, image2: Image) -> Image | None:
-        try:
-            return GMedianImage().preprocess(image, image2)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, image2: Image) -> Image:
+        return GMedianImage().preprocess(image, image2)

@@ -1,20 +1,10 @@
-"""``max(0.0, pixel - constant)`` through the double view.
-
-``max(0.0, x)`` is Python two-arg ``max`` with the constant *first*: it
-returns ``x`` only when ``x > 0.0``, otherwise ``0.0`` -- including when
-``x`` is NaN (``x > 0.0`` is false for NaN, so the constant wins and NaN is
-clamped away to ``0.0``, unlike ``np.maximum`` which would propagate NaN).
-``np.where(x > 0.0, x, 0.0)`` reproduces that exactly.
-"""
+"""Subtract a constant from every pixel, saturating at 0."""
 
 from __future__ import annotations
-
-import traceback
 
 import numpy as np
 
 from ...Algorithm import Algorithm
-from ...GlobalException import GlobalException
 from ...Image import Image
 
 
@@ -35,9 +25,5 @@ class SubtractionC(Algorithm):
         self.output.setDoubleArray(np.where(x > 0.0, x, 0.0))
 
     @staticmethod
-    def invoke(image: Image, constant: float) -> Image | None:
-        try:
-            return SubtractionC().preprocess(image, constant)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, constant: float) -> Image:
+        return SubtractionC().preprocess(image, constant)

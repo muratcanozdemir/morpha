@@ -1,24 +1,9 @@
-"""Grows ``GrayQFZSoille`` at 15 increasing ``(alpha, omega)`` scales (``10*i`` for ``i in
-1..15``), partitions each scale into components via ``GrayConnectedComponents2``, then for
-every pixel finds how many *consecutive* scales (walking from the coarsest down) keep that
-pixel's component size within a relative-difference threshold of its value at the coarsest
-of those scales -- a region "stable" across enough successive scales, above a minimum area,
-is kept.
-
-Routed through `idiv` to match (``a1`` is always >= 1 in practice -- a pixel's own component
-always has itself as a member -- so the zero-divisor `ArithmeticException` `idiv` also
-reproduces is not expected to fire, but is).
-"""
+"""Regions whose area stays stable across successive (alpha, omega) quasi-flat-zone scales."""
 
 from __future__ import annotations
 
-import sys
-import time
-import traceback
-
 import numpy as np
 
-from ..._numerics import idiv
 from ...Algorithm import Algorithm
 from ...BooleanImage import BooleanImage
 from ...GlobalException import GlobalException
@@ -50,11 +35,8 @@ class QFZBasedStableRegions(Algorithm):
         if self.cdim != 1:
             raise GlobalException("Sorry, only grayscale images for now...")
 
-        start = time.time()
-
         scales = [
-            GrayQFZSoille.invoke(self.input, i * 10, i * 10)
-            for i in range(1, _SCALE_COUNT + 1)
+            GrayQFZSoille.invoke(self.input, i * 10, i * 10) for i in range(1, _SCALE_COUNT + 1)
         ]
 
         zones = [GrayConnectedComponents2.invoke(s) for s in scales]
@@ -71,9 +53,9 @@ class QFZBasedStableRegions(Algorithm):
             alive = np.ones(area.shape[1:], dtype=bool)
             run = np.zeros(area.shape[1:], dtype=np.int64)
             for t in range(s, -1, -1):
-                alive &= self._relativeAreaDiffArr(area[s], area[t]) < _AREA_DIFF
+                alive &= np.abs(area[s] - area[t]) / area[s] < _AREA_DIFF
                 run += alive
-            sizes[s] = run + 1
+            sizes[s] = run
 
         # First index of the maximum.
         maxIndex = np.argmax(sizes, axis=0)
@@ -97,24 +79,6 @@ class QFZBasedStableRegions(Algorithm):
         self.output = BooleanImage(self.input, False)
         self.output.setBooleanArray(painted.reshape(-1))
 
-        print(int((time.time() - start) * 1000), file=sys.stderr)
-
     @staticmethod
-    def _relativeAreaDiff(a1: int, a2: int) -> float:
-        return float(idiv(a1 - a2, a1))
-
-    @staticmethod
-    def _relativeAreaDiffArr(a1: np.ndarray, a2: np.ndarray) -> np.ndarray:
-        if (a1 == 0).any():
-            idiv(0, 0)
-        num = a1 - a2
-        q = np.abs(num) // np.abs(a1)
-        return np.where((num < 0) != (a1 < 0), -q, q).astype(np.float64)
-
-    @staticmethod
-    def invoke(image: Image) -> Image | None:
-        try:
-            return QFZBasedStableRegions().preprocess(image)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image) -> Image:
+        return QFZBasedStableRegions().preprocess(image)

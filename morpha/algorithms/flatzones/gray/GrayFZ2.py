@@ -1,14 +1,6 @@
-"""The same strict (exact-equality) flat-zone flood fill as ``GrayFZ``, but reporting each zone
-as its own point list (``ArrayList<ArrayList<Point>>``, like ``shape.ConnectedComponents``)
-instead of a labelled ``IntegerImage`` -- ``tempOutput`` plays the ``IntegerImage``
-label-tracking role internally (so the outer loop can still skip already-visited pixels)
-without being exposed as the algorithm's own output.
-"""
+"""Flat zones as a list of pixel lists."""
 
 from __future__ import annotations
-
-import sys
-import traceback
 
 from ...._numerics import Point
 from ....Algorithm import Algorithm
@@ -50,15 +42,12 @@ class GrayFZ2(Algorithm):
 
         label = 1
         for x in range(self.xdim):
-            print(f"Sutun {x}", file=sys.stderr)
             for y in range(self.ydim):
                 if self._tempOutput.getXYInt(x, y) <= 0:
                     t = Point(x, y)
 
                     self._createFZ(t, label)
                     label += 1
-
-        print(f"Total number of quasi flat zones: {label - 1}", file=sys.stderr)
 
     def _createFZ(self, r: Point, label: int) -> None:
         self._stack.clear()
@@ -93,9 +82,5 @@ class GrayFZ2(Algorithm):
             self._temp.setXYBoolean(t.x, t.y, False)
 
     @staticmethod
-    def invoke(img: Image) -> list[list[Point]] | None:
-        try:
-            return GrayFZ2().preprocess(img)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(img: Image) -> list[list[Point]]:
+        return GrayFZ2().preprocess(img)

@@ -1,10 +1,3 @@
-"""Those rows must give exactly the recorded correctly-rounded value -- so the set is fixed,
-and any platform where it differs fails.
-
-Skipped without the extension: the ``math`` fallback is the platform libm,
-which matches the other goldens only on Linux/glibc.
-"""
-
 from __future__ import annotations
 
 import struct
@@ -15,45 +8,45 @@ import pytest
 
 from morpha import _accel
 from morpha._numerics import (
-    jacos,
-    jacos_arr,
-    jasin,
-    jasin_arr,
-    jatan,
-    jatan2,
-    jatan2_arr,
-    jatan_arr,
-    jcos,
-    jcos_arr,
-    jexp,
-    jexp_arr,
-    jlog,
-    jlog10,
-    jlog10_arr,
-    jlog_arr,
-    jpow,
-    jsin,
-    jsin_arr,
-    jtan,
-    jtan_arr,
+    det_acos,
+    det_acos_arr,
+    det_asin,
+    det_asin_arr,
+    det_atan,
+    det_atan2,
+    det_atan2_arr,
+    det_atan_arr,
+    det_cos,
+    det_cos_arr,
+    det_exp,
+    det_exp_arr,
+    det_log,
+    det_log10,
+    det_log10_arr,
+    det_log_arr,
+    det_pow,
+    det_sin,
+    det_sin_arr,
+    det_tan,
+    det_tan_arr,
 )
 
-GOLDEN = Path(__file__).parent / "goldens" / "jmath.txt"
+GOLDEN = Path(__file__).parent / "goldens" / "detmath.txt"
 
 pytestmark = pytest.mark.skipif(
     _accel.native is None, reason="needs morpha._native (platform libm otherwise)"
 )
 
 UNARY = {
-    "sin": (jsin, jsin_arr),
-    "cos": (jcos, jcos_arr),
-    "tan": (jtan, jtan_arr),
-    "exp": (jexp, jexp_arr),
-    "log": (jlog, jlog_arr),
-    "log10": (jlog10, jlog10_arr),
-    "asin": (jasin, jasin_arr),
-    "acos": (jacos, jacos_arr),
-    "atan": (jatan, jatan_arr),
+    "sin": (det_sin, det_sin_arr),
+    "cos": (det_cos, det_cos_arr),
+    "tan": (det_tan, det_tan_arr),
+    "exp": (det_exp, det_exp_arr),
+    "log": (det_log, det_log_arr),
+    "log10": (det_log10, det_log10_arr),
+    "asin": (det_asin, det_asin_arr),
+    "acos": (det_acos, det_acos_arr),
+    "atan": (det_atan, det_atan_arr),
 }
 
 INTEL_MISROUNDED = {
@@ -94,9 +87,9 @@ def test_scalar_matches_golden():
     failures = []
     for fn, xh, x, y, want in _rows():
         if fn == "pow":
-            got = jpow(x, y)
+            got = det_pow(x, y)
         elif fn == "atan2":
-            got = jatan2(x, y)
+            got = det_atan2(x, y)
         else:
             got = UNARY[fn][0](x)
         if not _same(got, want):
@@ -105,7 +98,6 @@ def test_scalar_matches_golden():
 
 
 def test_arrays_match_scalars():
-    """The vectorised ``*_arr`` paths give the same bits as the scalars."""
     by_fn: dict[str, list[tuple[float, float, float]]] = {}
     for fn, _, x, y, want in _rows():
         by_fn.setdefault(fn, []).append((x, y, want))
@@ -114,8 +106,8 @@ def test_arrays_match_scalars():
         xs = np.array([r[0] for r in rows])
         ys = np.array([r[1] for r in rows])
         if fn == "pow":
-            continue  # jpow_arr takes one scalar exponent; covered below
-        got = jatan2_arr(xs, ys) if fn == "atan2" else UNARY[fn][1](xs)
+            continue  # det_pow_arr takes one scalar exponent; covered below
+        got = det_atan2_arr(xs, ys) if fn == "atan2" else UNARY[fn][1](xs)
         for (x, y, want), g in zip(rows, got):
             if not _same(float(g), want):
                 failures.append(f"{fn}_arr({x!r}, {y!r}): got {float(g).hex()} want {want.hex()}")
@@ -123,15 +115,15 @@ def test_arrays_match_scalars():
 
 
 def test_pow_arr_matches_scalar():
-    from morpha._numerics import jpow_arr
+    from morpha._numerics import det_pow_arr
 
     rows = [(x, y, w) for fn, _, x, y, w in _rows() if fn == "pow"]
     exps = sorted({y for _, y, _ in rows}, key=_bits)
     bases = np.array(sorted({x for x, _, _ in rows}, key=_bits))
     failures = []
     for y in exps:
-        got = jpow_arr(bases, y)
+        got = det_pow_arr(bases, y)
         for x, g in zip(bases, got):
-            if not _same(float(g), jpow(float(x), y)):
+            if not _same(float(g), det_pow(float(x), y)):
                 failures.append(f"pow_arr({x!r}, {y!r})")
     assert not failures, f"{len(failures)} mismatches:\n  " + "\n  ".join(failures[:40])

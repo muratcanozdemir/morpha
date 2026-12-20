@@ -1,4 +1,4 @@
-"""The ``morpha.algorithms.features`` package."""
+"""Image features."""
 
 from .QFZBasedStableRegions import QFZBasedStableRegions
 

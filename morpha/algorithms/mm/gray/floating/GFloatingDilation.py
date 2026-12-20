@@ -1,19 +1,11 @@
-"""Like ``GDilation``, but the structuring element's coordinates are
-real-valued (``FloatingFlatSE``) rather than snapped to the pixel grid, so
-each neighbour is sampled via ``Image.pgetXYCDouble``'s bilinear
-interpolation instead of an exact-index read. No BOX fast path (flat-SE
-specific).
-"""
+"""Dilation with sub-pixel offsets."""
 
 from __future__ import annotations
 
-import traceback
-
 import numpy as np
 
-from ....._numerics import DOUBLE_MAX_VALUE, jround
+from ....._numerics import DOUBLE_MAX_VALUE, round_half_up
 from .....Algorithm import Algorithm
-from .....GlobalException import GlobalException
 from .....Image import Image
 from .....util.se import FloatingFlatSE
 from .....util.Tools import Tools
@@ -41,41 +33,6 @@ class GFloatingDilation(Algorithm):
         self._executeGeneral()
 
     def _executeGeneral(self) -> None:
-        """Vectorized equivalent of the per-pixel ``_getMax``/
-        ``pgetXYCDouble`` scan below.
-
-        For a fixed SE offset ``p``, every pixel's source coordinate is
-        ``x - p.x`` -- ``x`` is an integer, ``p.x`` a fixed real number, so
-        the *fractional part* of that coordinate (and therefore whether
-        ``pgetXYCDouble``'s near-integer fast path fires, and the bilinear
-        weights ``a``/``b`` when it doesn't) is the same for every pixel in
-        the image, not just this one. That collapses ``pgetXYCDouble`` from
-        a per-pixel branch into one decision made once per offset:
-
-        - Fast path (both axes within ``Tools.cmpr``'s 1e-8 of an integer):
-          ``pgetXYCDouble`` returns ``getXYCDouble(int(x), int(y), c)``.
-          Since the caller only ever passes an in-bounds, non-negative
-          coordinate, ``int(...)`` truncation is ``floor(...)`` here -- so
-          this degenerates to a plain integer-shifted gather, exactly like
-          ``GDilation``'s flat-SE path (preserving the same quirk: a
-          coordinate that's *epsilon-close* to the next integer from below
-          still reads the lower one, since truncation, not rounding, is
-          what actually executes).
-        - Otherwise: the exact 4-corner bilinear blend, with the corner
-          indices' own edge clamp (``min(ll + 1, dim - 1)``) applied via
-          ``np.clip`` per column/row, and the (offset-constant) weights
-          broadcast across the image.
-
-        Either way, the in-bounds test (``0.0 <= x - p.x < xdim``, matched
-        here with the identical floating comparison rather than an
-        integer-arithmetic shortcut) decides per pixel whether this
-        offset's result is used at all; where it doesn't apply, the
-        candidate is filled with the ``-DOUBLE_MAX_VALUE`` sentinel so it
-        can never win the comparison below. The running maximum is updated
-        with ``candidate > result`` + ``np.where`` (not ``np.maximum``) so
-        a NaN candidate is skipped, not propagated -- see
-        ``GDilation._executeGeneral``'s docstring for why that distinction
-        matters; same sentinel-collision/own-pixel-fallback quirk applies."""
         img = self.input.getDoubleArray().reshape(self.ydim, self.xdim, self.cdim)
         result = np.full((self.ydim, self.xdim, self.cdim), -DOUBLE_MAX_VALUE, dtype=np.float64)
 
@@ -87,12 +44,12 @@ class GFloatingDilation(Algorithm):
                 px, py = p.x, p.y
                 xs = xIdx - px
                 ys = yIdx - py
-                valid = (
-                    (ys >= 0.0) & (ys < self.ydim)
-                )[:, None] & ((xs >= 0.0) & (xs < self.xdim))[None, :]
+                valid = ((ys >= 0.0) & (ys < self.ydim))[:, None] & (
+                    (xs >= 0.0) & (xs < self.xdim)
+                )[None, :]
 
-                exactX = Tools.cmpr(abs(jround(-px) - (-px)), 0.0) == 0
-                exactY = Tools.cmpr(abs(jround(-py) - (-py)), 0.0) == 0
+                exactX = Tools.cmpr(abs(round_half_up(-px) - (-px)), 0.0) == 0
+                exactY = Tools.cmpr(abs(round_half_up(-py) - (-py)), 0.0) == 0
 
                 if exactX and exactY:
                     cx = np.clip(np.floor(xs).astype(np.int64), 0, self.xdim - 1)
@@ -126,29 +83,6 @@ class GFloatingDilation(Algorithm):
             result = np.where(result > -DOUBLE_MAX_VALUE, result, img)
         self.output.setDoubleArray(result.reshape(-1))
 
-    def _executeGeneralScalar(self) -> None:
-        for x in range(self.xdim):
-            for y in range(self.ydim):
-                for c in range(self.cdim):
-                    self.output.setXYCDouble(
-                        x, y, c, self._getMax(self.input, x, y, c, self.se.getCoords())
-                    )
-
-    def _getMax(self, img: Image, x: int, y: int, c: int, coords) -> float:
-        maximum = -DOUBLE_MAX_VALUE
-        for p in coords:
-            _x = x - p.x
-            _y = y - p.y
-            if 0.0 <= _x < self.xdim and 0.0 <= _y < self.ydim:
-                v = img.pgetXYCDouble(_x, _y, c)
-                if v > maximum:
-                    maximum = v
-        return maximum if maximum > -DOUBLE_MAX_VALUE else img.getXYCDouble(x, y, c)
-
     @staticmethod
-    def invoke(image: Image, se: FloatingFlatSE) -> Image | None:
-        try:
-            return GFloatingDilation().preprocess(image, se)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, se: FloatingFlatSE) -> Image:
+        return GFloatingDilation().preprocess(image, se)

@@ -1,16 +1,10 @@
-"""Identical to ``SpatialCircularGranulometry`` (same disk-SE opening/closing, same ``1.0 -
-ratio`` / ``ratio`` asymmetry between the two branches), but valuated by the ``(momentX,
-momentY)`` spatial moment of the FFT magnitude rather than the plain spatial image.
-"""
+"""Disk granulometry of a spatial moment of the Fourier magnitude."""
 
 from __future__ import annotations
 
-import traceback
-
-from ..._numerics import jdiv
+from ..._numerics import fdiv
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
-from ...GlobalException import GlobalException
 from ...Image import Image
 from ...util.se.FlatSE import FlatSE
 from ..frequential.FFT import FFT
@@ -45,13 +39,13 @@ class SpatialCircularGranulometryFFT(Algorithm):
 
             tmp = GOpening.invoke(self.input, se)
             for c in range(cdim):
-                self.output[c * self.len * 2 + i - 1] = 1.0 - jdiv(
+                self.output[c * self.len * 2 + i - 1] = 1.0 - fdiv(
                     self._valuation(tmp, c), originalValues[c]
                 )
 
             tmp = GClosing.invoke(self.input, se)
             for c in range(cdim):
-                self.output[c * self.len * 2 + self.len + i - 1] = jdiv(
+                self.output[c * self.len * 2 + self.len + i - 1] = fdiv(
                     self._valuation(tmp, c), originalValues[c]
                 )
 
@@ -60,13 +54,5 @@ class SpatialCircularGranulometryFFT(Algorithm):
         return SpatialMoment.invoke(fft[0], self.momentX, self.momentY)[0]
 
     @staticmethod
-    def invoke(
-        image: Image, length: int, step: int, momentX: int, momentY: int
-    ) -> list[float] | None:
-        try:
-            return SpatialCircularGranulometryFFT().preprocess(
-                image, length, step, momentX, momentY
-            )
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, length: int, step: int, momentX: int, momentY: int) -> list[float]:
+        return SpatialCircularGranulometryFFT().preprocess(image, length, step, momentX, momentY)

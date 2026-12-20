@@ -1,4 +1,4 @@
-"""The ``morpha.algorithms.mm.multi.connected.attribute`` package."""
+"""Attributes of connected components."""
 
 from .MultiArea import MultiArea
 from .MultiAttribute import MultiAttribute

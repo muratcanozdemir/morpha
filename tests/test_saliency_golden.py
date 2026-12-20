@@ -56,6 +56,4 @@ def test_saliency_matches_golden():
     check_gray("SaliencyMap(rgb)", SaliencyMap.invoke(rgb))
     check_gray("SaliencyMapSlow(rgb)", SaliencyMapSlow.invoke(rgb))
 
-    assert not failures, (
-        f"{len(failures)} golden checks failed:\n  " + "\n  ".join(failures[:40])
-    )
+    assert not failures, f"{len(failures)} golden checks failed:\n  " + "\n  ".join(failures[:40])

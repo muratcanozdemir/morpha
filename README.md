@@ -13,7 +13,7 @@ Requires Python 3.12+ and NumPy 2.0+.
 pip install morpha
 ```
 
-Wheels cover Linux (x86_64, aarch64), macOS (arm64, x86_64) and Windows (x64),
+Wheels cover Linux (x86_64, aarch64), macOS (arm64) and Windows (x64),
 and need no Rust. Elsewhere, or to install the unreleased `main`, you need a
 [Rust toolchain](https://rustup.rs/):
 
@@ -42,18 +42,11 @@ img = ByteImage(32, 32)
 img.setByteArray(pixels.ravel())  # flat index = x + 32 * y
 
 edges = GGradient.invoke(img, FlatSE.square(3))  # morphological gradient
-mask = OtsuThreshold.invoke(edges)               # BooleanImage
+mask = OtsuThreshold.invoke(edges)  # BooleanImage
 
 print(mask.getXYBoolean(8, 8), mask.getXYBoolean(16, 16))  # True False
 ```
 <!-- --8<-- [end:quickstart] -->
-
-## Known limitations
-
-- `FFT` and `IFFT` always return zeros, and `DFT2D`/`IDFT2D` are not real
-  transforms.
-- Some algorithms never terminate on `BooleanImage` input, among them
-  `BFillHole`, `ConvexHull(filled=True)` and `DistanceTransform`.
 
 ## Develop
 
@@ -70,8 +63,12 @@ python3 scripts/gen_api_docs.py && uv run --group docs zensical serve
 `MORPHA_PURE_PYTHON=1` runs without the Rust extension;
 `MORPHA_REQUIRE_NATIVE=1` fails if it cannot be loaded.
 
-The tests compare against reference outputs in `tests/goldens/`. Treat them as
-fixed: a mismatch means the code changed behaviour.
+`tests/test_ground_truth_skimage.py` and `tests/test_ground_truth_higra.py`
+compare results with scikit-image, SciPy and Higra (skipped where these are not
+installed; `MORPHA_REQUIRE_GROUND_TRUTH=1` fails instead), and
+`tests/test_correctness.py` checks algorithms against their definitions. The
+other tests compare against recorded outputs in `tests/goldens/`; a mismatch there
+means the behaviour changed, so update a golden only for an intended change.
 
 ## Release
 
@@ -85,7 +82,7 @@ the wheels and sdist to the GitHub release and publishes them to PyPI.
 ```
 morpha/        the library
 src/        Rust kernels, built as morpha._native
-tests/      tests, reference outputs and fixtures
+tests/      tests, recorded outputs and fixtures
 docs/       documentation site
 ```
 

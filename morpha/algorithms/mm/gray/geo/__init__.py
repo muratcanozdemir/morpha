@@ -1,4 +1,4 @@
-"""The ``morpha.algorithms.mm.gray.geo`` package."""
+"""Geodesic grey-level morphology."""
 
 from .FastGrayReconstruction import CONNEXITY4, CONNEXITY8, FastGrayReconstruction
 from .GBotHatByReconstruction import GBotHatByReconstruction

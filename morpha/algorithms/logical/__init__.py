@@ -1,4 +1,4 @@
-"""The ``morpha.algorithms.logical`` package."""
+"""Bit-level operations."""
 
 from .Quantization import Quantization
 

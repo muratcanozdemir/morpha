@@ -1,5 +1,5 @@
-"""Passes zones whose standard deviation *across channel means* (not across pixels, unlike
-``MultiSdev``), scaled by 255, reaches ``threshold``.
+"""Standard deviation across channels of the channel means, on a 0-255 scale, at least
+``threshold``.
 """
 
 from __future__ import annotations
@@ -16,15 +16,12 @@ class MultiSdev2(MultiAttribute):
     def test(self, pixels, img) -> bool:
         mean = [0.0] * img.getCDim()
         sdev = 0.0
-        n = pixels.getHead()
-        while n is not None:
-            p = n.getDatum()
+        for p in pixels:
             for c in range(len(mean)):
                 mean[c] += img.getXYCDouble(p.x, p.y, c)
-            n = n.getNext()
 
         for c in range(len(mean)):
-            mean[c] /= pixels.size()
+            mean[c] /= len(pixels)
 
         interDimensionMean = 0.0
         for c in range(len(mean)):

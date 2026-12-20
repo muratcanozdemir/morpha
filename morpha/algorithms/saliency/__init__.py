@@ -1,4 +1,4 @@
-"""The ``morpha.algorithms.saliency`` package."""
+"""Saliency detection."""
 
 from .SaliencyMap import SaliencyMap
 from .SaliencyMapSlow import SaliencyMapSlow

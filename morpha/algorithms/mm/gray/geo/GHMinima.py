@@ -1,10 +1,6 @@
-"""Suppress minima shallower than ``h`` grey levels by reconstructing ``input + h`` by erosion
-(``inverse=True``) under ``input``.
-"""
+"""Suppress minima shallower than ``h`` grey levels."""
 
 from __future__ import annotations
-
-import traceback
 
 from .....Algorithm import Algorithm
 from .....GlobalException import GlobalException
@@ -33,9 +29,5 @@ class GHMinima(Algorithm):
         self.output = FastGrayReconstruction.invoke(fPlusH, self.input, CONNEXITY8, True)
 
     @staticmethod
-    def invoke(image: Image, h: int) -> Image | None:
-        try:
-            return GHMinima().preprocess(image, h)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, h: int) -> Image:
+        return GHMinima().preprocess(image, h)

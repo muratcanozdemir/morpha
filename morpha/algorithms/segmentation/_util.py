@@ -1,7 +1,4 @@
-"""Shared helpers for ``morpha.algorithms.segmentation``, factored out of
-duplicate ``_isSingle`` bodies in ``NumberOfSingletons`` and
-``MergeSingletons`` (both implement the identical 8-neighbour
-same-label test)."""
+"""Helpers for label images."""
 
 from __future__ import annotations
 
@@ -33,21 +30,6 @@ def isSingle(x: int, y: int, xdim: int, ydim: int, img: Image) -> bool:
 
 
 def isSingleArray(img: Image) -> np.ndarray:
-    """Vectorized equivalent of calling ``isSingle(x, y, xdim, ydim, img)``
-    for every pixel of ``img`` (assumed single-channel), returning a
-    ``(ydim, xdim)`` boolean array.
-
-    8-offset shift-and-compare: for each of the 8 neighbour offsets, mark
-    every in-bounds centre pixel whose label equals that neighbour's label
-    (``hasSame``), then invert. Equality/OR are associative and
-    order-independent, so this is safe even though the scalar version's
-    inner double loop and early ``return False`` visit offsets in a
-    particular order -- the *result* (whether *any* neighbour matches) does
-    not depend on which offset is found first, only whether one exists.
-    Requires ``img`` to expose ``getIntArray`` (``IntegerImage``,
-    ``DoubleImage``), matching the label-image types this package's
-    algorithms actually pass in.
-    """
     xdim, ydim = img.getXDim(), img.getYDim()
     labels = img.getIntArray().reshape(ydim, xdim)
     hasSame = np.zeros((ydim, xdim), dtype=bool)
@@ -60,6 +42,29 @@ def isSingleArray(img: Image) -> np.ndarray:
             if ye <= ys or xe <= xs:
                 continue
             center = labels[ys:ye, xs:xe]
-            neighbor = labels[ys + dy:ye + dy, xs + dx:xe + dx]
+            neighbor = labels[ys + dy : ye + dy, xs + dx : xe + dx]
             hasSame[ys:ye, xs:xe] |= center == neighbor
     return ~hasSame
+
+
+def labelFlatZones(img: Image) -> np.ndarray:
+    """Label the 8-connected regions of equal value, from 0, as a ``[y][x]`` array."""
+    xdim, ydim = img.getXDim(), img.getYDim()
+    values = img.getIntArray().reshape(ydim, xdim)
+    zones = np.full((ydim, xdim), -1, dtype=np.int64)
+    count = 0
+    for y0 in range(ydim):
+        for x0 in range(xdim):
+            if zones[y0, x0] >= 0:
+                continue
+            zones[y0, x0] = count
+            stack = [(x0, y0)]
+            while stack:
+                x, y = stack.pop()
+                for v in range(max(y - 1, 0), min(y + 2, ydim)):
+                    for u in range(max(x - 1, 0), min(x + 2, xdim)):
+                        if zones[v, u] < 0 and values[v, u] == values[y, x]:
+                            zones[v, u] = count
+                            stack.append((u, v))
+            count += 1
+    return zones

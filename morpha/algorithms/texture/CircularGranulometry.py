@@ -1,14 +1,8 @@
-"""The same granulometry-curve valuation scheme as ``AreaGranulometry`` (identical switch of 10
-valuations, identical output layout), but using a growing circular structuring element
-(``FlatSE.disk((i-1)*step + 1)``) with plain ``GOpening``/``GClosing`` rather than an
-area-based opening/closing.
-"""
+"""Ratios of a valuation after openings and closings with disks of increasing radius."""
 
 from __future__ import annotations
 
-import traceback
-
-from ..._numerics import jdiv
+from ..._numerics import fdiv
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
 from ...GlobalException import GlobalException
@@ -60,17 +54,18 @@ class CircularGranulometry(Algorithm):
 
             tmp = GOpening.invoke(self.input, se)
             for c in range(cdim):
-                self.output[c * self.len * 2 + i - 1] = jdiv(
+                self.output[c * self.len * 2 + i - 1] = fdiv(
                     self._valuation(tmp, c), originalValues[c]
                 )
 
             tmp = GClosing.invoke(self.input, se)
             for c in range(cdim):
-                self.output[c * self.len * 2 + self.len + i - 1] = jdiv(
+                self.output[c * self.len * 2 + self.len + i - 1] = fdiv(
                     self._valuation(tmp, c), originalValues[c]
                 )
 
     def _valuation(self, img: Image, channel: int) -> float:
+        img, channel = img.getChannel(channel), 0
         if self.valuation == VOLUME:
             return Tools.volume(img, channel)
         if self.valuation == VARIANCE:
@@ -98,9 +93,5 @@ class CircularGranulometry(Algorithm):
         raise GlobalException("Invalid valuation type")
 
     @staticmethod
-    def invoke(image: Image, length: int, step: int, valuation: int) -> list[float] | None:
-        try:
-            return CircularGranulometry().preprocess(image, length, step, valuation)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, length: int, step: int, valuation: int) -> list[float]:
+        return CircularGranulometry().preprocess(image, length, step, valuation)

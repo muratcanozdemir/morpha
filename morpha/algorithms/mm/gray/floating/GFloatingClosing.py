@@ -1,11 +1,8 @@
-"""Dilation then erosion, both floating-SE."""
+"""Dilation followed by erosion."""
 
 from __future__ import annotations
 
-import traceback
-
 from .....Algorithm import Algorithm
-from .....GlobalException import GlobalException
 from .....Image import Image
 from .....util.se import FloatingFlatSE
 from .GFloatingDilation import GFloatingDilation
@@ -26,9 +23,5 @@ class GFloatingClosing(Algorithm):
         self.output = GFloatingErosion.invoke(self.output, self.se)
 
     @staticmethod
-    def invoke(image: Image, se: FloatingFlatSE) -> Image | None:
-        try:
-            return GFloatingClosing().preprocess(image, se)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, se: FloatingFlatSE) -> Image:
+        return GFloatingClosing().preprocess(image, se)

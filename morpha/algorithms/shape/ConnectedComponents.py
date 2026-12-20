@@ -1,13 +1,6 @@
-"""8-connected component extraction over a mono-channel boolean-valued image, via an explicit
-stack-based flood fill. ``temp`` marks pixels already queued (reset after each component so
-it can be reused); ``temp2`` marks pixels already assigned to some component (persists
-across the whole image so already-visited foreground pixels aren't re-extracted as new
-components).
-"""
+"""8-connected components of the foreground."""
 
 from __future__ import annotations
-
-import traceback
 
 from ..._numerics import Point
 from ...Algorithm import Algorithm
@@ -72,7 +65,11 @@ class ConnectedComponents(Algorithm):
             for n in Tools.N:
                 _x = x + n.x
                 _y = y + n.y
-                if 0 <= _x < self.xdim and 0 <= _y < self.ydim and not self._temp.getXYBoolean(_x, _y):
+                if (
+                    0 <= _x < self.xdim
+                    and 0 <= _y < self.ydim
+                    and not self._temp.getXYBoolean(_x, _y)
+                ):
                     if img.getXYBoolean(_x, _y):
                         t = Point(_x, _y)
                         self._stack.append(t)
@@ -86,9 +83,5 @@ class ConnectedComponents(Algorithm):
         return pixels
 
     @staticmethod
-    def invoke(img: Image) -> list[list[Point]] | None:
-        try:
-            return ConnectedComponents().preprocess(img)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(img: Image) -> list[list[Point]]:
+        return ConnectedComponents().preprocess(img)

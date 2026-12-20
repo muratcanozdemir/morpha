@@ -1,4 +1,4 @@
-"""Passes zones with at least ``threshold`` pixels."""
+"""Area at least ``threshold``."""
 
 from __future__ import annotations
 
@@ -10,6 +10,6 @@ class MultiArea(MultiAttribute):
         self.threshold = threshold
 
     def test(self, pixels, img) -> bool:
-        if pixels.size() < self.threshold:
+        if len(pixels) < self.threshold:
             return False
         return True

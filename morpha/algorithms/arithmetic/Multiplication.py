@@ -1,17 +1,6 @@
-"""``min(1.0, pixel1 * pixel2)`` through the double view.
-
-Output type: a ``DoubleImage`` if either input is one, otherwise the same
-type as ``inputImage1`` (same ``instanceof`` pattern as ``Addition``/``Average``/
-``Subtraction``).
-
-``min(1.0, x)`` has the constant first, same shape as ``AdditionC``: it
-returns ``x`` only when ``x < 1.0``, otherwise ``1.0`` -- a NaN product is
-clamped to ``1.0`` rather than propagated, unlike ``np.minimum``.
-"""
+"""Pixelwise product, saturating at 1."""
 
 from __future__ import annotations
-
-import traceback
 
 import numpy as np
 
@@ -44,9 +33,5 @@ class Multiplication(Algorithm):
         self.output.setDoubleArray(np.where(x < 1.0, x, 1.0))
 
     @staticmethod
-    def invoke(image1: Image, image2: Image) -> Image | None:
-        try:
-            return Multiplication().preprocess(image1, image2)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image1: Image, image2: Image) -> Image:
+        return Multiplication().preprocess(image1, image2)

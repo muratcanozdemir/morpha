@@ -1,17 +1,6 @@
-"""The eight classic Hu rotation/scale-invariant moments, computed per channel over the whole
-image via this package's ``SpatialMoment`` (itself built on the never-actually-centred
-``CentralMoment`` -- see that file's docstring; the bug propagates all the way up through
-here too).
-
-This is the whole-image, multi-channel analogue of
-``mm/gray/connected/attribute/InvariantMoment`` (same Hu formulas, but a single zone's
-flat-zone pixel list and one scalar output there, vs. the whole image and one output per
-channel here).
-"""
+"""Hu's seven moment invariants (orders 1 to 7) and the third-order skew invariant (8)."""
 
 from __future__ import annotations
-
-import traceback
 
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
@@ -66,9 +55,9 @@ class InvariantMoment(Algorithm):
             n21 = sm(self.input, 2, 1)
             n12 = sm(self.input, 1, 2)
             for c in range(cdim):
-                self.output[c] = (n30[c] + n12[c]) * (n30[c] + n12[c]) + (
+                self.output[c] = (n30[c] + n12[c]) * (n30[c] + n12[c]) + (n03[c] + n21[c]) * (
                     n03[c] + n21[c]
-                ) * (n03[c] + n21[c])
+                )
 
         elif self.order == 5:
             n30 = sm(self.input, 3, 0)
@@ -81,7 +70,7 @@ class InvariantMoment(Algorithm):
                     - 3.0 * (n21[c] + n03[c]) * (n21[c] + n03[c])
                 ) + (3.0 * n21[c] - n03[c]) * (n21[c] + n03[c]) * (
                     3.0 * (n30[c] + n12[c]) * (n30[c] + n12[c])
-                    - (n21[c] - n03[c]) * (n21[c] - n03[c])
+                    - (n21[c] + n03[c]) * (n21[c] + n03[c])
                 )
 
         elif self.order == 6:
@@ -106,7 +95,7 @@ class InvariantMoment(Algorithm):
                 self.output[c] = (3.0 * n21[c] - n03[c]) * (n30[c] + n12[c]) * (
                     (n30[c] + n12[c]) * (n30[c] + n12[c])
                     - 3.0 * (n21[c] + n03[c]) * (n21[c] + n03[c])
-                ) - (n03[c] - 3.0 * n12[c]) * (n21[c] + n03[c]) * (
+                ) - (n30[c] - 3.0 * n12[c]) * (n21[c] + n03[c]) * (
                     3.0 * (n30[c] + n12[c]) * (n30[c] + n12[c])
                     - (n21[c] + n03[c]) * (n21[c] + n03[c])
                 )
@@ -128,9 +117,5 @@ class InvariantMoment(Algorithm):
             raise GlobalException("Never supposed to be here!")
 
     @staticmethod
-    def invoke(input: Image, order: int) -> list[float] | None:
-        try:
-            return InvariantMoment().preprocess(input, order)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(input: Image, order: int) -> list[float]:
+        return InvariantMoment().preprocess(input, order)

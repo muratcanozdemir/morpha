@@ -1,4 +1,4 @@
-"""The ``morpha.algorithms.flatzones.gray`` package."""
+"""Flat zones of grey-level images."""
 
 from .GrayFZ import GrayFZ
 from .GrayFZ2 import GrayFZ2

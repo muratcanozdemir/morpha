@@ -1,17 +1,6 @@
-"""Elementwise ``max(a, b)``.
-
-Unlike ``Minimum``, this compares with a plain ``<`` rather than ``Tools.cmpr``'s epsilon.
-
-Python two-arg ``max(p1, p2)`` returns ``p2`` only when ``p2 > p1``,
-otherwise ``p1`` -- so ``p1`` wins whenever either operand is NaN (a NaN
-comparison is always false). ``np.where(p2 > p1, p2, p1)`` reproduces that
-exactly; ``np.maximum`` would not (it propagates NaN regardless of operand
-order).
-"""
+"""Pixelwise maximum."""
 
 from __future__ import annotations
-
-import traceback
 
 import numpy as np
 
@@ -40,9 +29,5 @@ class Maximum(Algorithm):
         self.output.setDoubleArray(np.where(p2 > p1, p2, p1))
 
     @staticmethod
-    def invoke(image1: Image, image2: Image) -> Image | None:
-        try:
-            return Maximum().preprocess(image1, image2)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image1: Image, image2: Image) -> Image:
+        return Maximum().preprocess(image1, image2)

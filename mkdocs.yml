@@ -27,7 +27,7 @@ nav:
   - Project description: index.md
   - Installation: installation.md
   - Quick start: quickstart.md
-  - Known limitations: behaviour.md
+  - Behaviour notes: behaviour.md
   - API reference:
       - core: api/core.md
       - util: api/util.md

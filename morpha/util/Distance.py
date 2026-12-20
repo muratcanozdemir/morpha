@@ -1,22 +1,14 @@
-"""Vector distance measures. Every method prints to stderr and returns -1.0 on a length
-mismatch rather than raising.
-
-The grouping is preserved exactly.
-"""
-
 from __future__ import annotations
 
 import math
-import sys
 
-from .._numerics import jacos, jdiv, jsqrt
+from .._numerics import det_acos, det_sqrt, fdiv
 
 
 class Distance:
     @staticmethod
     def _mismatch() -> float:
-        print("Distance: Incompatible vector lengths", file=sys.stderr)
-        return -1.0
+        raise ValueError("Distance: Incompatible vector lengths")
 
     # ------------------------------------------------------------------
     @staticmethod
@@ -64,10 +56,10 @@ class Distance:
         sumQ = 0.0
         for i in range(len(p)):
             sumQ += q[i]
-        temp = jsqrt(sumP * sumQ)
+        temp = det_sqrt(sumP * sumQ)
         for i in range(len(p)):
-            distance += jdiv(jsqrt(p[i] * q[i]), temp)
-        return jsqrt(1.0 - distance)
+            distance += fdiv(det_sqrt(p[i] * q[i]), temp)
+        return det_sqrt(max(1.0 - distance, 0.0))
 
     @staticmethod
     def cosine(p, q) -> float:
@@ -80,11 +72,11 @@ class Distance:
         sumQ = 0.0
         for i in range(len(p)):
             sumQ += q[i] * q[i]
-        temp = jsqrt(sumP * sumQ)
+        temp = det_sqrt(sumP * sumQ)
         for i in range(len(p)):
             distance += p[i] * q[i]
         # Temp is 0 for a zero vector.
-        return jdiv(distance, temp)
+        return fdiv(distance, temp)
 
     @staticmethod
     def spectralAngleDistance(p, q) -> float:
@@ -98,7 +90,9 @@ class Distance:
 
         # Both norms are 0 for zero vectors, and accumulated rounding can push the ratio just
         # outside [-1, 1].
-        return jacos(jdiv(dotProduct, norm1 * norm2))
+        cosine = fdiv(dotProduct, norm1 * norm2)
+        # Rounding can push a cosine just outside [-1, 1]; NaN (zero vector) stays NaN.
+        return det_acos(min(max(cosine, -1.0), 1.0) if cosine == cosine else cosine)
 
     @staticmethod
     def innerProduct(p, q) -> float:
@@ -137,5 +131,5 @@ class Distance:
         distance = 0.0
         for i in range(len(p)):
             if p[i] > 0.0 or q[i] > 0.0:
-                distance += jdiv((p[i] - q[i]) * (p[i] - q[i]), p[i] + q[i])
+                distance += fdiv((p[i] - q[i]) * (p[i] - q[i]), p[i] + q[i])
         return distance

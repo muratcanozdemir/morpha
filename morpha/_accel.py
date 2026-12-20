@@ -1,24 +1,3 @@
-"""Optional native (Rust) kernels.
-
-``morpha._native`` is a compiled extension (``src``, built by maturin)
-that replaces a few pure-Python hot loops -- ``BPathOpening``'s run
-lengths, ``BAreaOpening``/``BAreaClosing``'s component filter and
-``ComputeSEs``'s amoeba flood fill. Each kernel computes exactly what the
-Python code computes (integer/boolean work only, no float rounding to
-reproduce); the Python code stays in place as the reference and the
-fallback.
-
-``native`` is the extension module, or ``None`` when it isn't available or
-is switched off. Callers look it up at call time (``_accel.native``), so
-tests can switch it off by patching this attribute.
-
-Environment:
-
-* ``MORPHA_PURE_PYTHON=1`` -- never use the extension.
-* ``MORPHA_REQUIRE_NATIVE=1`` -- raise if the extension can't be imported
-  (CI uses it so a broken build can't silently fall back to Python).
-"""
-
 from __future__ import annotations
 
 import os

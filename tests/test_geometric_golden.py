@@ -1,5 +1,3 @@
-"""ConvexHull is golden-verified separately via test_recovered_golden.py."""
-
 from __future__ import annotations
 
 import struct
@@ -116,7 +114,9 @@ def test_geometric_matches_golden():
             failures.append(f"{name}: missing from golden")
             return
         if (str(result.x), str(result.y)) != (row[1], row[2]):
-            failures.append(f"{name}: mismatch got=({result.x},{result.y}) want=({row[1]},{row[2]})")
+            failures.append(
+                f"{name}: mismatch got=({result.x},{result.y}) want=({row[1]},{row[2]})"
+            )
 
     def check_binary(name, result):
         row = golden.get(name)
@@ -161,6 +161,4 @@ def test_geometric_matches_golden():
             bi.setXYBoolean(x, y, True)
     check_binary("KeepLargestCC(bi)", KeepLargestCC.invoke(bi))
 
-    assert not failures, (
-        f"{len(failures)} golden checks failed:\n  " + "\n  ".join(failures[:40])
-    )
+    assert not failures, f"{len(failures)} golden checks failed:\n  " + "\n  ".join(failures[:40])
