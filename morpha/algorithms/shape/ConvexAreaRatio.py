@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._validate import requireForeground
 from ..._numerics import fdiv
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
@@ -28,4 +29,5 @@ class ConvexAreaRatio(Algorithm):
 
     @staticmethod
     def invoke(img: Image) -> float:
+        requireForeground(img)
         return ConvexAreaRatio().preprocess(img)

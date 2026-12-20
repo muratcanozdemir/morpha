@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._validate import requireForeground
 from ..._numerics import fdiv
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
@@ -223,4 +224,5 @@ class ColorMomentInvariants(Algorithm):
 
     @staticmethod
     def invoke(image: Image) -> list[float]:
+        requireForeground(image)
         return ColorMomentInvariants().preprocess(image)

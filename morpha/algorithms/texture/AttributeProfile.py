@@ -61,7 +61,7 @@ class AttributeProfile(Algorithm):
         if self.valuation == VARIANCE:
             return Variance.invoke(img)
         if self.valuation == MOMENT1:
-            return InvariantMoment.invoke(img, 1)[0]
+            return InvariantMoment().preprocess(img, 1)[0]
         raise GlobalException("Invalid valuation type")
 
     @staticmethod

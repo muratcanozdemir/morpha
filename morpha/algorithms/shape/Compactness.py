@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from ..._validate import requireForeground
 from ..._numerics import fdiv
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
@@ -33,4 +34,5 @@ class Compactness(Algorithm):
 
     @staticmethod
     def invoke(img: Image) -> float:
+        requireForeground(img)
         return Compactness().preprocess(img)

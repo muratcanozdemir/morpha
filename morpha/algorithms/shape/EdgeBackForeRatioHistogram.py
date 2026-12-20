@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from ..._validate import requireAtLeast
+from ..._validate import requireAtLeast, requireForeground
 from ..._numerics import fdiv, round_half_up, trunc_int32
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
@@ -61,4 +61,5 @@ class EdgeBackForeRatioHistogram(Algorithm):
 
     @staticmethod
     def invoke(img: Image, bins: int, windowRadius: int) -> list[float]:
+        requireForeground(img)
         return EdgeBackForeRatioHistogram().preprocess(img, bins, windowRadius)

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from ..._validate import requireForeground
 from ..._numerics import det_pow, fdiv
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
@@ -36,4 +37,5 @@ class SpatialMoment(Algorithm):
 
     @staticmethod
     def invoke(input: Image, momentX: int, momentY: int) -> list[float]:
+        requireForeground(input)
         return SpatialMoment().preprocess(input, momentX, momentY)

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from ..._validate import requireForeground
 from ..._numerics import fdiv
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
@@ -31,4 +32,5 @@ class SmoothnessFactor(Algorithm):
 
     @staticmethod
     def invoke(image: Image, size: int) -> float:
+        requireForeground(image)
         return SmoothnessFactor().preprocess(image, size)

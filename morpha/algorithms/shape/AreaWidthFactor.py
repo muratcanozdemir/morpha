@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from ..._validate import requireForeground
 from ..._numerics import fdiv
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
@@ -27,4 +28,5 @@ class AreaWidthFactor(Algorithm):
 
     @staticmethod
     def invoke(img: Image, slides: int) -> list[float]:
+        requireForeground(img)
         return AreaWidthFactor().preprocess(img, slides)

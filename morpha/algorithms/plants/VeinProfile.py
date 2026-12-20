@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from ..._validate import requireForeground
 from ..._numerics import fdiv
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
@@ -53,4 +54,5 @@ class VeinProfile(Algorithm):
 
     @staticmethod
     def invoke(img: Image, size: int, initialLen: int, step: int) -> list[float]:
+        requireForeground(img)
         return VeinProfile().preprocess(img, size, initialLen, step)

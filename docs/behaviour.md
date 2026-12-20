@@ -19,7 +19,9 @@
   `DoubleImage` outside [0, 1] raises. Rescale it first. Where an algorithm
   takes `levels`, another number divides [0, 1] that finely.
 - The vectorial reconstructions, `MLambdaLeveling` and `PCA` raise on NaN.
-- Some normalised features are NaN when there is nothing to normalise by, such
-  as for an all-black image.
+- Features that normalise by the image's content, such as moments,
+  granulometries, covariances and width factors, raise on an image with no
+  foreground. A single entry can still be NaN, where one scale of a filtered
+  image is empty or a statistic is undefined (the skewness of a constant image).
 - Watershed, flat zones and component labelling are 8-connected by default;
   pass `connectivity=4` to join only pixels that share an edge.

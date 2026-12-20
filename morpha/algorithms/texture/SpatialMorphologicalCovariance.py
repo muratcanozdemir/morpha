@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from ..._validate import requireForeground
 from ..._numerics import Point, fdiv
 from ...Algorithm import Algorithm
 from ...Image import Image
@@ -26,7 +27,7 @@ class SpatialMorphologicalCovariance(Algorithm):
         size = self.len * 4 * cdim
         self.output = [0.0] * size
 
-        originalVolumes = SpatialMoment.invoke(self.input, self.momentX, self.momentY)
+        originalVolumes = SpatialMoment().preprocess(self.input, self.momentX, self.momentY)
         for i in range(1, self.len + 1):
             side = i * 2 + 1
 
@@ -36,7 +37,7 @@ class SpatialMorphologicalCovariance(Algorithm):
 
             tmp = GErosion.invoke(self.input, se)
 
-            moments = SpatialMoment.invoke(tmp, self.momentX, self.momentY)
+            moments = SpatialMoment().preprocess(tmp, self.momentX, self.momentY)
             for c in range(cdim):
                 self.output[c * 4 * self.len + i - 1] = fdiv(moments[c], originalVolumes[c])
 
@@ -46,7 +47,7 @@ class SpatialMorphologicalCovariance(Algorithm):
 
             tmp = GErosion.invoke(self.input, se)
 
-            moments = SpatialMoment.invoke(tmp, self.momentX, self.momentY)
+            moments = SpatialMoment().preprocess(tmp, self.momentX, self.momentY)
             for c in range(cdim):
                 self.output[c * 4 * self.len + self.len + i - 1] = fdiv(
                     moments[c], originalVolumes[c]
@@ -58,7 +59,7 @@ class SpatialMorphologicalCovariance(Algorithm):
 
             tmp = GErosion.invoke(self.input, se)
 
-            moments = SpatialMoment.invoke(tmp, self.momentX, self.momentY)
+            moments = SpatialMoment().preprocess(tmp, self.momentX, self.momentY)
             for c in range(cdim):
                 self.output[c * 4 * self.len + 2 * self.len + i - 1] = fdiv(
                     moments[c], originalVolumes[c]
@@ -70,7 +71,7 @@ class SpatialMorphologicalCovariance(Algorithm):
 
             tmp = GErosion.invoke(self.input, se)
 
-            moments = SpatialMoment.invoke(tmp, self.momentX, self.momentY)
+            moments = SpatialMoment().preprocess(tmp, self.momentX, self.momentY)
             for c in range(cdim):
                 self.output[c * 4 * self.len + 3 * self.len + i - 1] = fdiv(
                     moments[c], originalVolumes[c]
@@ -78,4 +79,5 @@ class SpatialMorphologicalCovariance(Algorithm):
 
     @staticmethod
     def invoke(image: Image, length: int, momentX: int, momentY: int) -> list[float]:
+        requireForeground(image)
         return SpatialMorphologicalCovariance().preprocess(image, length, momentX, momentY)
