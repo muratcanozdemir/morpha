@@ -1,7 +1,7 @@
 """The ``morpha.algorithms.mm.binary`` package.
 
 The basic (non-attribute, non-geodesic, non-path) operators, plus
-``BDilation``/``BErosion``, ``DistanceTransform``, and ``FeatureTransform``.
+``BDilation``/``BErosion``, ``DistanceTransform``, ``EuclideanDistanceTransform``, and ``FeatureTransform``.
 """
 
 from .BBotHat import BBotHat
@@ -14,6 +14,7 @@ from .BInternGradient import BInternGradient
 from .BOpening import BOpening
 from .BTopHat import BTopHat
 from .DistanceTransform import DistanceTransform
+from .EuclideanDistanceTransform import EuclideanDistanceTransform
 from .FeatureTransform import FeatureTransform
 
 __all__ = [
@@ -27,5 +28,6 @@ __all__ = [
     "BOpening",
     "BTopHat",
     "DistanceTransform",
+    "EuclideanDistanceTransform",
     "FeatureTransform",
 ]
