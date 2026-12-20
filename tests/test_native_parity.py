@@ -25,6 +25,10 @@ from morpha.algorithms.mm.binary.path import BPathOpening
 from morpha.algorithms.mm.gray.adaptive import ComputeSEs
 from morpha.algorithms.mm.gray.connected import GAreaClosing, GAreaOpening
 from morpha.algorithms.mm.gray.path import GPathOpening
+from morpha.algorithms.mm.multi import MDilation, MErosion
+from morpha.algorithms.segmentation import Watershed
+from morpha.util.ordering import EuclideanNorm, Lexico, ReverseLexico
+from morpha.util.se.FlatSE import FlatSE
 
 NATIVE = _accel.native
 
@@ -81,6 +85,10 @@ def assert_same_image(a, b):
     assert (a.getXDim(), a.getYDim(), a.getCDim()) == (b.getXDim(), b.getYDim(), b.getCDim())
     assert a._pixels.dtype == b._pixels.dtype
     assert a._pixels.tobytes() == b._pixels.tobytes()
+
+
+def assert_same(monkeypatch, fn):
+    assert_same_image(*run_both(monkeypatch, fn))
 
 
 SHAPES = [(1, 1), (1, 7), (7, 1), (2, 2), (5, 3), (17, 11), (40, 33)]
@@ -203,3 +211,39 @@ def test_gray_operators(monkeypatch, fn):
         img = gray(xdim, ydim, rng, 16)
         a, b = run_both(monkeypatch, lambda: fn(img))
         assert_same_image(a, b)
+
+
+@pytest.mark.parametrize("cls", TYPES)
+@pytest.mark.parametrize("area", [0, 2, 7, 10_000])
+def test_gray_area_opening_and_closing(cls, area, monkeypatch):
+    rng = np.random.default_rng(11)
+    for shape in [(1, 1, 1), (1, 9, 1), (9, 7, 1), (6, 5, 3)]:
+        img = make(cls, *shape, rng)
+        for operator in (GAreaOpening, GAreaClosing):
+            assert_same(monkeypatch, lambda: operator.invoke(img, area))
+
+
+@pytest.mark.parametrize("connectivity", [8])
+def test_watershed(connectivity, monkeypatch):
+    rng = np.random.default_rng(12)
+    for shape in [(1, 1), (1, 9), (9, 1), (13, 11), (30, 30)]:
+        for levels in (2, 5, 256):
+            img = gray(*shape, rng, levels)
+            assert_same(monkeypatch, lambda: Watershed.invoke(img))
+    colour = make(ByteImage, 8, 7, 3, rng)
+    assert_same(monkeypatch, lambda: Watershed.invoke(colour))
+
+
+@pytest.mark.parametrize("ordering", [Lexico, ReverseLexico, EuclideanNorm])
+@pytest.mark.parametrize("cls", TYPES)
+def test_vector_dilation_and_erosion(ordering, cls, monkeypatch):
+    rng = np.random.default_rng(13)
+    cross = FlatSE.cross(3)
+    for shape in [(1, 1, 3), (1, 6, 3), (7, 5, 3), (5, 4, 1)]:
+        img = make(cls, *shape, rng)
+        # Repeated and nearly equal vectors exercise the ties.
+        if cls is DoubleImage:
+            img._pixels[:] = np.round(img._pixels, 1) + rng.integers(0, 2, img.size()) * 1e-9
+        for se in (FlatSE.square(3), FlatSE.square(9), cross):
+            for operator in (MDilation, MErosion):
+                assert_same(monkeypatch, lambda: operator.invoke(img, se, ordering()))

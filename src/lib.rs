@@ -1,8 +1,9 @@
 //! Native kernels behind `morpha._native`.
 //!
 //! Each kernel is a drop-in replacement for one pure-Python hot loop and
-//! must return *exactly* what the Python code returns. All of them are integer/boolean
-//! computations, so there is no floating-point rounding to reproduce. The
+//! must return *exactly* what the Python code returns. Outside `detmath` they use only
+//! integers, booleans and correctly rounded IEEE arithmetic, so the results
+//! are the same bit for bit. The
 //! Python code stays the reference: `morpha._accel` picks the kernel when the
 //! extension is available, and `tests/test_native_parity.py` compares the
 //! two on randomized inputs.
@@ -20,6 +21,8 @@ mod area;
 mod cm;
 mod detmath;
 mod path;
+mod vector;
+mod watershed;
 
 fn check_len(name: &str, got: usize, want: usize) -> PyResult<()> {
     if got < want {
@@ -105,11 +108,98 @@ fn amoeba_masks<'py>(
     Ok(PyBytes::new(py, &out))
 }
 
+fn area_of(xdim: usize, ydim: usize) -> PyResult<usize> {
+    xdim.checked_mul(ydim)
+        .ok_or_else(|| PyValueError::new_err("image too large"))
+}
+
+/// `GAreaOpening` of one channel.
+///
+/// `levels`: `xdim * ydim` little-endian `u16`s, see `area::gray_opening`.
+/// Returns `xdim * ydim` bytes.
+#[pyfunction]
+fn gray_area_opening<'py>(
+    py: Python<'py>,
+    levels: &[u8],
+    xdim: usize,
+    ydim: usize,
+    area: i64,
+) -> PyResult<Bound<'py, PyBytes>> {
+    let n = area_of(xdim, ydim)?;
+    check_len("levels", levels.len() / 2, n)?;
+    let levels: Vec<u16> = levels[..n * 2]
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .map(|c| u16::from_le_bytes(*c))
+        .collect();
+    let out = py.detach(|| area::gray_opening(&levels, xdim, ydim, area));
+    Ok(PyBytes::new(py, &out))
+}
+
+/// `Watershed` of one channel.
+///
+/// `levels`: `xdim * ydim` bytes. Returns `xdim * ydim` little-endian `i32`
+/// labels.
+#[pyfunction]
+fn watershed_channel<'py>(
+    py: Python<'py>,
+    levels: &[u8],
+    xdim: usize,
+    ydim: usize,
+    connectivity: u8,
+) -> PyResult<Bound<'py, PyBytes>> {
+    let n = area_of(xdim, ydim)?;
+    check_len("levels", levels.len(), n)?;
+    let levels = &levels[..n];
+    let out = py.detach(|| watershed::watershed(levels, xdim, ydim, connectivity));
+    let bytes: Vec<u8> = out.iter().flat_map(|v| v.to_le_bytes()).collect();
+    Ok(PyBytes::new(py, &bytes))
+}
+
+/// The vector maximum or minimum over a flat structuring element.
+///
+/// `pixels`: `xdim * ydim * cdim` little-endian `f64`s. `order`: 0 lexicographic,
+/// 1 reverse lexicographic, 2 Euclidean norm. Returns as many `f64`s.
+#[pyfunction]
+#[allow(clippy::too_many_arguments)]
+fn vector_extremum<'py>(
+    py: Python<'py>,
+    pixels: &[u8],
+    xdim: usize,
+    ydim: usize,
+    cdim: usize,
+    offsets: Vec<(i64, i64)>,
+    order: u8,
+    maximum: bool,
+) -> PyResult<Bound<'py, PyBytes>> {
+    let n = area_of(area_of(xdim, ydim)?, cdim)?;
+    check_len("pixels", pixels.len() / 8, n)?;
+    let order = match order {
+        0 => vector::Order::Lexico,
+        1 => vector::Order::ReverseLexico,
+        2 => vector::Order::EuclideanNorm,
+        _ => return Err(PyValueError::new_err("unknown ordering")),
+    };
+    let pixels: Vec<f64> = pixels[..n * 8]
+        .as_chunks::<8>()
+        .0
+        .iter()
+        .map(|c| f64::from_le_bytes(*c))
+        .collect();
+    let out = py.detach(|| vector::extremum(&pixels, (xdim, ydim, cdim), &offsets, order, maximum));
+    let bytes: Vec<u8> = out.iter().flat_map(|v| v.to_le_bytes()).collect();
+    Ok(PyBytes::new(py, &bytes))
+}
+
 #[pymodule]
 fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(path_run_lengths, m)?)?;
     m.add_function(wrap_pyfunction!(small_components, m)?)?;
     m.add_function(wrap_pyfunction!(amoeba_masks, m)?)?;
+    m.add_function(wrap_pyfunction!(gray_area_opening, m)?)?;
+    m.add_function(wrap_pyfunction!(watershed_channel, m)?)?;
+    m.add_function(wrap_pyfunction!(vector_extremum, m)?)?;
     detmath::register(m)?;
     Ok(())
 }

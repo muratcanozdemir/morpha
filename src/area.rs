@@ -57,3 +57,84 @@ pub fn small_components(mask: &[u8], xdim: usize, ydim: usize, area: i64) -> Vec
     }
     out
 }
+
+/// `GAreaOpening` of one channel: the highest threshold at which a pixel lies
+/// in a component of at least `area` pixels, or 0.
+///
+/// `levels[p]` is the number of the 256 thresholds that pixel `p` reaches.
+/// Pixels join a union-find forest from the highest level down; after each
+/// level, the pixels of every large enough component that have no value yet
+/// get the threshold of that level.
+pub fn gray_opening(levels: &[u16], xdim: usize, ydim: usize, area: i64) -> Vec<u8> {
+    const NONE: usize = usize::MAX;
+    let n = xdim * ydim;
+    let mut out = vec![0u8; n];
+    let mut buckets: Vec<Vec<usize>> = vec![Vec::new(); 257];
+    for (p, &level) in levels.iter().enumerate().take(n) {
+        buckets[usize::from(level.min(256))].push(p);
+    }
+
+    let mut parent = vec![NONE; n];
+    let mut size = vec![0i64; n];
+    // Each root's pixels without a value, as a linked list.
+    let mut head = vec![NONE; n];
+    let mut tail = vec![NONE; n];
+    let mut next = vec![NONE; n];
+
+    fn find(parent: &mut [usize], mut p: usize) -> usize {
+        while parent[p] != p {
+            parent[p] = parent[parent[p]];
+            p = parent[p];
+        }
+        p
+    }
+
+    for level in (1..=256).rev() {
+        for &p in &buckets[level] {
+            parent[p] = p;
+            size[p] = 1;
+            head[p] = p;
+            tail[p] = p;
+            let (x, y) = ((p % xdim) as isize, (p / xdim) as isize);
+            for (dx, dy) in NEIGH {
+                let (nx, ny) = (x + dx, y + dy);
+                if nx < 0 || ny < 0 || nx >= xdim as isize || ny >= ydim as isize {
+                    continue;
+                }
+                let q = nx as usize + xdim * ny as usize;
+                if parent[q] == NONE {
+                    continue;
+                }
+                let (a, b) = (find(&mut parent, p), find(&mut parent, q));
+                if a == b {
+                    continue;
+                }
+                let (big, small) = if size[a] >= size[b] { (a, b) } else { (b, a) };
+                parent[small] = big;
+                size[big] += size[small];
+                if head[small] != NONE {
+                    if head[big] == NONE {
+                        head[big] = head[small];
+                    } else {
+                        next[tail[big]] = head[small];
+                    }
+                    tail[big] = tail[small];
+                }
+            }
+        }
+        // Only components that gained a pixel at this level can have grown.
+        for &p in &buckets[level] {
+            let root = find(&mut parent, p);
+            if size[root] < area {
+                continue;
+            }
+            let mut q = head[root];
+            while q != NONE {
+                out[q] = (level - 1) as u8;
+                q = next[q];
+            }
+            head[root] = NONE;
+        }
+    }
+    out
+}

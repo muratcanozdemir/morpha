@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from ....Algorithm import Algorithm
 from ....Image import Image
+from ._kernel import vector_extremum
 from ....util.ordering import Ordering
 from ....util.se import FlatSE
 
@@ -28,27 +29,24 @@ class MErosion(Algorithm):
         self.ydim = self.output.getYDim()
 
         if not self.se.BOX:
-            self._pixelArray = [None] * len(self.se.getCoords())
-            for x in range(self.xdim):
-                for y in range(self.ydim):
-                    self.output.setVXYDouble(
-                        x, y, self._getMin(self.input, x, y, self.se.getCoords())
-                    )
+            self._pass(self.input, self.output, self.se.getCoords())
             return
 
         hline = self.se.getHLine()
         vline = self.se.getVLine()
         tmp = self.input.newInstance(False)
 
-        self._pixelArray = [None] * len(hline.getCoords())
-        for x in range(self.xdim):
-            for y in range(self.ydim):
-                tmp.setVXYDouble(x, y, self._getMin(self.input, x, y, hline.getCoords()))
+        self._pass(self.input, tmp, hline.getCoords())
+        self._pass(tmp, self.output, vline.getCoords())
 
-        self._pixelArray = [None] * len(vline.getCoords())
+    def _pass(self, source: Image, target: Image, coords) -> None:
+        offsets = [(p.x, p.y) for p in coords]
+        if vector_extremum(source, target, offsets, self.or_, maximum=False):
+            return
+        self._pixelArray = [None] * len(coords)
         for x in range(self.xdim):
             for y in range(self.ydim):
-                self.output.setVXYDouble(x, y, self._getMin(tmp, x, y, vline.getCoords()))
+                target.setVXYDouble(x, y, self._getMin(source, x, y, coords))
 
     def _getMin(self, img: Image, x: int, y: int, coords):
         index = 0
