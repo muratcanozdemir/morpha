@@ -47,7 +47,7 @@ def make_hsy733() -> ByteImage:
         for y in range(12):
             hsy733.setXYCByte(x, y, 0, x % 3)
             hsy733.setXYCByte(x, y, 1, y % 3)
-            hsy733.setXYCByte(x, y, 2, (x + y) % 7)
+            hsy733.setXYCByte(x, y, 2, (x + y) % 3)
     return hsy733
 
 

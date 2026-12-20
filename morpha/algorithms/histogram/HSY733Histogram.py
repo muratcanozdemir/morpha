@@ -27,11 +27,11 @@ class HSY733Histogram(Algorithm):
             raise GlobalException("Where is my color input image ?")
 
         pixels = self.inputImage.getByteArray().reshape(ydim, xdim, cdim)
+        requireQuantisedHSY(pixels, (7, 3, 3), "NonUniformHSY733")
         hue = pixels[:, :, 0]
         sat = pixels[:, :, 1]
         lum = pixels[:, :, 2]
         bins = (hue * 9 + sat * 3 + lum).ravel()
-        requireQuantisedHSY(bins, 63, "NonUniformHSY733")
 
         counts = np.bincount(bins, minlength=63).astype(np.float64)
 

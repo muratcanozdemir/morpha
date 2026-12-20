@@ -5,6 +5,7 @@ from __future__ import annotations
 import numpy as np
 
 from ...Algorithm import Algorithm
+from ...GlobalException import GlobalException
 from ...Image import Image
 
 
@@ -22,6 +23,8 @@ class ReversePCA(Algorithm):
         cdim, xdim, ydim = self.input.getCDim(), self.input.getXDim(), self.input.getYDim()
         scores = self.input.getDoubleArray().reshape(xdim * ydim, cdim)
         vectors = np.asarray(self.eigenvectors)
+        if vectors.ndim != 2 or vectors.shape[0] != cdim or len(self.mean) != cdim:
+            raise GlobalException("The eigenvectors and mean must match the image's channels")
         pixels = np.asarray(self.mean) + sum(
             scores[:, k, None] * vectors[:, k] for k in range(vectors.shape[1])
         )

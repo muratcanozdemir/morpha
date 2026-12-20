@@ -48,8 +48,25 @@ LABELS = IntegerImage(8, 8)
         ("frequential.IDFT2D", (DoubleImage(8, 8, 3), DoubleImage(8, 8, 3))),
         ("frequential.IFFT", (DoubleImage(8, 8), DoubleImage(4, 4))),
         ("shape.FPFT", (ByteImage(1, 1),)),
+        ("mm.gray.adaptive.AClosing", (GRAY, FlatSE.square(3))),
+        ("mm.gray.adaptive.ADilation", (GRAY, FlatSE.square(3))),
+        ("mm.gray.adaptive.AErosion", (GRAY, [[FlatSE.square(3)]])),
+        ("mm.gray.adaptive.AOpening", (GRAY, FlatSE.square(3))),
+        ("mm.gray.floating.FloatingCovariance", (BLANK, 3, 1)),
+        ("mm.gray.floating.FloatingOpeningBasedCovariance", (BLANK, 3, 1)),
+        ("shape.AngleCodeHistogram", (from_numpy(np.full((1, 1), 255, np.uint8)), 8, 1.0)),
+        ("statistical.ReversePCA", (RGB, [[1.0]], [0.0])),
     ],
 )
 def test_bad_input_raises_global_exception(path, args):
     with pytest.raises(GlobalException):
         algorithm(path).invoke(*args)
+
+
+@pytest.mark.parametrize("variant", ["733", "744", "833"])
+def test_hsy_histograms_accept_every_quantised_colour(variant):
+    rgb = np.random.default_rng(0).integers(0, 256, (64, 64, 3)).astype(np.uint8)
+    hsy = algorithm("conversion.RGB2HSY").invoke(from_numpy(rgb))
+    quantised = algorithm(f"conversion.NonUniformHSY{variant}").invoke(hsy)
+    histogram = algorithm(f"histogram.HSY{variant}Histogram").invoke(quantised, False)
+    assert sum(histogram) == 64 * 64

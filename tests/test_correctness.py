@@ -160,3 +160,74 @@ def test_nmse():
 def test_invoke_raises_on_bad_input():
     with pytest.raises(GlobalException):
         GrayQFZ.invoke(byte_image(np.zeros((4, 4, 3))), 1, 1)
+
+
+@pytest.mark.parametrize("distance, order", [(0, np.inf), (1, 1)])
+def test_feature_transform_is_the_distance_to_the_foreground(distance, order):
+    from morpha.algorithms.mm.binary import FeatureTransform
+
+    mask = np.random.default_rng(3).random((11, 14)) < 0.08
+    foreground = np.argwhere(mask)
+    expected = [
+        [np.linalg.norm(foreground - (y, x), ord=order, axis=1).min() for x in range(14)]
+        for y in range(11)
+    ]
+    # The two metrics differ, so matching the wrong one fails.
+    assert np.array_equal(pixels(FeatureTransform.invoke(mask_image(mask), distance)), expected)
+
+
+def test_mean_shift_replaces_each_cluster_with_its_mean():
+    from morpha import from_numpy
+    from morpha.algorithms.segmentation import MeanShift
+
+    image = np.zeros((4, 4, 3), np.uint8)
+    image[:, :2] = (10, 10, 10)
+    image[0, 0] = (18, 10, 10)
+    image[:, 2:] = (200, 100, 50)
+    expected = image.copy()
+    expected[:, :2] = (11, 10, 10)  # seven pixels at 10 and one at 18
+    assert np.array_equal(MeanShift.invoke(from_numpy(image), 0.1).to_numpy(), expected)
+
+
+def test_dispersion_is_the_farthest_over_the_nearest_contour_distance():
+    from morpha.algorithms.shape import Dispersion
+
+    mask = np.zeros((15, 25), bool)
+    mask[4:11, 5:20] = True  # half sides 3 and 7 around (12, 7)
+    assert Dispersion.invoke(mask_image(mask)) == pytest.approx(np.hypot(7, 3) / 3)
+
+
+def test_edge_ratio_histogram_counts_each_contour_pixel_once():
+    from morpha.algorithms.shape import EdgeBackForeRatioHistogram
+    from morpha.util.se.FlatSE import FlatSE
+
+    mask = np.zeros((15, 25), bool)
+    mask[4:11, 5:20] = True
+    offsets = [(p.x, p.y) for p in FlatSE.circle(2).getCoords()]
+    contour = [(y, x) for y, x in np.argwhere(mask) if y in (4, 10) or x in (5, 19)]
+    expected = np.zeros(5)
+    for y, x in contour:
+        ratio = sum(bool(mask[y - dy, x - dx]) for dx, dy in offsets) / len(offsets)
+        expected[int(ratio * 4 + 0.5)] += 1
+    result = EdgeBackForeRatioHistogram.invoke(mask_image(mask), 5, 2)
+    assert result == pytest.approx(expected / len(contour))
+
+
+def test_autocorrelogram_matches_brute_force():
+    from morpha import from_numpy
+    from morpha.algorithms.color import AutoCorrelogramHSY733
+
+    image = np.random.default_rng(4).integers(0, 2, (10, 12, 3)).astype(np.uint8)
+    index = image @ np.array([9, 3, 1])
+    expected = np.zeros((4, 63))
+    for d, dist in enumerate((1, 3, 5, 7)):
+        for (y, x), color in np.ndenumerate(index):
+            for dy in range(-dist, dist + 1):
+                for dx in range(-dist, dist + 1):
+                    inside = 0 <= y + dy < 10 and 0 <= x + dx < 12
+                    if max(abs(dx), abs(dy)) == dist and inside:
+                        expected[d, color] += index[y + dy, x + dx] == color
+        count = np.bincount(index.ravel(), minlength=63)
+        expected[d, count > 0] /= 8 * dist * count[count > 0]
+    result = AutoCorrelogramHSY733.invoke(from_numpy(image))
+    assert result == pytest.approx(expected.ravel())

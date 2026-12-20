@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from ....._validate import requireSEGrid
 from .....Algorithm import Algorithm
 from .....Image import Image
 from .....util.se import FlatSE
@@ -19,6 +20,7 @@ class AOpening(Algorithm):
         self.outputFields = "output"
 
     def execute(self) -> None:
+        requireSEGrid(self.se, self.input)
         self.output = AErosion.invoke(self.input, self.se)
         self.output = ADilation.invoke(self.output, self.se)
 

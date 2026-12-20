@@ -33,11 +33,11 @@ class AutoCorrelogramHSY733(Algorithm):
         ydim = self.input.getYDim()
 
         pixels = self.input.getByteArray().reshape(ydim, xdim, 3)
+        requireQuantisedHSY(pixels, (7, 3, 3), "NonUniformHSY733")
         p0 = pixels[:, :, 0]
         p1 = pixels[:, :, 1]
         p2 = pixels[:, :, 2]
         colorIndex = p0 * 9 + p1 * 3 + p2
-        requireQuantisedHSY(colorIndex, 63, "NonUniformHSY733")
 
         histo = np.bincount(colorIndex.ravel(), minlength=63).astype(np.float64)
 
