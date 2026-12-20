@@ -1,0 +1,26 @@
+# Native (Rust) kernels for morpha, built by maturin as the `morpha._native`
+# extension module (see [tool.maturin] in pyproject.toml). The package's
+# version lives in pyproject.toml (release-please bumps it there); maturin
+# takes the wheel's version from there, so this crate version is unused.
+[package]
+name = "morpha-native"
+version = "0.0.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[lib]
+name = "_native"
+crate-type = ["cdylib"]
+
+[dependencies]
+# abi3: one wheel per platform covers every CPython >= 3.12 (the package's
+# requires-python floor).
+pyo3 = { version = "0.30", features = ["extension-module", "abi3-py312"] }
+# fdlibm-derived libm (derived from musl), for asin/acos/atan/atan2.
+libm = "0.2"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1

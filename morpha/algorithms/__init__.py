@@ -1,0 +1,2 @@
+"""The ``morpha.algorithms`` package.
+"""

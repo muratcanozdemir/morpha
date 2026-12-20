@@ -1,0 +1,76 @@
+site_name: Morpha
+site_description: Morpha, image processing and mathematical morphology for Python
+site_url: https://muratcanozdemir.github.io/morpha/
+repo_url: https://github.com/muratcanozdemir/morpha
+repo_name: muratcanozdemir/morpha
+edit_uri: ""
+
+theme:
+  name: material
+  features:
+    - content.code.copy
+    - navigation.sections
+    - navigation.top
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle:
+        icon: material/weather-night
+        name: Dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle:
+        icon: material/weather-sunny
+        name: Light mode
+
+nav:
+  - Project description: index.md
+  - Installation: installation.md
+  - Quick start: quickstart.md
+  - Known limitations: behaviour.md
+  - API reference:
+      - core: api/core.md
+      - util: api/util.md
+      - arithmetic: api/arithmetic.md
+      - color: api/color.md
+      - conversion: api/conversion.md
+      - experimental: api/experimental.md
+      - features: api/features.md
+      - flatzones: api/flatzones.md
+      - frequential: api/frequential.md
+      - geometric: api/geometric.md
+      - histogram: api/histogram.md
+      - hough: api/hough.md
+      - io: api/io.md
+      - linear: api/linear.md
+      - logical: api/logical.md
+      - mm: api/mm.md
+      - noise: api/noise.md
+      - plants: api/plants.md
+      - point: api/point.md
+      - saliency: api/saliency.md
+      - segmentation: api/segmentation.md
+      - shape: api/shape.md
+      - statistical: api/statistical.md
+      - texture: api/texture.md
+  - Release history: changelog.md
+
+markdown_extensions:
+  - admonition
+  - tables
+  - pymdownx.highlight
+  - pymdownx.superfences
+  - pymdownx.snippets:
+      base_path: ["."]
+      check_paths: true
+
+plugins:
+  - search
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: ["."]
+          options:
+            show_root_heading: true
+            show_source: true
+            heading_level: 2

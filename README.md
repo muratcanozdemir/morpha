@@ -1,0 +1,93 @@
+# Morpha
+
+Image processing for Python: mathematical morphology, flat zones, segmentation,
+colour, shape, texture and statistics, with a few hot loops in Rust.
+
+**Documentation: <https://muratcanozdemir.github.io/morpha/>**
+
+## Install
+
+Requires Python 3.12+ and NumPy 2.0+.
+
+The `morpha` project on PyPI is an unrelated tool, so do not `pip install morpha`.
+Install from GitHub, which needs a [Rust toolchain](https://rustup.rs/):
+
+```sh
+pip install "morpha @ git+https://github.com/muratcanozdemir/morpha"
+```
+
+Each [release](https://github.com/muratcanozdemir/morpha/releases) also carries an sdist and wheels for Linux
+(x86_64, aarch64), macOS (arm64, x86_64) and Windows (x64).
+
+## Quick start
+
+Images are `ByteImage`, `DoubleImage`, `IntegerImage` or `BooleanImage`. Each
+algorithm is a class with a static `invoke(...)`. Pixel arrays are flat,
+indexed `x + xdim * y` (times `cdim` for colour).
+
+<!-- --8<-- [start:quickstart] -->
+```python
+import numpy as np
+from morpha.ByteImage import ByteImage
+from morpha.algorithms.mm.gray import GGradient
+from morpha.algorithms.segmentation import OtsuThreshold
+from morpha.util.se.FlatSE import FlatSE
+
+# A 32x32 grayscale image: a bright square on a dark background.
+pixels = np.zeros((32, 32), dtype=np.int64)
+pixels[8:24, 8:24] = 200
+img = ByteImage(32, 32)
+img.setByteArray(pixels.ravel())  # flat index = x + 32 * y
+
+edges = GGradient.invoke(img, FlatSE.square(3))  # morphological gradient
+mask = OtsuThreshold.invoke(edges)               # BooleanImage
+
+print(mask.getXYBoolean(8, 8), mask.getXYBoolean(16, 16))  # True False
+```
+<!-- --8<-- [end:quickstart] -->
+
+## Known limitations
+
+- `FFT` and `IFFT` always return zeros, and `DFT2D`/`IDFT2D` are not real
+  transforms.
+- Some algorithms never terminate on `BooleanImage` input, among them
+  `BFillHole`, `ConvexHull(filled=True)` and `DistanceTransform`.
+
+## Develop
+
+Needs [uv](https://docs.astral.sh/uv/) and a Rust toolchain.
+
+```sh
+uv sync                  # builds the Rust extension
+uv run pytest
+uv run ruff check .
+cargo clippy --all-targets -- -D warnings
+python3 scripts/gen_api_docs.py && uv run --group docs zensical serve
+```
+
+`MORPHA_PURE_PYTHON=1` runs without the Rust extension;
+`MORPHA_REQUIRE_NATIVE=1` fails if it cannot be loaded.
+
+The tests compare against reference outputs in `tests/goldens/`. Treat them as
+fixed: a mismatch means the code changed behaviour.
+
+## Release
+
+[release-please](https://github.com/googleapis/release-please) manages versions
+from [conventional commit](https://www.conventionalcommits.org/) messages on
+`main`. Merging its release PR tags `vX.Y.Z`, then builds, tests and attaches
+the wheels and sdist.
+
+## Layout
+
+```
+morpha/        the library
+src/        Rust kernels, built as morpha._native
+tests/      tests, reference outputs and fixtures
+docs/       documentation site
+```
+
+## License
+
+MIT, see [LICENSE](LICENSE). Notices for code compiled into the extension are in
+[`THIRD_PARTY_NOTICES`](THIRD_PARTY_NOTICES).

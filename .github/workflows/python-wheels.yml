@@ -1,0 +1,114 @@
+name: python-wheels
+
+# Builds and verifies the morpha distributions: one abi3 wheel per platform
+# (the Rust kernels in src compiled as morpha._native; abi3 means each
+# wheel covers every CPython >= 3.12) plus the sdist. Called by python-ci
+# (every change) and release-please (the release's assets), so a release
+# ships exactly what CI built and tested.
+#
+# Each wheel is installed into clean venvs on its own platform and the full
+# suite re-run against the installed copy, from tests/ so `import morpha` can't
+# resolve to the source tree. MORPHA_REQUIRE_NATIVE makes a wheel whose
+# extension fails to import fail the run instead of silently falling back
+# to pure Python.
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: "Git ref to build (default: the calling workflow's commit)"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  wheel:
+    name: wheel (${{ matrix.name }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: linux-x86_64, runner: ubuntu-latest, target: x86_64 }
+          - { name: linux-aarch64, runner: ubuntu-24.04-arm, target: aarch64 }
+          - { name: macos-arm64, runner: macos-latest, target: aarch64 }
+          - { name: macos-x86_64, runner: macos-26-intel, target: x86_64 }
+          - { name: windows-x86_64, runner: windows-latest, target: x64 }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+
+      # manylinux: auto builds Linux wheels in the manylinux container, so
+      # they run on any glibc-based distro of that era or newer (ignored on
+      # macOS/Windows).
+      - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        with:
+          target: ${{ matrix.target }}
+          manylinux: auto
+          args: --release --out dist
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      # 3.12 is the abi3 floor, 3.15 the newest supported Python.
+      - name: Verify the wheel installs and passes tests
+        shell: bash
+        env:
+          MORPHA_REQUIRE_NATIVE: "1"
+        run: |
+          # The wheel must carry the third-party notices (MIT etc. require
+          # them with binary copies).
+          uv run --no-project python - <<'EOF'
+          import glob, zipfile
+          for whl in glob.glob("dist/*.whl"):
+              names = zipfile.ZipFile(whl).namelist()
+              assert any(n.endswith("licenses/THIRD_PARTY_NOTICES") for n in names), whl
+              assert any(n.endswith("licenses/LICENSE") for n in names), whl
+          EOF
+          for py in 3.12 3.15; do
+            venv="$RUNNER_TEMP/wheel-check-$py"
+            uv venv --python "$py" "$venv"
+            uv pip install --python "$venv" dist/*.whl pytest
+            bin="$venv/bin"; [ -d "$bin" ] || bin="$venv/Scripts"
+            ( cd tests && "$bin/python" -m pytest -q )
+          done
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: morpha-wheel-${{ matrix.name }}
+          path: dist/*.whl
+          retention-days: 14
+
+  sdist:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+
+      - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        with:
+          command: sdist
+          args: --out dist
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      # Installing the sdist compiles the extension from it, so this checks
+      # that the sdist carries everything the build needs (Cargo.lock, src/).
+      - name: Verify the sdist builds, installs and passes tests
+        env:
+          MORPHA_REQUIRE_NATIVE: "1"
+        run: |
+          uv venv --python 3.12 "$RUNNER_TEMP/sdist-check"
+          uv pip install --python "$RUNNER_TEMP/sdist-check" dist/*.tar.gz pytest
+          cd tests && "$RUNNER_TEMP/sdist-check/bin/python" -m pytest -q
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: morpha-sdist
+          path: dist/*.tar.gz
+          retention-days: 14
