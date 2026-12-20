@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._validate import requireForeground
 from ..._numerics import fdiv
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
@@ -31,4 +32,5 @@ class NMSE(Algorithm):
 
     @staticmethod
     def invoke(original: Image, filtered: Image) -> float:
+        requireForeground(original)
         return NMSE().preprocess(original, filtered)

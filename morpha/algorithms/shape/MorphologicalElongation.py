@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._validate import requireForeground
 from ..._numerics import fdiv
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
@@ -42,4 +43,5 @@ class MorphologicalElongation(Algorithm):
 
     @staticmethod
     def invoke(img: Image, se: FlatSE) -> float:
+        requireForeground(img)
         return MorphologicalElongation().preprocess(img, se)

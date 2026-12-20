@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from ..._validate import requireForeground
 from ..._numerics import fdiv
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
@@ -66,16 +67,17 @@ class SpatialLineGranulometry(Algorithm):
             fft: list[DoubleImage] = FFT.invoke(img.getChannel(channel), False, 2)
             return Tools.volume(fft[0], 0)
         if self.valuation == MOMENT1:
-            return InvariantMoment.invoke(img, 1)[0]
+            return InvariantMoment().preprocess(img, 1)[0]
         if self.valuation == FOURIER_MOMENT1:
             fft = FFT.invoke(img, True, 2)
-            return InvariantMoment.invoke(fft[0], 1)[0]
+            return InvariantMoment().preprocess(fft[0], 1)[0]
         if self.valuation == MOMENT:
-            return SpatialMoment.invoke(img.getChannel(channel), self.momentx, self.momenty)[0]
+            return SpatialMoment().preprocess(img.getChannel(channel), self.momentx, self.momenty)[0]
         raise GlobalException("Invalid valuation type")
 
     @staticmethod
     def invoke(
         image: Image, length: int, valuation: int, momentx: int = 0, momenty: int = 0
     ) -> list[float]:
+        requireForeground(image)
         return SpatialLineGranulometry().preprocess(image, length, valuation, momentx, momenty)

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._validate import requireForeground
 from ..._numerics import det_pow, fdiv
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
@@ -45,4 +46,5 @@ class Skewness(Algorithm):
 
     @staticmethod
     def invoke(img: Image) -> float:
+        requireForeground(img)
         return Skewness().preprocess(img)

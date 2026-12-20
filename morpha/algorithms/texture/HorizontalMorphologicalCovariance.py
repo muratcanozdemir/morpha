@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from ..._validate import requireForeground
 from ..._numerics import Point, fdiv
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
@@ -67,23 +68,23 @@ class HorizontalMorphologicalCovariance(Algorithm):
         if self.valuation == VARIANCE:
             return Variance.invoke(img)
         if self.valuation == SKEWNESS:
-            return Skewness.invoke(img)
+            return Skewness().preprocess(img)
         if self.valuation == KURTOSIS:
-            return Kurtosis.invoke(img)
+            return Kurtosis().preprocess(img)
         if self.valuation == FOURIER_VARIANCE:
             fft: list[DoubleImage] = FFT.invoke(img.getChannel(0), False, 2)
             return Variance.invoke(fft[0])
         if self.valuation == FOURIER_KURTOSIS:
             fft = FFT.invoke(img.getChannel(0), False, 2)
-            return Kurtosis.invoke(fft[0])
+            return Kurtosis().preprocess(fft[0])
         if self.valuation == MOMENT1:
-            return InvariantMoment.invoke(img, 1)[0]
+            return InvariantMoment().preprocess(img, 1)[0]
         if self.valuation == FOURIER_VOLUME:
             fft = FFT.invoke(img, True, 2)
             return Tools.volume(fft[0], 0)
         if self.valuation == FOURIER_MOMENT1:
             fft = FFT.invoke(img, True, 2)
-            return InvariantMoment.invoke(fft[0], 1)[0]
+            return InvariantMoment().preprocess(fft[0], 1)[0]
         if self.valuation == LOCATIONS:
             if img is None or img is self.input:
                 return float(self.input.getXDim() * self.input.getYDim())
@@ -93,4 +94,5 @@ class HorizontalMorphologicalCovariance(Algorithm):
 
     @staticmethod
     def invoke(image: Image, length: int, valuation: int) -> list[float]:
+        requireForeground(image)
         return HorizontalMorphologicalCovariance().preprocess(image, length, valuation)

@@ -12,6 +12,7 @@ import math
 
 import numpy as np
 
+from ..._validate import requireForeground
 from ..._numerics import det_atan2_arr, det_cos_arr, det_pow_arr, det_sin_arr, fdiv, trunc_div
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
@@ -91,6 +92,7 @@ class ZernikeMoment(Algorithm):
 
     @staticmethod
     def invoke(input: Image, n: int, m: int) -> float:
+        requireForeground(input)
         return ZernikeMoment().preprocess(input, n, m)
 
 

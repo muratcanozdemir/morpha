@@ -7,6 +7,7 @@ References:
 
 from __future__ import annotations
 
+from ..._validate import requireForeground
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -123,4 +124,5 @@ class InvariantMoment(Algorithm):
 
     @staticmethod
     def invoke(input: Image, order: int) -> list[float]:
+        requireForeground(input)
         return InvariantMoment().preprocess(input, order)

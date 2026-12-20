@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from ..._validate import requireForeground
 from ..._numerics import det_atan2, fdiv
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
@@ -30,4 +31,5 @@ class Orientation(Algorithm):
 
     @staticmethod
     def invoke(img: Image) -> float:
+        requireForeground(img)
         return Orientation().preprocess(img)

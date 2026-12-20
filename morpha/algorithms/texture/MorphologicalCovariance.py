@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from ..._validate import requireForeground
 from ..._numerics import Point, fdiv
 from ...Algorithm import Algorithm
 from ...Image import Image
@@ -73,4 +74,5 @@ class MorphologicalCovariance(Algorithm):
 
     @staticmethod
     def invoke(image: Image, length: int) -> list[float]:
+        requireForeground(image)
         return MorphologicalCovariance().preprocess(image, length)

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from ..._validate import requireForeground
 from ..._numerics import fdiv
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
@@ -51,8 +52,9 @@ class SpatialCircularGranulometryFFT(Algorithm):
 
     def _valuation(self, img: Image, channel: int) -> float:
         fft: list[DoubleImage] = FFT.invoke(img.getChannel(channel), False, 2)
-        return SpatialMoment.invoke(fft[0], self.momentX, self.momentY)[0]
+        return SpatialMoment().preprocess(fft[0], self.momentX, self.momentY)[0]
 
     @staticmethod
     def invoke(image: Image, length: int, step: int, momentX: int, momentY: int) -> list[float]:
+        requireForeground(image)
         return SpatialCircularGranulometryFFT().preprocess(image, length, step, momentX, momentY)

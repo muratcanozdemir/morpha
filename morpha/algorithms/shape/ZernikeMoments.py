@@ -7,6 +7,7 @@ References:
 
 from __future__ import annotations
 
+from ..._validate import requireForeground
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -31,4 +32,5 @@ class ZernikeMoments(Algorithm):
 
     @staticmethod
     def invoke(img: Image) -> list[float]:
+        requireForeground(img)
         return ZernikeMoments().preprocess(img)

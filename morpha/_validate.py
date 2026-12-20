@@ -85,6 +85,14 @@ def neighbourhood(connectivity: int) -> list:
     return Tools.N[:connectivity]
 
 
+def requireForeground(img: Image) -> None:
+    """Raise unless some pixel is foreground. Public ``invoke`` methods of the features that
+    normalise by the image's content call this; composite features that meet an empty
+    intermediate image call ``preprocess`` and keep the NaN for that entry."""
+    if not img.getBooleanArray().any():
+        raise GlobalException("Empty image: there is no foreground to measure")
+
+
 def requireAtLeast(name: str, value: int, minimum: int) -> None:
     """Raise unless ``value >= minimum``."""
     if value < minimum:

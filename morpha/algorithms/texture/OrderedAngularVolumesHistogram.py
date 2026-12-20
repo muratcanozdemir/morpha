@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from ..._validate import requireForeground
 from ..._numerics import fdiv
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
@@ -43,4 +44,5 @@ class OrderedAngularVolumesHistogram(Algorithm):
 
     @staticmethod
     def invoke(image: Image, howManyAngles: int) -> list[float]:
+        requireForeground(image)
         return OrderedAngularVolumesHistogram().preprocess(image, howManyAngles)

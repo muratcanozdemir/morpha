@@ -187,7 +187,7 @@ class Tools:
             for y in range(ydim):
                 if Distance.EuclideanDistance(x, y, centerX, centerY) <= radius:
                     tmp.setXYDouble(x, y, img.getXYCDouble(x, y, channel))
-        return InvariantMoment.invoke(tmp, moment)[0]
+        return InvariantMoment().preprocess(tmp, moment)[0]
 
     @staticmethod
     def circularBandVolume(img, channel: int, circleIndex: int, howManyCircles: int) -> float:
