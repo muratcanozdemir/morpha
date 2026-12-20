@@ -37,8 +37,7 @@ class MMaxTreeNonIncrAttrOpening(Algorithm):
             raise GlobalException("Invalid filtering strategy")
         root = MultivariateMaxTree.invoke(self.input, self.vo)
         root = filter_tree(root, self.crit, self.input, rule)
-        xdim, ydim, cdim = self.input.getXDim(), self.input.getYDim(), self.input.getCDim()
-        self.output = MultivariateMaxTree.tree2Image(root, xdim, ydim, cdim)
+        self.output = MultivariateMaxTree.tree2Image(root, self.input)
 
     @staticmethod
     def invoke(

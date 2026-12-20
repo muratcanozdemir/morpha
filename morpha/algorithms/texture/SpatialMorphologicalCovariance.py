@@ -9,6 +9,7 @@ from ...Image import Image
 from ...util.se.FlatSE import FlatSE
 from ..mm.gray.GErosion import GErosion
 from ..statistical.SpatialMoment import SpatialMoment
+from ._background import erodeOnBackground
 
 
 class SpatialMorphologicalCovariance(Algorithm):
@@ -35,7 +36,7 @@ class SpatialMorphologicalCovariance(Algorithm):
             se.setXYBoolean(0, 0, True)
             se.setXYBoolean(0, side - 1, True)
 
-            tmp = GErosion.invoke(self.input, se)
+            tmp = erodeOnBackground(GErosion, self.input, se, i)
 
             moments = SpatialMoment().preprocess(tmp, self.momentX, self.momentY)
             for c in range(cdim):
@@ -45,7 +46,7 @@ class SpatialMorphologicalCovariance(Algorithm):
             se.setXYBoolean(0, 0, True)
             se.setXYBoolean(side - 1, side - 1, True)
 
-            tmp = GErosion.invoke(self.input, se)
+            tmp = erodeOnBackground(GErosion, self.input, se, i)
 
             moments = SpatialMoment().preprocess(tmp, self.momentX, self.momentY)
             for c in range(cdim):
@@ -57,7 +58,7 @@ class SpatialMorphologicalCovariance(Algorithm):
             se.setXYBoolean(0, 0, True)
             se.setXYBoolean(side - 1, 0, True)
 
-            tmp = GErosion.invoke(self.input, se)
+            tmp = erodeOnBackground(GErosion, self.input, se, i)
 
             moments = SpatialMoment().preprocess(tmp, self.momentX, self.momentY)
             for c in range(cdim):
@@ -69,7 +70,7 @@ class SpatialMorphologicalCovariance(Algorithm):
             se.setXYBoolean(side - 1, 0, True)
             se.setXYBoolean(0, side - 1, True)
 
-            tmp = GErosion.invoke(self.input, se)
+            tmp = erodeOnBackground(GErosion, self.input, se, i)
 
             moments = SpatialMoment().preprocess(tmp, self.momentX, self.momentY)
             for c in range(cdim):

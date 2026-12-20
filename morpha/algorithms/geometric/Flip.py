@@ -26,14 +26,14 @@ class Flip(Algorithm):
 
         self.output = self.input.newInstance(False)
 
-        img = self.input.getByteArray().reshape(ydim, xdim, cdim)
+        img = self.input.getDoubleArray().reshape(ydim, xdim, cdim)
         if self.direction == Flip.horizontal:
             flipped = img[:, ::-1, :]
         elif self.direction == Flip.vertical:
             flipped = img[::-1, :, :]
         else:
             raise GlobalException("Invalid flipping direction")
-        self.output.setByteArray(flipped.reshape(-1))
+        self.output.setDoubleArray(flipped.reshape(-1))
 
     @staticmethod
     def invoke(image: Image, direction: int) -> Image:

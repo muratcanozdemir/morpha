@@ -5,6 +5,7 @@ from __future__ import annotations
 import numpy as np
 
 from ...Algorithm import Algorithm
+from ...DoubleImage import DoubleImage
 from ...GlobalException import GlobalException
 from ...Image import Image
 
@@ -22,7 +23,10 @@ class Maximum(Algorithm):
         if not self.input1.hasSameDimensionsAs(self.input2):
             raise GlobalException("Arguments must be of same dimensions!")
 
-        self.output = self.input1.newInstance(False)
+        if isinstance(self.input1, DoubleImage) or isinstance(self.input2, DoubleImage):
+            self.output = DoubleImage(self.input1, False)
+        else:
+            self.output = self.input1.newInstance(False)
 
         p1 = self.input1.getDoubleArray()
         p2 = self.input2.getDoubleArray()

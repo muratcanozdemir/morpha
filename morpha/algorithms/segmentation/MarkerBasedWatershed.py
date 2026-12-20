@@ -18,7 +18,6 @@ class MarkerBasedWatershed(Algorithm):
         self.connectivity = 8
         self.inputImage: Image | None = None
         self.outputImage: Image | None = None
-        self.connexity4 = False
         self.inputFields = "inputImage"
         self.outputFields = "outputImage"
 
@@ -31,7 +30,7 @@ class MarkerBasedWatershed(Algorithm):
         levels = self.inputImage.getByteArray().reshape(ydim, xdim, cdim)
         steps = [(-1, -1), (0, -1), (1, -1), (-1, 0), (1, 0), (-1, 1), (0, 1), (1, 1)]
         neighbourhood(self.connectivity)
-        if self.connectivity == 4 or self.connexity4:
+        if self.connectivity == 4:
             steps = [(dx, dy) for dx, dy in steps if dx == 0 or dy == 0]
         labels = np.zeros((ydim, xdim, cdim), dtype=np.int64)
 

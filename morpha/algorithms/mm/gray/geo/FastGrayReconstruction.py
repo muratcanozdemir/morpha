@@ -13,10 +13,11 @@ from collections import deque
 from ....._validate import requireSameDimensions
 from ....._numerics import Point
 from .....Algorithm import Algorithm
+from .....GlobalException import GlobalException
 from .....Image import Image
 
-CONNEXITY4 = 0
-CONNEXITY8 = 1
+CONNEXITY4 = 4
+CONNEXITY8 = 8
 
 
 class FastGrayReconstruction(Algorithm):
@@ -39,6 +40,8 @@ class FastGrayReconstruction(Algorithm):
 
     def execute(self) -> None:
         requireSameDimensions(self.marker, self.mask)
+        if self.connexity not in (CONNEXITY4, CONNEXITY8):
+            raise GlobalException("The connectivity must be 4 or 8")
         self.output = self.marker.newInstance(True)
 
         self.xdim = self.marker.getXDim()
@@ -52,22 +55,22 @@ class FastGrayReconstruction(Algorithm):
                 for x in range(self.xdim):
                     if not self.inverse:
                         self.output.setXYCByte(
-                            x, y, c, min(self._minForward(x, y, c), self.mask.getXYCByte(x, y, c))
+                            x, y, c, min(self._maxForward(x, y, c), self.mask.getXYCByte(x, y, c))
                         )
                     else:
                         self.output.setXYCByte(
-                            x, y, c, max(self._maxForward(x, y, c), self.mask.getXYCByte(x, y, c))
+                            x, y, c, max(self._minForward(x, y, c), self.mask.getXYCByte(x, y, c))
                         )
 
             for y in range(self.ydim - 1, -1, -1):
                 for x in range(self.xdim - 1, -1, -1):
                     if not self.inverse:
                         self.output.setXYCByte(
-                            x, y, c, min(self._minBackward(x, y, c), self.mask.getXYCByte(x, y, c))
+                            x, y, c, min(self._maxBackward(x, y, c), self.mask.getXYCByte(x, y, c))
                         )
                     else:
                         self.output.setXYCByte(
-                            x, y, c, max(self._maxBackward(x, y, c), self.mask.getXYCByte(x, y, c))
+                            x, y, c, max(self._minBackward(x, y, c), self.mask.getXYCByte(x, y, c))
                         )
                     if self._updateFifo(x, y, c, self.inverse):
                         f.append(Point(x, y))
@@ -79,7 +82,7 @@ class FastGrayReconstruction(Algorithm):
                 )
 
     # ------------------------------------------------------------------
-    def _maxForward(self, x: int, y: int, c: int) -> int:
+    def _minForward(self, x: int, y: int, c: int) -> int:
         val = self.output.getXYCByte(x, y, c)
         if x > 0:
             val = min(val, self.output.getXYCByte(x - 1, y, c))
@@ -93,7 +96,7 @@ class FastGrayReconstruction(Algorithm):
             val = min(val, self.output.getXYCByte(x + 1, y - 1, c))
         return val
 
-    def _maxBackward(self, x: int, y: int, c: int) -> int:
+    def _minBackward(self, x: int, y: int, c: int) -> int:
         val = self.output.getXYCByte(x, y, c)
         if x < self.xdim - 1:
             val = min(val, self.output.getXYCByte(x + 1, y, c))
@@ -107,7 +110,7 @@ class FastGrayReconstruction(Algorithm):
             val = min(val, self.output.getXYCByte(x - 1, y + 1, c))
         return val
 
-    def _minForward(self, x: int, y: int, c: int) -> int:
+    def _maxForward(self, x: int, y: int, c: int) -> int:
         val = self.output.getXYCByte(x, y, c)
         if x > 0:
             val = max(val, self.output.getXYCByte(x - 1, y, c))
@@ -121,7 +124,7 @@ class FastGrayReconstruction(Algorithm):
             val = max(val, self.output.getXYCByte(x + 1, y - 1, c))
         return val
 
-    def _minBackward(self, x: int, y: int, c: int) -> int:
+    def _maxBackward(self, x: int, y: int, c: int) -> int:
         val = self.output.getXYCByte(x, y, c)
         if x < self.xdim - 1:
             val = max(val, self.output.getXYCByte(x + 1, y, c))

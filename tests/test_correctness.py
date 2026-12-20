@@ -1,4 +1,4 @@
-"""Algorithms checked against their definitions, independently of recorded outputs."""
+"""Algorithms checked against their definitions."""
 
 from __future__ import annotations
 

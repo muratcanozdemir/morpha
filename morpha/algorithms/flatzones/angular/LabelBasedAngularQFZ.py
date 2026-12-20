@@ -26,7 +26,7 @@ class LabelBasedAngularQFZ(Algorithm):
             raise GlobalException(
                 "This implementation is only for monochannel angular data images."
             )
-        if self.alpha <= 0 or self.alpha >= 255 or self.omega <= 0 or self.omega >= 255:
+        if not (0 <= self.alpha <= 255 and 0 <= self.omega <= 255):
             raise GlobalException("Arguments out of range.")
 
         dist = Hue2Distance.invoke(self.input.getChannel(0), self.refHue)

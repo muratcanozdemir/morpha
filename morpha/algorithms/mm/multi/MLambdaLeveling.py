@@ -27,7 +27,6 @@ class MLambdaLeveling(Algorithm):
         self.outputFields = "output"
         self.xdim = 0
         self.ydim = 0
-        self._pixelArray: list | None = None
 
     def execute(self) -> None:
         requireNoNaN(self.input, self.marker)
@@ -37,7 +36,6 @@ class MLambdaLeveling(Algorithm):
             raise GlobalException("The lambda value must be \\in [0,254]")
 
         requireSameDimensions(self.input, self.marker)
-        self._pixelArray = [None] * len(self.se.getCoords())
         while True:
             tmp = self.marker
             self.marker = self._level(self.marker, self.input)
@@ -62,38 +60,20 @@ class MLambdaLeveling(Algorithm):
         return tmp
 
     def _getMin(self, img: Image, x: int, y: int, coords):
-        index = 0
-        for p in coords:
-            _x = x + p.x
-            _y = y + p.y
-            if _x < 0:
-                _x = 0
-            if _y < 0:
-                _y = 0
-            if _x >= self.xdim:
-                _x = self.xdim - 1
-            if _y >= self.ydim:
-                _y = self.ydim - 1
-            self._pixelArray[index] = img.getVXYDouble(_x, _y)
-            index += 1
-        return self.or_.min(self._pixelArray) if index > 0 else img.getVXYDouble(x, y)
+        samples = [
+            img.getVXYDouble(x + p.x, y + p.y)
+            for p in coords
+            if 0 <= x + p.x < self.xdim and 0 <= y + p.y < self.ydim
+        ]
+        return self.or_.min(samples) if samples else img.getVXYDouble(x, y)
 
     def _getMax(self, img: Image, x: int, y: int, coords):
-        index = 0
-        for p in coords:
-            _x = x - p.x
-            _y = y - p.y
-            if _x < 0:
-                _x = 0
-            if _y < 0:
-                _y = 0
-            if _x >= self.xdim:
-                _x = self.xdim - 1
-            if _y >= self.ydim:
-                _y = self.ydim - 1
-            self._pixelArray[index] = img.getVXYDouble(_x, _y)
-            index += 1
-        return self.or_.max(self._pixelArray) if index > 0 else img.getVXYDouble(x, y)
+        samples = [
+            img.getVXYDouble(x - p.x, y - p.y)
+            for p in coords
+            if 0 <= x - p.x < self.xdim and 0 <= y - p.y < self.ydim
+        ]
+        return self.or_.max(samples) if samples else img.getVXYDouble(x, y)
 
     @staticmethod
     def invoke(

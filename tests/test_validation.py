@@ -6,7 +6,15 @@ import struct
 import numpy as np
 import pytest
 
-from morpha import BooleanImage, ByteImage, DoubleImage, GlobalException, IntegerImage, Point, from_numpy
+from morpha import (
+    BooleanImage,
+    ByteImage,
+    DoubleImage,
+    GlobalException,
+    IntegerImage,
+    Point,
+    from_numpy,
+)
 from morpha.algorithms.geometric import Crop, Resample, ToPolar
 from morpha.algorithms.histogram import Equalization, Histogram, Histogram2Image
 from morpha.algorithms.histogram.CustomHistogram import CustomHistogram
@@ -21,14 +29,18 @@ from morpha.algorithms.mm.gray.geo.FastGrayReconstruction import FastGrayReconst
 from morpha.algorithms.mm.multi.MLambdaLeveling import MLambdaLeveling
 from morpha.algorithms.mm.multi.geo.MFastReconstruction import MFastReconstruction
 from morpha.algorithms.plants.DominantPointsCharacterization import DominantPointsCharacterization
-from morpha.algorithms.segmentation.BorderToDominantNeighborLabel import BorderToDominantNeighborLabel
+from morpha.algorithms.segmentation.BorderToDominantNeighborLabel import (
+    BorderToDominantNeighborLabel,
+)
 from morpha.algorithms.shape.AngleCodeHistogram import AngleCodeHistogram
 from morpha.algorithms.shape.EdgeBackForeRatioHistogram import EdgeBackForeRatioHistogram
 from morpha.algorithms.shape.FourierDescriptor import FourierDescriptor
 from morpha.algorithms.shape.MultiScaleCCCount import MultiScaleCCCount
 from morpha.algorithms.statistical.ContrastRatio import ContrastRatio
 from morpha.algorithms.texture.CCBasedAreaProfile import CCBasedAreaProfile
-from morpha.algorithms.texture.ExtendedMorphologicalCovariance import ExtendedMorphologicalCovariance
+from morpha.algorithms.texture.ExtendedMorphologicalCovariance import (
+    ExtendedMorphologicalCovariance,
+)
 from morpha.util.ordering.Lexico import Lexico
 from morpha.util.se.FlatSE import FlatSE
 
@@ -105,8 +117,8 @@ def test_second_image_must_have_the_same_dimensions(other):
         lambda: ContrastRatio.invoke(image, mask),
         lambda: GLambdaLeveling.invoke(image, wrong, se, 8),
         lambda: MLambdaLeveling.invoke(image, wrong, se, order, 8),
-        lambda: FastGrayReconstruction.invoke(image, wrong, 1, False),
-        lambda: MFastReconstruction.invoke(image, wrong, 1, False, order),
+        lambda: FastGrayReconstruction.invoke(image, wrong, 8, False),
+        lambda: MFastReconstruction.invoke(image, wrong, 8, False, order),
     ):
         with pytest.raises(GlobalException, match="same dimensions"):
             call()

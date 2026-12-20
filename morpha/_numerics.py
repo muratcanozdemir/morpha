@@ -570,3 +570,27 @@ class Point2D:
 
     def __repr__(self) -> str:
         return f"Point2D(x={self.x},y={self.y})"
+
+
+# An integer level holds a double: the smallest int32 is 0.0 and the largest 1.0.
+_LEVEL_STEPS = 4294967295.0
+
+
+def level_to_double(v):
+    """The double an int32 level (scalar or int64 array) stands for."""
+    return (v - INT_MIN) / _LEVEL_STEPS
+
+
+def double_to_level(p: float) -> int:
+    """The nearest int32 level of a double, saturating outside [0, 1]; NaN is level 0."""
+    scaled = p * _LEVEL_STEPS + INT_MIN
+    if scaled != scaled:
+        return 0
+    return int(round(min(max(scaled, INT_MIN), INT_MAX)))
+
+
+def double_to_level_arr(a: np.ndarray) -> np.ndarray:
+    """Elementwise :func:`double_to_level`, returning int32."""
+    with np.errstate(over="ignore", invalid="ignore"):
+        scaled = np.rint(np.asarray(a, np.float64) * _LEVEL_STEPS + INT_MIN)
+    return trunc_int32_arr(scaled)

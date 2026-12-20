@@ -10,6 +10,11 @@ from ._numerics import round_half_up, round_half_up_arr, shl32, shr32, wrap_int8
 from .Image import Image
 
 
+def _level(p: float) -> int:
+    """The stored level of a double: the nearest one, saturating outside [0, 1]."""
+    return max(-128, min(127, round_half_up(255.0 * p + -128.0)))
+
+
 class ByteImage(Image):
     __slots__ = ()
 
@@ -46,7 +51,7 @@ class ByteImage(Image):
 
     # ------------------------------------------------------------------
     def fillDouble(self, p: float) -> None:
-        self._pixels[:] = wrap_int8(round_half_up(255.0 * p + -128.0))
+        self._pixels[:] = _level(p)
 
     def fillInt(self, p: int) -> None:
         self._pixels[:] = wrap_int8(p + -128)
@@ -77,16 +82,15 @@ class ByteImage(Image):
         return 0.00392156862745098 * (int(self._pixels[i]) - -128)
 
     def setDouble(self, i: int, p: float) -> None:
-        self._pixels[i] = wrap_int8(round_half_up(255.0 * p + -128.0))
+        self._pixels[i] = _level(p)
 
     # ------------------------------------------------------------------
     def getDoubleArray(self) -> np.ndarray:
         return 0.00392156862745098 * (self._pixels.astype(np.int64) + 128)
 
     def setDoubleArray(self, a: np.ndarray) -> None:
-        self._pixels[:] = wrap_int8_arr(
-            round_half_up_arr(255.0 * np.asarray(a, np.float64) - 128.0)
-        )
+        levels = round_half_up_arr(255.0 * np.asarray(a, np.float64) - 128.0)
+        self._pixels[:] = np.clip(levels, -128, 127)
 
     def getByteArray(self) -> np.ndarray:
         return self._pixels.astype(np.int64) + 128

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from ..._validate import requireLabels
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -28,6 +29,8 @@ class MergeSingletons(Algorithm):
             raise GlobalException("A label image cannot have more than one channel!")
         if self.xdim != self.original.getXDim() or self.ydim != self.original.getYDim():
             raise GlobalException("The labels and original image do not have the same dimensions!")
+
+        requireLabels(self.labels)
 
         self.output = self.labels.newInstance(True)
         for y in range(self.ydim):

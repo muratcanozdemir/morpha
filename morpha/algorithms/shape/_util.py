@@ -6,6 +6,7 @@ import math
 
 import numpy as np
 
+from ..._validate import requireAtLeast
 from ...Image import Image
 from ..geometric.ImageCentroid import ImageCentroid
 
@@ -93,6 +94,7 @@ def centroidDistances(img: Image, points: list[tuple[int, int]]) -> np.ndarray:
 
 def bands(img: Image, slides: int):
     """Cut the bounding box of the foreground into ``slides`` horizontal bands."""
+    requireAtLeast("slides", slides, 1)
     xdim, ydim, cdim = img.getXDim(), img.getYDim(), img.getCDim()
     top, bottom, _, _ = booleanBBox(img)
     edges = np.linspace(top, max(bottom + 1, top), slides + 1).round().astype(int)

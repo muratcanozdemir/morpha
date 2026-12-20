@@ -96,7 +96,12 @@ class Angles(Algorithm):
                 right.x, right.y = rightX, rightY
 
         # An angle needs its vertex apart from the two points it joins.
-        triples = [(left, tip, right), (stalk, left, tip), (right, stalk, left), (tip, right, stalk)]
+        triples = [
+            (left, tip, right),
+            (stalk, left, tip),
+            (right, stalk, left),
+            (tip, right, stalk),
+        ]
         if any((b.x, b.y) in ((a.x, a.y), (c.x, c.y)) for a, b, c in triples):
             raise GlobalException("Angles are undefined: two of the leaf's landmarks coincide")
 

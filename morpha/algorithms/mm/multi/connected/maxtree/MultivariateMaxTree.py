@@ -6,7 +6,6 @@ from functools import cmp_to_key
 
 from ......_numerics import Point
 from ......Algorithm import Algorithm
-from ......ByteImage import ByteImage
 from ......GlobalException import GlobalException
 from ......Image import Image
 from ......util.ordering.AlgebraicOrdering import AlgebraicOrdering
@@ -81,9 +80,9 @@ class MultivariateMaxTree(Algorithm):
         return MultivariateMaxTree().preprocess(image, vo)
 
     @staticmethod
-    def tree2Image(root: MaxTreeNode | None, xdim: int, ydim: int, cdim: int) -> Image:
-        img = ByteImage(xdim, ydim, cdim)
-        img.fill(0)
+    def tree2Image(root: MaxTreeNode | None, like: Image) -> Image:
+        """The tree's values as an image of the same type and size as ``like``."""
+        img = like.newInstance(False)
         stack = [] if root is None else [root]
         while stack:
             node = stack.pop()

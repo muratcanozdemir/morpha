@@ -5,9 +5,9 @@ from __future__ import annotations
 import numpy as np
 
 from ...Algorithm import Algorithm
+from ...DoubleImage import DoubleImage
 from ...GlobalException import GlobalException
 from ...Image import Image
-from ...util.Tools import Tools
 
 
 class Minimum(Algorithm):
@@ -23,14 +23,14 @@ class Minimum(Algorithm):
         if not self.input1.hasSameDimensionsAs(self.input2):
             raise GlobalException("Arguments must be of same dimensions!")
 
-        self.output = self.input1.newInstance(False)
+        if isinstance(self.input1, DoubleImage) or isinstance(self.input2, DoubleImage):
+            self.output = DoubleImage(self.input1, False)
+        else:
+            self.output = self.input1.newInstance(False)
 
         p1 = self.input1.getDoubleArray()
         p2 = self.input2.getDoubleArray()
-        with np.errstate(invalid="ignore"):
-            diff = p1 - p2
-        lt0 = np.isnan(diff) | (diff < -Tools.epsilon)
-        self.output.setDoubleArray(np.where(lt0, p1, p2))
+        self.output.setDoubleArray(np.where(p2 < p1, p2, p1))
 
     @staticmethod
     def invoke(image1: Image, image2: Image) -> Image:

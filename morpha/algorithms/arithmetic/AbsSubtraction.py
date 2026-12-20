@@ -5,6 +5,7 @@ from __future__ import annotations
 import numpy as np
 
 from ...Algorithm import Algorithm
+from ...DoubleImage import DoubleImage
 from ...GlobalException import GlobalException
 from ...Image import Image
 
@@ -22,7 +23,10 @@ class AbsSubtraction(Algorithm):
         if not self.inputImage1.hasSameDimensionsAs(self.inputImage2):
             raise GlobalException("Arguments must be of same dimensions!")
 
-        self.output = self.inputImage1.newInstance(False)
+        if isinstance(self.inputImage1, DoubleImage) or isinstance(self.inputImage2, DoubleImage):
+            self.output = DoubleImage(self.inputImage1, False)
+        else:
+            self.output = self.inputImage1.newInstance(False)
 
         p1 = self.inputImage1.getDoubleArray()
         p2 = self.inputImage2.getDoubleArray()
