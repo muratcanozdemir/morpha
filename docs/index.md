@@ -1,7 +1,7 @@
 # Morpha
 
-Mathematical morphology, flat zones, segmentation,
-colour, shape, texture and statistics for Python, with a few hot loops in Rust.
+Mathematical morphology, flat zones, component trees and hierarchies,
+segmentation, colour, shape, texture and statistics for Python, with a few hot loops in Rust.
 
 ```sh
 pip install morpha
@@ -24,4 +24,5 @@ See [Installation](installation.md) for other ways to install.
 - [Quick start](quickstart.md)
 - [Behaviour notes](behaviour.md): errors, boolean images and numerics
 - [API reference](api/core.md)
+- [References](references.md): the papers behind the methods
 - [Release history](changelog.md)

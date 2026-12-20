@@ -1,7 +1,7 @@
 # Morpha
 
-Image processing for Python: mathematical morphology, flat zones, segmentation,
-colour, shape, texture and statistics, with a few hot loops in Rust.
+Image processing for Python: mathematical morphology, flat zones, component trees
+and hierarchies, segmentation, colour, shape, texture and statistics, with a few hot loops in Rust.
 
 **Documentation: <https://muratcanozdemir.github.io/morpha/>**
 
@@ -132,10 +132,12 @@ the wheels and sdist to the GitHub release and publishes them to PyPI.
 ## Layout
 
 ```
-morpha/        the library
-src/        Rust kernels, built as morpha._native
-tests/      tests, recorded outputs and fixtures
-docs/       documentation site
+morpha/    the library
+src/       Rust kernels, built as morpha._native
+tests/     tests, recorded outputs and fixtures
+docs/      documentation site
+scripts/   generators for the API pages and third-party notices
+notices/   license texts for the third-party notices
 ```
 
 ## License
