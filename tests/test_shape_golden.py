@@ -46,6 +46,11 @@ from morpha.util.se import FlatSE
 GOLDEN = Path(__file__).parent / "goldens" / "shape.txt"
 
 
+# np.fft rounds differently in the last bits from one platform to another, so
+# checks on FFT-derived values allow this absolute difference.
+FFT_TOL = 1e-12
+
+
 def parse_double(s: str) -> float:
     if s == "Infinity":
         return float("inf")
@@ -133,7 +138,7 @@ def test_shape_matches_golden():
             return
         failures.append(f"{name}: value mismatch got={result} want={row[1]}")
 
-    def check_vector(name, result):
+    def check_vector(name, result, abs_tol=0.0):
         row = golden.get(name)
         if row is None:
             failures.append(f"{name}: missing from golden")
@@ -143,10 +148,12 @@ def test_shape_matches_golden():
             failures.append(f"{name}: length mismatch")
             return
         for g, a in zip(g_vals, result):
-            if bits(parse_double(g)) != bits(a):
+            if bits(parse_double(g)) != bits(a) and not (
+                abs_tol and abs(a - parse_double(g)) <= abs_tol
+            ):
                 failures.append(f"{name}: value mismatch got={a} want={g}")
 
-    def check_double(name, result):
+    def check_double(name, result, abs_tol=0.0):
         row = golden.get(name)
         if row is None:
             failures.append(f"{name}: missing from golden")
@@ -157,7 +164,9 @@ def test_shape_matches_golden():
             failures.append(f"{name}: length mismatch")
             return
         for g, a in zip(g_vals, a_vals):
-            if bits(parse_double(g)) != bits(a):
+            if bits(parse_double(g)) != bits(a) and not (
+                abs_tol and abs(a - parse_double(g)) <= abs_tol
+            ):
                 failures.append(f"{name}: value mismatch got={a} want={g}")
 
     def check_null(name, result):
@@ -235,8 +244,8 @@ def test_shape_matches_golden():
     assert len(dzm) == 32
     assert all(math.isfinite(v) for v in dzm)
 
-    check_double("FPFT(shape)", FPFT.invoke(shape))
-    check_vector("FourierDescriptor(shape,8)", FourierDescriptor.invoke(shape, 8))
+    check_double("FPFT(shape)", FPFT.invoke(shape), abs_tol=FFT_TOL)
+    check_vector("FourierDescriptor(shape,8)", FourierDescriptor.invoke(shape, 8), abs_tol=FFT_TOL)
 
     assert 0.0 <= AxisOfSymmetry.invoke(shape.newInstance(True)) < 180.0
     check_vector("CentroidContourDistance(shape,8)", CentroidContourDistance.invoke(shape, 8))

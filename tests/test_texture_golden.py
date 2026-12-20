@@ -38,6 +38,10 @@ from morpha.algorithms.texture import (
 
 GOLDEN = Path(__file__).parent / "goldens" / "texture.txt"
 
+# np.fft rounds differently in the last bits from one platform to another, so
+# checks on FFT-derived values allow this absolute difference.
+FFT_TOL = 1e-12
+
 
 def parse_double(s: str) -> float:
     if s == "Infinity":
@@ -84,7 +88,7 @@ def test_texture_matches_golden():
     golden = load_golden()
     failures = []
 
-    def check_vector(name, result):
+    def check_vector(name, result, abs_tol=0.0):
         row = golden.get(name)
         if row is None:
             failures.append(f"{name}: missing from golden")
@@ -97,6 +101,8 @@ def test_texture_matches_golden():
             gb = bits(parse_double(g))
             ab = bits(a)
             if gb == ab:
+                continue
+            if abs_tol and abs(a - parse_double(g)) <= abs_tol:
                 continue
             # NaN has many bit patterns; compare "is NaN" instead of bits.
             if math.isnan(parse_double(g)) and math.isnan(a):
@@ -170,11 +176,21 @@ def test_texture_matches_golden():
 
     check_vector("MorphologicalCovariance(gray)", MorphologicalCovariance.invoke(gray, 3))
 
-    check_vector("MorphologicalCovarianceFFT(gray)", MorphologicalCovarianceFFT.invoke(gray, 2))
-
-    check_vector("MultiCircleFFTCovariance(gray)", MultiCircleFFTCovariance.invoke(gray, 2, 2, 3))
     check_vector(
-        "MultiCircleFFTGranulometry(gray)", MultiCircleFFTGranulometry.invoke(gray, 2, 2, 3)
+        "MorphologicalCovarianceFFT(gray)",
+        MorphologicalCovarianceFFT.invoke(gray, 2),
+        abs_tol=FFT_TOL,
+    )
+
+    check_vector(
+        "MultiCircleFFTCovariance(gray)",
+        MultiCircleFFTCovariance.invoke(gray, 2, 2, 3),
+        abs_tol=FFT_TOL,
+    )
+    check_vector(
+        "MultiCircleFFTGranulometry(gray)",
+        MultiCircleFFTGranulometry.invoke(gray, 2, 2, 3),
+        abs_tol=FFT_TOL,
     )
 
     check_vector("MultiResolutionHistogram(gray)", MultiResolutionHistogram.invoke(gray))
@@ -184,6 +200,7 @@ def test_texture_matches_golden():
     check_vector(
         "OrderedAngularVolumesHistogram(gray)",
         OrderedAngularVolumesHistogram.invoke(gray, 4),
+        abs_tol=FFT_TOL,
     )
 
     check_vector("OrientationHistogram(gray)", OrientationHistogram.invoke(gray, 8, 3))
@@ -212,6 +229,7 @@ def test_texture_matches_golden():
     check_vector(
         "SpatialCircularGranulometryFFT(gray)",
         SpatialCircularGranulometryFFT.invoke(gray, 2, 2, 2, 0),
+        abs_tol=FFT_TOL,
     )
 
     check_vector(
@@ -226,6 +244,7 @@ def test_texture_matches_golden():
     check_vector(
         "SpatialMorphologicalCovarianceFFT(gray)",
         SpatialMorphologicalCovarianceFFT.invoke(gray, 2, 2, 0),
+        abs_tol=FFT_TOL,
     )
 
     assert not failures, f"{len(failures)} golden checks failed:\n  " + "\n  ".join(failures[:40])
