@@ -6,9 +6,9 @@ from itertools import product
 
 import numpy as np
 import pytest
-from _images import bools, byte_image, mask_image, pixels
+from _images import bools, byte_image, doubles, mask_image, pixels
 
-from morpha import GlobalException, Point
+from morpha import BooleanImage, GlobalException, Point
 from morpha.algorithms.mm import binary, gray, multi
 from morpha.algorithms.mm.binary import attribute as battribute
 from morpha.algorithms.mm.binary import geo as bgeo
@@ -334,6 +334,36 @@ def test_distance_transform(distance, norm):
     for y, x in np.argwhere(M):
         expected[y, x] = norm(np.abs(background - (y + 1, x + 1)), axis=1).min()
     np.testing.assert_array_equal(result, expected)
+
+
+def test_euclidean_distance_transform():
+    result = doubles(binary.EuclideanDistanceTransform.invoke(mask_image(M)))
+    # Outside the image counts as background.
+    background = np.argwhere(~np.pad(M, 1))
+    expected = np.zeros(M.shape)
+    for y, x in np.argwhere(M):
+        expected[y, x] = np.sqrt(((background - (y + 1, x + 1)) ** 2).sum(axis=1).min())
+    np.testing.assert_allclose(result, expected, rtol=0, atol=1e-12)
+
+
+def test_euclidean_distance_transform_is_not_capped():
+    wide = np.ones((3, 700), dtype=bool)
+    result = doubles(binary.EuclideanDistanceTransform.invoke(mask_image(wide)))
+    assert result.max() == 2.0
+    tall = np.ones((600, 600), dtype=bool)
+    assert doubles(binary.EuclideanDistanceTransform.invoke(mask_image(tall))).max() == 300.0
+
+
+def test_euclidean_distance_transform_channels_and_empty():
+    both = np.stack([M, ~M], axis=-1)
+    img = BooleanImage(both.shape[1], both.shape[0], 2)
+    img.setBooleanArray(both.reshape(-1))
+    out = doubles(binary.EuclideanDistanceTransform.invoke(img))
+    for c, mask in enumerate((M, ~M)):
+        np.testing.assert_array_equal(
+            out[:, :, c], doubles(binary.EuclideanDistanceTransform.invoke(mask_image(mask)))
+        )
+    assert not doubles(binary.EuclideanDistanceTransform.invoke(mask_image(~np.ones_like(M)))).any()
 
 
 def test_adaptive_operators():

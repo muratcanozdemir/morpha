@@ -43,6 +43,7 @@ from morpha.algorithms.mm.binary import BClosing, BDilation, BErosion, BOpening
 from morpha.algorithms.mm.binary.attribute.BAreaClosing import BAreaClosing
 from morpha.algorithms.mm.binary.attribute.BAreaOpening import BAreaOpening
 from morpha.algorithms.mm.binary.DistanceTransform import DistanceTransform
+from morpha.algorithms.mm.binary.EuclideanDistanceTransform import EuclideanDistanceTransform
 from morpha.algorithms.mm.binary.geo.BClearBorderObjects import BClearBorderObjects
 from morpha.algorithms.mm.binary.geo.BFillHole import BFillHole
 from morpha.algorithms.mm.gray import (
@@ -251,6 +252,13 @@ def test_distance_transform(kind, metric):
     f[:2], f[-2:], f[:, :2], f[:, -2:] = False, False, False, False
     got = pixels(DistanceTransform.invoke(mask_image(f), kind))
     assert np.array_equal(got, ndi.distance_transform_cdt(f, metric=metric))
+
+
+def test_euclidean_distance_transform():
+    f = blobs(density=0.9)
+    f[:2], f[-2:], f[:, :2], f[:, -2:] = False, False, False, False
+    got = doubles(EuclideanDistanceTransform.invoke(mask_image(f)))
+    np.testing.assert_allclose(got, ndi.distance_transform_edt(f), rtol=0, atol=1e-12)
 
 
 # -- connectivity and segmentation ------------------------------------------
