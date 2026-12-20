@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._validate import requireQuantisedHSY
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -30,6 +31,7 @@ class HSY733Histogram(Algorithm):
         sat = pixels[:, :, 1]
         lum = pixels[:, :, 2]
         bins = (hue * 9 + sat * 3 + lum).ravel()
+        requireQuantisedHSY(bins, 63, "NonUniformHSY733")
 
         counts = np.bincount(bins, minlength=63).astype(np.float64)
 

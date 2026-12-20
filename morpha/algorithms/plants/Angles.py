@@ -27,6 +27,9 @@ class Angles(Algorithm):
         if cdim != 1:
             raise GlobalException("Sorry, only mono-channel images for now...")
 
+        if not self.input.getBooleanArray().any():
+            raise GlobalException("Empty shape: the image has no foreground")
+
         inputPR = PetioleRemoval.invoke(self.input)
         petiole = Minimum.invoke(self.input, Inversion.invoke(inputPR))
 
@@ -91,6 +94,11 @@ class Angles(Algorithm):
             if rightX > 0:
                 rightY = int(np.argmax(prMask[:, rightX]))
                 right.x, right.y = rightX, rightY
+
+        # An angle needs its vertex apart from the two points it joins.
+        triples = [(left, tip, right), (stalk, left, tip), (right, stalk, left), (tip, right, stalk)]
+        if any((b.x, b.y) in ((a.x, a.y), (c.x, c.y)) for a, b, c in triples):
+            raise GlobalException("Angles are undefined: two of the leaf's landmarks coincide")
 
         self.output = [0.0] * 5
 

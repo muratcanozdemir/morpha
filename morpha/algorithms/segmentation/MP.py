@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._validate import requireLabels
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -24,6 +25,7 @@ class MP(Algorithm):
     def execute(self) -> None:
         if not self.map.hasSameDimensionsAs(self.reference):
             raise GlobalException("Arguments must be of same dimensions!")
+        requireLabels(self.reference)
         zones = labelFlatZones(self.map).reshape(-1)
         _, reference = np.unique(self.reference.getIntArray(), return_inverse=True)
         reference = reference.reshape(-1)

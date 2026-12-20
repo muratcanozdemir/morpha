@@ -6,6 +6,7 @@ import numpy as np
 
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
+from ...GlobalException import GlobalException
 from ...Image import Image
 
 
@@ -19,6 +20,8 @@ class IFFT(Algorithm):
         self.outputFields = "output"
 
     def execute(self) -> None:
+        if self.real.getCDim() != 1 or not self.real.hasSameDimensionsAs(self.imag):
+            raise GlobalException("The real and imaginary parts must be mono-channel, same size")
         shape = (self.real.getYDim(), self.real.getXDim())
         spectrum = self.real.getDoubleArray().reshape(shape) + 1j * (
             self.imag.getDoubleArray().reshape(shape)

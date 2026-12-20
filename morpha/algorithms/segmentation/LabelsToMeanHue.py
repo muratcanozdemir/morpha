@@ -5,6 +5,7 @@ from __future__ import annotations
 import numpy as np
 
 from ..._numerics import det_atan2_arr, det_cos_arr, det_sin_arr
+from ..._validate import requireLabels
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -27,6 +28,7 @@ class LabelsToMeanHue(Algorithm):
         if self.original.getCDim() != 1 or self.labelImage.getCDim() != 1:
             raise GlobalException("The input and label images must be mono-channel!")
 
+        requireLabels(self.labelImage)
         self.output = self.original.newInstance(False)
 
         labelsArr = self.labelImage.getIntArray().reshape(yDim, xDim).T.ravel()

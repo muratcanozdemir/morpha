@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._validate import requireLabels
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -22,6 +23,7 @@ class SuperposeBorders(Algorithm):
         self.outputFields = "outputImage"
 
     def execute(self) -> None:
+        requireLabels(self.labelImage)
         self.outputImage = self.baseImage.newInstance(True)
 
         xDim = self.outputImage.getXDim()

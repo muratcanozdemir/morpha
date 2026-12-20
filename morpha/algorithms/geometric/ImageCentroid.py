@@ -38,6 +38,8 @@ class ImageCentroid(Algorithm):
         y_c = float(np.cumsum(yp)[-1]) if yp.size else 0.0
 
         volume = Tools.volume(self.input, 0)
+        if volume == 0:
+            raise GlobalException("Empty shape: the image has no foreground")
 
         self.output = Point(trunc_int32(x_c / volume), trunc_int32(y_c / volume))
 
