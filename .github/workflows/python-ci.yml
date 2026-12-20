@@ -2,8 +2,7 @@ name: python-ci
 
 on:
   push:
-    branches: ["**"]
-    tags-ignore: ["v*"]   # releases are cut by release-please.yml
+    branches: [main]   # other branches are tested through their pull request
   pull_request:
   workflow_dispatch:
 
