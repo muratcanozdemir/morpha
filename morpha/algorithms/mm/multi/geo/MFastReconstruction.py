@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections import deque
 
+from ....._validate import requireSameDimensions
 from ....._numerics import Point
 from .....Algorithm import Algorithm
 from .....Image import Image
@@ -32,6 +33,7 @@ class MFastReconstruction(Algorithm):
         self.ydim = 0
 
     def execute(self) -> None:
+        requireSameDimensions(self.marker, self.mask)
         self.output = self.marker.newInstance(True)
 
         self.xdim = self.marker.getXDim()

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from ..._validate import requireAtLeast
 from ..._numerics import fdiv, trunc_int32
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
@@ -23,6 +24,7 @@ class DominantPointsCharacterization(Algorithm):
         if self.input.getCDim() != 1:
             raise GlobalException("Sorry, only mono-channel images for now...")
 
+        requireAtLeast("bins", self.bins, 1)
         domPoints = DominantPointsDetection.invoke(self.input, 20.0)
 
         distances: list[float] = []

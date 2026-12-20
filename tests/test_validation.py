@@ -5,7 +5,24 @@ import importlib
 import numpy as np
 import pytest
 
-from morpha import ByteImage, DoubleImage, GlobalException, IntegerImage, from_numpy
+from morpha import BooleanImage, ByteImage, DoubleImage, GlobalException, IntegerImage, from_numpy
+from morpha.algorithms.histogram.CustomHistogram import CustomHistogram
+from morpha.algorithms.linear.Gabor import Gabor
+from morpha.algorithms.linear.RotationInvariantGabor import RotationInvariantGabor
+from morpha.algorithms.mm.gray.GLambdaLeveling import GLambdaLeveling
+from morpha.algorithms.mm.gray.geo.FastGrayReconstruction import FastGrayReconstruction
+from morpha.algorithms.mm.multi.MLambdaLeveling import MLambdaLeveling
+from morpha.algorithms.mm.multi.geo.MFastReconstruction import MFastReconstruction
+from morpha.algorithms.plants.DominantPointsCharacterization import DominantPointsCharacterization
+from morpha.algorithms.segmentation.BorderToDominantNeighborLabel import BorderToDominantNeighborLabel
+from morpha.algorithms.shape.AngleCodeHistogram import AngleCodeHistogram
+from morpha.algorithms.shape.EdgeBackForeRatioHistogram import EdgeBackForeRatioHistogram
+from morpha.algorithms.shape.FourierDescriptor import FourierDescriptor
+from morpha.algorithms.shape.MultiScaleCCCount import MultiScaleCCCount
+from morpha.algorithms.statistical.ContrastRatio import ContrastRatio
+from morpha.algorithms.texture.CCBasedAreaProfile import CCBasedAreaProfile
+from morpha.algorithms.texture.ExtendedMorphologicalCovariance import ExtendedMorphologicalCovariance
+from morpha.util.ordering.Lexico import Lexico
 from morpha.util.se.FlatSE import FlatSE
 
 
@@ -70,3 +87,44 @@ def test_hsy_histograms_accept_every_quantised_colour(variant):
     quantised = algorithm(f"conversion.NonUniformHSY{variant}").invoke(hsy)
     histogram = algorithm(f"histogram.HSY{variant}Histogram").invoke(quantised, False)
     assert sum(histogram) == 64 * 64
+
+
+@pytest.mark.parametrize("other", [(5, 4), (12, 9), (9, 11)])
+def test_second_image_must_have_the_same_dimensions(other):
+    image, wrong = ByteImage(9, 12), ByteImage(*other)
+    mask = BooleanImage(*other)
+    se, order = FlatSE.square(3), Lexico()
+    for call in (
+        lambda: ContrastRatio.invoke(image, mask),
+        lambda: GLambdaLeveling.invoke(image, wrong, se, 8),
+        lambda: MLambdaLeveling.invoke(image, wrong, se, order, 8),
+        lambda: FastGrayReconstruction.invoke(image, wrong, 1, False),
+        lambda: MFastReconstruction.invoke(image, wrong, 1, False, order),
+    ):
+        with pytest.raises(GlobalException, match="same dimensions"):
+            call()
+
+
+@pytest.mark.parametrize(
+    "call",
+    [
+        lambda i: AngleCodeHistogram.invoke(i, 0, 0.1),
+        lambda i: CCBasedAreaProfile.invoke(i, 0),
+        lambda i: MultiScaleCCCount.invoke(i, 0, 1, 3),
+        lambda i: EdgeBackForeRatioHistogram.invoke(i, 0, 3),
+        lambda i: DominantPointsCharacterization.invoke(i, 0),
+        lambda i: CustomHistogram.invoke(i, False, -1),
+        lambda i: FourierDescriptor.invoke(i, -1),
+        lambda i: ExtendedMorphologicalCovariance.invoke(i, 0),
+        lambda i: Gabor.invoke(i, 0.0, [0.0], 0.0, 0.5, 1.0, 3, 3),
+        lambda i: Gabor.invoke(i, 1.0, [0.0], 0.0, 0.5, 0.0, 3, 3),
+        lambda i: RotationInvariantGabor.invoke(i, 1.0, [0.0], 0.0, 0.5, 1.0, 0, 3),
+        lambda i: i.getChannel(1),
+        lambda i: i.getChannel(-1),
+        lambda i: BorderToDominantNeighborLabel.invoke(i),
+        lambda i: BorderToDominantNeighborLabel.invoke(DoubleImage(i.getXDim(), i.getYDim())),
+    ],
+)
+def test_out_of_range_arguments_are_rejected(call):
+    with pytest.raises(GlobalException):
+        call(ByteImage(8, 8))

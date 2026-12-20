@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._validate import requireAtLeast
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -25,6 +26,7 @@ class CustomHistogram(Algorithm):
         cdim = self.inputImage.getCDim()
         bins = self.bins
 
+        requireAtLeast("bins", bins, 1)
         pixels = self.inputImage.getByteArray().reshape(ydim, xdim, cdim)
         counts = np.empty((cdim, bins), dtype=np.float64)
         for c in range(cdim):

@@ -23,6 +23,9 @@ class BorderToDominantNeighborLabel(Algorithm):
         if self.labelImage.getCDim() != 1:
             raise GlobalException("The label image must be in grayscale...")
         requireLabels(self.labelImage)
+        if not hasattr(self.labelImage, "setIntArray"):
+            kind = type(self.labelImage).__name__
+            raise GlobalException(f"Expected a label image (IntegerImage), got {kind}")
         self.outputImage = self.labelImage.newInstance(True)
         labels = self.labelImage.getIntArray().reshape(yDim, xDim)
         result = labels.copy()

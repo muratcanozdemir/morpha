@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from ...._validate import requireSameDimensions
 from ....Algorithm import Algorithm
 from ....GlobalException import GlobalException
 from ....Image import Image
@@ -34,6 +35,7 @@ class MLambdaLeveling(Algorithm):
         if self.lambda_ < 0 or self.lambda_ > 254:
             raise GlobalException("The lambda value must be \\in [0,254]")
 
+        requireSameDimensions(self.input, self.marker)
         self._pixelArray = [None] * len(self.se.getCoords())
         while True:
             tmp = self.marker

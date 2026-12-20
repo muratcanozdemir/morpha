@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 
+from ..._validate import requireAtLeast
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -25,6 +26,7 @@ class CCBasedAreaProfile(Algorithm):
         if self.input.getCDim() != 1:
             raise GlobalException("Only Grayscale Images for now...")
 
+        requireAtLeast("size", self.size, 1)
         self.output = [0.0] * self.size
 
         self._numberOfNodes = 0

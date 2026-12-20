@@ -32,3 +32,15 @@ def requireSEGrid(se: object, img: Image) -> None:
         and all(isinstance(column, list) and len(column) == ydim for column in se)
     ):
         raise GlobalException("Expected one structuring element per pixel, as ComputeSEs returns")
+
+
+def requireSameDimensions(img: Image, other: Image) -> None:
+    """Raise unless both images have the same width, height and number of channels."""
+    if not img.hasSameDimensionsAs(other):
+        raise GlobalException("The arguments must be of the same dimensions!")
+
+
+def requireAtLeast(name: str, value: int, minimum: int) -> None:
+    """Raise unless ``value >= minimum``."""
+    if value < minimum:
+        raise GlobalException(f"{name} must be at least {minimum}, got {value}")

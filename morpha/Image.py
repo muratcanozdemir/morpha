@@ -16,6 +16,7 @@ from abc import ABC, abstractmethod
 
 import numpy as np
 
+from .GlobalException import GlobalException
 from ._numerics import Point, round_half_up
 
 
@@ -166,6 +167,8 @@ class Image(ABC):
         return self.xdim * self.ydim * self.cdim
 
     def getChannel(self, c: int) -> "Image":
+        if not 0 <= c < self.cdim:
+            raise GlobalException(f"No channel {c} in an image with {self.cdim} channel(s)")
         output = self.newInstanceDims(self.xdim, self.ydim, 1)
         for x in range(self.xdim):
             for y in range(self.ydim):
