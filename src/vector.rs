@@ -41,8 +41,9 @@ fn compare(order: Order, a: &[f64], b: &[f64]) -> Ordering {
 }
 
 /// `pixels` is indexed `c + cdim * (x + xdim * y)`. The samples of `(x, y)`
-/// are at `(x + dx, y + dy)`, clamped to the image, in the order of `offsets`;
-/// the first of equal samples wins.
+/// are at `(x + dx, y + dy)`, in the order of `offsets`; those outside the image
+/// are skipped, the first of equal samples wins, and a pixel with no sample keeps
+/// its value.
 pub fn extremum(
     pixels: &[f64],
     (xdim, ydim, cdim): (usize, usize, usize),
@@ -55,17 +56,19 @@ pub fn extremum(
     } else {
         Ordering::Less
     };
-    let clamp = |v: i64, dim: usize| v.clamp(0, dim as i64 - 1) as usize;
+    // The coordinate `v + d`, if it is inside `0..dim`.
+    let inside = |v: usize, d: i64, dim: usize| {
+        usize::try_from((v as i64).saturating_add(d))
+            .ok()
+            .filter(|&w| w < dim)
+    };
     let mut out = Vec::with_capacity(pixels.len());
     for y in 0..ydim {
         for x in 0..xdim {
             let at = |x: usize, y: usize| &pixels[cdim * (x + xdim * y)..][..cdim];
-            let mut samples = offsets.iter().map(|&(dx, dy)| {
-                at(
-                    clamp((x as i64).saturating_add(dx), xdim),
-                    clamp((y as i64).saturating_add(dy), ydim),
-                )
-            });
+            let mut samples = offsets
+                .iter()
+                .filter_map(|&(dx, dy)| Some(at(inside(x, dx, xdim)?, inside(y, dy, ydim)?)));
             let mut best = samples.next().unwrap_or_else(|| at(x, y));
             for sample in samples {
                 if compare(order, sample, best) == wanted {

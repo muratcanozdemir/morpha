@@ -23,3 +23,20 @@ def shifted_extremum(image: np.ndarray, terms, pick: np.ufunc) -> np.ndarray:
         pick(window, image[dy0 - py : dy1 - py, dx0 - px : dx1 - px] + weight, out=window)
         touched[dy0:dy1, dx0:dx1] = True
     return np.where(touched[:, :, None], result, image)
+
+
+def nonflat_dilation(image: np.ndarray, se) -> np.ndarray:
+    """``max(image[x - b] + se[b])``, unquantised."""
+    terms = (
+        (p.x, p.y, se.getXYDouble(p.x + se.center.x, p.y + se.center.y)) for p in se.getCoords()
+    )
+    return shifted_extremum(image, terms, np.fmax)
+
+
+def nonflat_erosion(image: np.ndarray, se) -> np.ndarray:
+    """``min(image[x + b] - se[b])``, unquantised."""
+    se = se.reflection()
+    terms = (
+        (p.x, p.y, -se.getXYDouble(p.x + se.center.x, p.y + se.center.y)) for p in se.getCoords()
+    )
+    return shifted_extremum(image, terms, np.fmin)

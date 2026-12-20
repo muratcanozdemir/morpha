@@ -25,7 +25,11 @@ class PCA(Algorithm):
         requireNoNaN(self.input)
         cdim, xdim, ydim = self.input.getCDim(), self.input.getXDim(), self.input.getYDim()
         if cdim == 1:
+            # The single component is the channel itself, uncentred.
             self.output = self.input.newInstance(True)
+            self.eigenvectors = [[1.0]]
+            self.eigenvalues = [float(np.var(self.input.getDoubleArray(), ddof=xdim * ydim > 1))]
+            self.mean = [0.0]
             return
         pixels = self.input.getDoubleArray().reshape(xdim * ydim, cdim)
         mean = pixels.mean(axis=0)

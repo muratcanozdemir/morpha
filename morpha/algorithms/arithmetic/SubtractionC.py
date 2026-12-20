@@ -22,7 +22,7 @@ class SubtractionC(Algorithm):
 
         with np.errstate(invalid="ignore"):
             x = self.inputImage.getDoubleArray() - self.constant
-        self.output.setDoubleArray(np.where(x > 0.0, x, 0.0))
+        self.output.setDoubleArray(np.clip(x, 0.0, 1.0))
 
     @staticmethod
     def invoke(image: Image, constant: float) -> Image:

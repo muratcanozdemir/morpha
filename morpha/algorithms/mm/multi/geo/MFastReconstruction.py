@@ -7,11 +7,12 @@ from collections import deque
 from ....._validate import requireNoNaN, requireSameDimensions
 from ....._numerics import Point
 from .....Algorithm import Algorithm
+from .....GlobalException import GlobalException
 from .....Image import Image
 from .....util.ordering import AlgebraicOrdering
 
-CONNEXITY4 = 0
-CONNEXITY8 = 1
+CONNEXITY4 = 4
+CONNEXITY8 = 8
 
 
 class MFastReconstruction(Algorithm):
@@ -35,6 +36,8 @@ class MFastReconstruction(Algorithm):
     def execute(self) -> None:
         requireNoNaN(self.marker, self.mask)
         requireSameDimensions(self.marker, self.mask)
+        if self.connexity not in (CONNEXITY4, CONNEXITY8):
+            raise GlobalException("The connectivity must be 4 or 8")
         self.output = self.marker.newInstance(True)
 
         self.xdim = self.marker.getXDim()

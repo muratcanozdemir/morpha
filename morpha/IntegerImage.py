@@ -10,8 +10,9 @@ from ._numerics import (
     INT_MAX,
     INT_MIN,
     shr32,
-    trunc_int32,
-    trunc_int32_arr,
+    double_to_level,
+    double_to_level_arr,
+    level_to_double,
     wrap_int32,
     wrap_int32_arr,
 )
@@ -25,7 +26,6 @@ class IntegerImage(Image):
 
     MAX_VALUE = INT_MAX
     MIN_VALUE = INT_MIN
-    doubleToInt = 4294967295.0
 
     def __init__(self, *args):
         """IntegerImage(xdim, ydim) | (xdim, ydim, cdim) | (Image, deepCopy)."""
@@ -58,7 +58,7 @@ class IntegerImage(Image):
 
     # ------------------------------------------------------------------
     def fillDouble(self, p: float) -> None:
-        self._pixels[:] = trunc_int32((p - 0.5) * 4294967295.0)
+        self._pixels[:] = double_to_level(p)
 
     def fillInt(self, p: int) -> None:
         self._pixels[:] = wrap_int32(p)
@@ -86,17 +86,17 @@ class IntegerImage(Image):
         self._pixels[i] = wrap_int32(p)
 
     def getDouble(self, i: int) -> float:
-        return int(self._pixels[i]) * 2.328306437080797e-10 + 0.5
+        return level_to_double(int(self._pixels[i]))
 
     def setDouble(self, i: int, p: float) -> None:
-        self._pixels[i] = trunc_int32((p - 0.5) * 4294967295.0)
+        self._pixels[i] = double_to_level(p)
 
     # ------------------------------------------------------------------
     def getDoubleArray(self) -> np.ndarray:
-        return self._pixels.astype(np.int64) * 2.328306437080797e-10 + 0.5
+        return level_to_double(self._pixels.astype(np.int64))
 
     def setDoubleArray(self, a: np.ndarray) -> None:
-        self._pixels[:] = trunc_int32_arr((np.asarray(a, np.float64) - 0.5) * 4294967295.0)
+        self._pixels[:] = double_to_level_arr(a)
 
     def getByteArray(self) -> np.ndarray:
         return (self._pixels.astype(np.int64) >> 24) + 128

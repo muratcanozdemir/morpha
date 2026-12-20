@@ -24,6 +24,12 @@ class SuperposeBorders(Algorithm):
 
     def execute(self) -> None:
         requireLabels(self.labelImage)
+        if (
+            self.labelImage.getCDim() != 1
+            or self.labelImage.getXDim() != self.baseImage.getXDim()
+            or self.labelImage.getYDim() != self.baseImage.getYDim()
+        ):
+            raise GlobalException("The labels must be a single channel of the image's size")
         self.outputImage = self.baseImage.newInstance(True)
 
         xDim = self.outputImage.getXDim()

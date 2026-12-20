@@ -18,7 +18,9 @@ FINE = (30000 + RNG.integers(0, 100, (20, 30))) / 65535
 def test_histogram_counts_every_level():
     counts = np.array(Histogram.invoke(FINE, False, 65536))
     assert counts.size == 65536
-    assert np.array_equal(counts, np.bincount(np.rint(FINE.ravel() * 65535).astype(int), minlength=65536))
+    assert np.array_equal(
+        counts, np.bincount(np.rint(FINE.ravel() * 65535).astype(int), minlength=65536)
+    )
 
 
 def test_otsu_separates_close_classes():
@@ -33,7 +35,8 @@ def test_otsu_matches_its_definition(levels):
     values = np.rint(image.ravel() * (levels - 1)).astype(int)
     candidates = np.unique(values)[1:]
     variances = [
-        (values < t).sum() * (values >= t).sum()
+        (values < t).sum()
+        * (values >= t).sum()
         * (values[values < t].mean() - values[values >= t].mean()) ** 2
         for t in candidates
     ]

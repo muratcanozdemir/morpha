@@ -30,7 +30,9 @@ class Equalization(Algorithm):
         pixels = grayLevels(self.inputImage, self.levels).reshape(ydim, xdim, cdim)
         out = np.empty((ydim, xdim, cdim), dtype=np.float64)
         for c in range(cdim):
-            table = np.cumsum(np.asarray(histo[c * self.levels : (c + 1) * self.levels], dtype=np.float64))
+            table = np.cumsum(
+                np.asarray(histo[c * self.levels : (c + 1) * self.levels], dtype=np.float64)
+            )
             out[:, :, c] = table[pixels[:, :, c]]
 
         self.output.setDoubleArray(out.reshape(-1))

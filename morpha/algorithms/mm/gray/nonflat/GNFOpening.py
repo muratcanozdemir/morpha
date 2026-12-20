@@ -1,12 +1,12 @@
-"""Erosion followed by dilation."""
+"""Erosion followed by dilation. The image is quantised once, at the end, so the
+result stays on the right side of the input."""
 
 from __future__ import annotations
 
 from .....Algorithm import Algorithm
 from .....Image import Image
-from .....util.se import NonFlatSE
-from .GNFDilation import GNFDilation
-from .GNFErosion import GNFErosion
+from .....util.se.NonFlatSE import NonFlatSE
+from .._flat import nonflat_dilation, nonflat_erosion
 
 
 class GNFOpening(Algorithm):
@@ -15,12 +15,16 @@ class GNFOpening(Algorithm):
         self.output: Image | None = None
         self.input: Image | None = None
         self.se: NonFlatSE | None = None
-        self.inputFields = "input,se"
+        self.inputFields = "input, se"
         self.outputFields = "output"
 
     def execute(self) -> None:
-        self.output = GNFErosion.invoke(self.input, self.se)
-        self.output = GNFDilation.invoke(self.output, self.se)
+        self.output = self.input.newInstance(False)
+        image = self.input.getDoubleArray().reshape(
+            self.input.getYDim(), self.input.getXDim(), self.input.getCDim()
+        )
+        result = nonflat_dilation(nonflat_erosion(image, self.se), self.se)
+        self.output.setDoubleArray(result.reshape(-1))
 
     @staticmethod
     def invoke(image: Image, se: NonFlatSE) -> Image:

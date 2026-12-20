@@ -28,12 +28,15 @@ class ColorQFZRGBMarginalFromMarkers(Algorithm):
     def execute(self) -> None:
         if self.input.getCDim() != 3:
             raise GlobalException("Only color images")
-        if not (0 <= self.alpha <= 254 and 0 <= self.omega <= 254):
+        if not (0 <= self.alpha <= 255 and 0 <= self.omega <= 255):
             raise GlobalException("Arguments out of range.")
         xdim, ydim = self.input.getXDim(), self.input.getYDim()
         values = self.input.getByteArray().reshape(ydim, xdim, self.input.getCDim()).astype("int64")
         labels, _ = marginal_zones(values, self.alpha, self.omega, self.connectivity)
-        marked = self.mask.getBooleanArray()[: xdim * ydim].reshape(ydim, xdim)
+        if self.mask.getXDim() != xdim or self.mask.getYDim() != ydim:
+            raise GlobalException("The mask and the image must be of the same size")
+        marks = self.mask.getBooleanArray().reshape(ydim, xdim, self.mask.getCDim())
+        marked = marks.any(axis=2)
         labels = relabel(np.where(np.isin(labels, labels[marked]), labels, 0))
         self.output = IntegerImage(xdim, ydim, 1)
         self.output.setIntArray(labels.ravel())

@@ -30,8 +30,7 @@ class Subtraction(Algorithm):
 
         with np.errstate(invalid="ignore"):
             x = self.inputImage1.getDoubleArray() - self.inputImage2.getDoubleArray()
-        lo = np.where(x < 0.0, 0.0, x)
-        self.output.setDoubleArray(np.where(lo < 1.0, lo, 1.0))
+        self.output.setDoubleArray(np.clip(x, 0.0, 1.0))
 
     @staticmethod
     def invoke(image1: Image, image2: Image) -> Image:

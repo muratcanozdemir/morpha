@@ -32,6 +32,8 @@ class ConnectedComponentFromSeed(Algorithm):
             raise GlobalException("Sorry, only mono-channel images for now...")
         self.xdim = self.input.getXDim()
         self.ydim = self.input.getYDim()
+        if not (0 <= self.seed.x < self.xdim and 0 <= self.seed.y < self.ydim):
+            raise GlobalException("The seed lies outside the image")
 
         self.output = []
 

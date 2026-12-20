@@ -182,7 +182,7 @@ class Tools:
         ydim = img.getYDim()
 
         tmp = img.getChannel(channel)
-        tmp.fillInt(0)
+        tmp.fillDouble(0.0)
         for x in range(xdim):
             for y in range(ydim):
                 if Distance.EuclideanDistance(x, y, centerX, centerY) <= radius:

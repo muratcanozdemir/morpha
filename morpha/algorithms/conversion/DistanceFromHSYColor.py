@@ -22,7 +22,6 @@ class DistanceFromHSYColor(Algorithm):
         self.green: float | None = None
         self.blue: float | None = None
         self.output: Image | None = None
-        self.nonlinear: bool | None = None
         self.inputFields = "input, red, green, blue"
         self.outputFields = "output"
 
@@ -45,7 +44,7 @@ class DistanceFromHSYColor(Algorithm):
         lumDist = np.abs(l - ref[2])
         with np.errstate(over="ignore"):
             sigma = 1.0 / (1.0 + det_exp_arr(-10.0 * (s - 0.35)))
-        blend = hueDist * (1.0 - sigma) + lumDist * sigma
+        blend = hueDist * sigma + lumDist * (1.0 - sigma)
 
         distance = np.where((l <= 0.1) | (s <= 0.1), 1.0, blend)
         self.output.setDoubleArray(distance.reshape(-1))

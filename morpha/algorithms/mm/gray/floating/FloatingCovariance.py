@@ -8,6 +8,7 @@ from .....Image import Image
 from .....util.se import FloatingFlatSE
 from .....util.Tools import Tools
 from .GFloatingErosion import GFloatingErosion
+from ....texture._background import erodeOnBackground
 
 
 class FloatingCovariance(Algorithm):
@@ -34,7 +35,7 @@ class FloatingCovariance(Algorithm):
         for i in range(1, self.len + 1):
             se = FloatingFlatSE.circle((i - 1) * self.step + 1, ((i - 1) * self.step + 1) * 8)
 
-            tmp = GFloatingErosion.invoke(self.input, se)
+            tmp = erodeOnBackground(GFloatingErosion, self.input, se, (i - 1) * self.step + 1)
             for c in range(cdim):
                 self.output[c * self.len + i - 1] = Tools.volume(tmp, c) / originalVolumes[c]
 

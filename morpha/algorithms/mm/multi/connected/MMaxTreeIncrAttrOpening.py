@@ -23,8 +23,7 @@ class MMaxTreeIncrAttrOpening(Algorithm):
     def execute(self) -> None:
         root = MultivariateMaxTree.invoke(self.input, self.vo)
         root = filter_tree(root, self.crit, self.input, MAX)
-        xdim, ydim, cdim = self.input.getXDim(), self.input.getYDim(), self.input.getCDim()
-        self.output = MultivariateMaxTree.tree2Image(root, xdim, ydim, cdim)
+        self.output = MultivariateMaxTree.tree2Image(root, self.input)
 
     @staticmethod
     def invoke(image: Image, c: MultiAttribute, vo: AlgebraicOrdering) -> Image:

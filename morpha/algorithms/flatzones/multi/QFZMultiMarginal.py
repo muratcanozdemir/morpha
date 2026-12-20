@@ -23,7 +23,7 @@ class QFZMultiMarginal(Algorithm):
         self.outputFields = "output"
 
     def execute(self) -> None:
-        if not (0 <= self.alpha <= 254 and 0 <= self.omega <= 254):
+        if not (0 <= self.alpha <= 255 and 0 <= self.omega <= 255):
             raise GlobalException("Arguments out of range.")
         xdim, ydim = self.input.getXDim(), self.input.getYDim()
         values = self.input.getByteArray().reshape(ydim, xdim, self.input.getCDim()).astype("int64")

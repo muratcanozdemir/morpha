@@ -54,9 +54,7 @@ def test_watershed_connectivity(watershed):
     assert [len(set(labels.tolist())) for labels in basins] == [2, 1]
 
 
-@pytest.mark.parametrize(
-    "invoke", [*ZONES.values(), lambda c: Watershed.invoke(DIAGONAL, c)]
-)
+@pytest.mark.parametrize("invoke", [*ZONES.values(), lambda c: Watershed.invoke(DIAGONAL, c)])
 def test_other_values_are_rejected(invoke):
     with pytest.raises(GlobalException, match="connectivity"):
         invoke(6)

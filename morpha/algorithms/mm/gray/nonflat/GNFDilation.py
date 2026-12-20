@@ -2,12 +2,10 @@
 
 from __future__ import annotations
 
-import numpy as np
-
 from .....Algorithm import Algorithm
 from .....Image import Image
-from .....util.se import NonFlatSE
-from .._flat import shifted_extremum
+from .....util.se.NonFlatSE import NonFlatSE
+from .._flat import nonflat_dilation
 
 
 class GNFDilation(Algorithm):
@@ -16,7 +14,7 @@ class GNFDilation(Algorithm):
         self.output: Image | None = None
         self.input: Image | None = None
         self.se: NonFlatSE | None = None
-        self.inputFields = "input,se"
+        self.inputFields = "input, se"
         self.outputFields = "output"
 
     def execute(self) -> None:
@@ -24,11 +22,8 @@ class GNFDilation(Algorithm):
         image = self.input.getDoubleArray().reshape(
             self.input.getYDim(), self.input.getXDim(), self.input.getCDim()
         )
-        terms = (
-            (p.x, p.y, self.se.getXYDouble(p.x + self.se.center.x, p.y + self.se.center.y))
-            for p in self.se.getCoords()
-        )
-        self.output.setDoubleArray(shifted_extremum(image, terms, np.fmax).reshape(-1))
+        result = nonflat_dilation(image, self.se)
+        self.output.setDoubleArray(result.reshape(-1))
 
     @staticmethod
     def invoke(image: Image, se: NonFlatSE) -> Image:

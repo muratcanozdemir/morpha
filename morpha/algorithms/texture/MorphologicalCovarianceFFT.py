@@ -11,6 +11,7 @@ from ...util.se.FlatSE import FlatSE
 from ...util.Tools import Tools
 from ..frequential.FFT import FFT
 from ..mm.gray.GErosion import GErosion
+from ._background import erodeOnBackground
 
 
 class MorphologicalCovarianceFFT(Algorithm):
@@ -39,7 +40,7 @@ class MorphologicalCovarianceFFT(Algorithm):
             se.setXYBoolean(0, 0, True)
             se.setXYBoolean(0, side - 1, True)
 
-            tmp = GErosion.invoke(self.input, se)
+            tmp = erodeOnBackground(GErosion, self.input, se, i)
 
             for c in range(cdim):
                 fft = FFT.invoke(tmp.getChannel(c), False, 2)
@@ -51,7 +52,7 @@ class MorphologicalCovarianceFFT(Algorithm):
             se.setXYBoolean(0, 0, True)
             se.setXYBoolean(side - 1, side - 1, True)
 
-            tmp = GErosion.invoke(self.input, se)
+            tmp = erodeOnBackground(GErosion, self.input, se, i)
 
             for c in range(cdim):
                 fft = FFT.invoke(tmp.getChannel(c), False, 2)
@@ -63,7 +64,7 @@ class MorphologicalCovarianceFFT(Algorithm):
             se.setXYBoolean(0, 0, True)
             se.setXYBoolean(side - 1, 0, True)
 
-            tmp = GErosion.invoke(self.input, se)
+            tmp = erodeOnBackground(GErosion, self.input, se, i)
 
             for c in range(cdim):
                 fft = FFT.invoke(tmp.getChannel(c), False, 2)
@@ -75,7 +76,7 @@ class MorphologicalCovarianceFFT(Algorithm):
             se.setXYBoolean(side - 1, 0, True)
             se.setXYBoolean(0, side - 1, True)
 
-            tmp = GErosion.invoke(self.input, se)
+            tmp = erodeOnBackground(GErosion, self.input, se, i)
 
             for c in range(cdim):
                 fft = FFT.invoke(tmp.getChannel(c), False, 2)

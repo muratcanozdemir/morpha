@@ -135,12 +135,14 @@ python3 scripts/gen_api_docs.py && uv run --group docs zensical serve
 `MORPHA_PURE_PYTHON=1` runs without the Rust extension;
 `MORPHA_REQUIRE_NATIVE=1` fails if it cannot be loaded.
 
-`tests/test_ground_truth_*.py`
-compare results with scikit-image, SciPy and Higra (skipped where these are not
-installed; `MORPHA_REQUIRE_GROUND_TRUTH=1` fails instead), and
-`tests/test_correctness.py` checks algorithms against their definitions. The
-other tests compare against recorded outputs in `tests/goldens/`; a mismatch there
-means the behaviour changed, so update a golden only for an intended change.
+The tests stand on their own: `tests/test_definitions_*.py` and
+`tests/test_correctness.py` check algorithms against brute-force versions of their
+definitions and the laws they must obey, `tests/test_correct_rounding.py` checks
+the elementary functions against high-precision references, and
+`tests/test_every_algorithm.py` runs every algorithm on every kind of image.
+`tests/test_ground_truth_*.py` compare results with scikit-image, SciPy and Higra
+(skipped where these are not installed; `MORPHA_REQUIRE_GROUND_TRUTH=1` fails
+instead).
 
 ## Release
 
@@ -154,7 +156,7 @@ the wheels and sdist to the GitHub release and publishes them to PyPI.
 ```
 morpha/    the library
 src/       Rust kernels, built as morpha._native
-tests/     tests, recorded outputs and fixtures
+tests/     tests and fixtures
 docs/      documentation site
 scripts/   generators for the API pages and third-party notices
 notices/   license texts for the third-party notices

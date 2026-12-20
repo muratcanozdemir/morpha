@@ -132,12 +132,12 @@ class NonFlatSE(DoubleImage):
         hKernel = np.empty((1, self.getXDim()), dtype=np.float64)
         for i in range(self.getXDim()):
             hKernel[0][i] = sign * v0[i] * math.sqrt(s)
-        h = NonFlatSE(Point(trunc_div(self.getXDim(), 2), 0), hKernel)
+        h = NonFlatSE(Point(self.center.x, 0), hKernel)
 
         vKernel = np.empty((self.getYDim(), 1), dtype=np.float64)
         for i in range(self.getYDim()):
             vKernel[i][0] = sign * u0[i] * math.sqrt(s)
-        v = NonFlatSE(Point(0, trunc_div(self.getYDim(), 2)), vKernel)
+        v = NonFlatSE(Point(0, self.center.y), vKernel)
 
         return [h, v]
 

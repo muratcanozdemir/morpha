@@ -38,7 +38,7 @@ class SpatialCircularGranulometry(Algorithm):
 
             tmp = GOpening.invoke(self.input, se)
             for c in range(cdim):
-                self.output[c * self.len * 2 + i - 1] = 1.0 - fdiv(
+                self.output[c * self.len * 2 + i - 1] = fdiv(
                     self._valuation(tmp, c), originalValues[c]
                 )
 

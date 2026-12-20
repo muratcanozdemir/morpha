@@ -72,7 +72,9 @@ class SpatialLineGranulometry(Algorithm):
             fft = FFT.invoke(img, True, 2)
             return InvariantMoment().preprocess(fft[0], 1)[0]
         if self.valuation == MOMENT:
-            return SpatialMoment().preprocess(img.getChannel(channel), self.momentx, self.momenty)[0]
+            return SpatialMoment().preprocess(img.getChannel(channel), self.momentx, self.momenty)[
+                0
+            ]
         raise GlobalException("Invalid valuation type")
 
     @staticmethod

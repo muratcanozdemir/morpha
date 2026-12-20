@@ -6,7 +6,8 @@
 //! the C was removed -- hundreds of millions of random inputs per function,
 //! tens of millions more with the fast path forced off so the accurate
 //! phases are exercised, and the special-value grids.
-//! `tests/goldens/crmath.txt`, frozen from the C, keeps checking the translation on every platform.
+//! `tests/test_correct_rounding.py` keeps checking the results against high-precision references
+//! on every platform.
 
 pub mod explog;
 pub mod pow;

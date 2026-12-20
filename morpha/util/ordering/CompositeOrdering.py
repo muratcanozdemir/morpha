@@ -17,10 +17,10 @@ class CompositeOrdering(AlgebraicOrdering):
         tmp1 = self.ors[1].compare(v1, v2)
         tmp2 = self.ors[2].compare(v1, v2)
 
-        if tmp0 + tmp1 + tmp2 >= 2:
-            return 1
-        if tmp0 + tmp1 + tmp2 <= -2:
-            return -1
+        total = tmp0 + tmp1 + tmp2
+        if total:
+            return 1 if total > 0 else -1
+        # All tied, or one each way and one tie: the first with an opinion decides.
         if tmp0 != 0:
             return tmp0
         if tmp1 != 0:

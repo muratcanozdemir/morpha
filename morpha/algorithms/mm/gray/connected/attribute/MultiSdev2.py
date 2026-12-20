@@ -4,6 +4,8 @@ the centre.
 
 from __future__ import annotations
 
+import math
+
 from ......util.Distance import Distance
 from .Attribute import Attribute
 
@@ -33,8 +35,7 @@ class MultiSdev2(Attribute):
             tmp = Distance.euclidean(center, vector)
             sdev += (mean - tmp) * (mean - tmp)
 
-        sdev *= 255.0
-        sdev /= len(pixels)
+        sdev = math.sqrt(sdev / len(pixels)) * 255.0
 
         if sdev < self.threshold:
             return False

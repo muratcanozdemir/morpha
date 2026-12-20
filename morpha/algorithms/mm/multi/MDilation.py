@@ -1,4 +1,4 @@
-"""Vector dilation; image borders are replicated."""
+"""Vector dilation; samples outside the image are ignored."""
 
 from __future__ import annotations
 
@@ -20,7 +20,6 @@ class MDilation(Algorithm):
         self.outputFields = "output"
         self.xdim = 0
         self.ydim = 0
-        self._pixelArray: list | None = None
 
     def execute(self) -> None:
         self.output = self.input.newInstance(False)
@@ -43,27 +42,17 @@ class MDilation(Algorithm):
         offsets = [(-p.x, -p.y) for p in coords]
         if vector_extremum(source, target, offsets, self.or_, maximum=True):
             return
-        self._pixelArray = [None] * len(coords)
         for x in range(self.xdim):
             for y in range(self.ydim):
                 target.setVXYDouble(x, y, self._getMax(source, x, y, coords))
 
     def _getMax(self, img: Image, x: int, y: int, coords):
-        index = 0
-        for p in coords:
-            _x = x - p.x
-            _y = y - p.y
-            if _x < 0:
-                _x = 0
-            if _y < 0:
-                _y = 0
-            if _x >= self.xdim:
-                _x = self.xdim - 1
-            if _y >= self.ydim:
-                _y = self.ydim - 1
-            self._pixelArray[index] = img.getVXYDouble(_x, _y)
-            index += 1
-        return self.or_.max(self._pixelArray) if index > 0 else img.getVXYDouble(x, y)
+        samples = [
+            img.getVXYDouble(x - p.x, y - p.y)
+            for p in coords
+            if 0 <= x - p.x < self.xdim and 0 <= y - p.y < self.ydim
+        ]
+        return self.or_.max(samples) if samples else img.getVXYDouble(x, y)
 
     @staticmethod
     def invoke(image: Image, se: FlatSE, or_: Ordering) -> Image:

@@ -9,6 +9,7 @@ from ...Image import Image
 from ...util.se.FlatSE import FlatSE
 from ...util.Tools import Tools
 from ..mm.gray.GErosion import GErosion
+from ._background import erodeOnBackground
 
 
 class MorphologicalCovariance(Algorithm):
@@ -36,7 +37,7 @@ class MorphologicalCovariance(Algorithm):
             se.setXYBoolean(0, 0, True)
             se.setXYBoolean(0, side - 1, True)
 
-            tmp = GErosion.invoke(self.input, se)
+            tmp = erodeOnBackground(GErosion, self.input, se, i)
             for c in range(cdim):
                 self.output[c * 4 * self.len + i - 1] = fdiv(
                     Tools.volume(tmp, c), originalVolumes[c]
@@ -46,7 +47,7 @@ class MorphologicalCovariance(Algorithm):
             se.setXYBoolean(0, 0, True)
             se.setXYBoolean(side - 1, side - 1, True)
 
-            tmp = GErosion.invoke(self.input, se)
+            tmp = erodeOnBackground(GErosion, self.input, se, i)
             for c in range(cdim):
                 self.output[c * 4 * self.len + self.len + i - 1] = fdiv(
                     Tools.volume(tmp, c), originalVolumes[c]
@@ -56,7 +57,7 @@ class MorphologicalCovariance(Algorithm):
             se.setXYBoolean(0, 0, True)
             se.setXYBoolean(side - 1, 0, True)
 
-            tmp = GErosion.invoke(self.input, se)
+            tmp = erodeOnBackground(GErosion, self.input, se, i)
             for c in range(cdim):
                 self.output[c * 4 * self.len + 2 * self.len + i - 1] = fdiv(
                     Tools.volume(tmp, c), originalVolumes[c]
@@ -66,7 +67,7 @@ class MorphologicalCovariance(Algorithm):
             se.setXYBoolean(side - 1, 0, True)
             se.setXYBoolean(0, side - 1, True)
 
-            tmp = GErosion.invoke(self.input, se)
+            tmp = erodeOnBackground(GErosion, self.input, se, i)
             for c in range(cdim):
                 self.output[c * 4 * self.len + 3 * self.len + i - 1] = fdiv(
                     Tools.volume(tmp, c), originalVolumes[c]

@@ -30,7 +30,7 @@ class Multiplication(Algorithm):
 
         with np.errstate(invalid="ignore"):
             x = self.inputImage1.getDoubleArray() * self.inputImage2.getDoubleArray()
-        self.output.setDoubleArray(np.where(x < 1.0, x, 1.0))
+        self.output.setDoubleArray(np.clip(x, 0.0, 1.0))
 
     @staticmethod
     def invoke(image1: Image, image2: Image) -> Image:
