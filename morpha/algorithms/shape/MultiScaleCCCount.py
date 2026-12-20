@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from ..._validate import requireAtLeast
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -25,6 +26,7 @@ class MultiScaleCCCount(Algorithm):
         if self.input.getCDim() != 1:
             raise GlobalException("Sorry, only mono-channel images for now...")
 
+        requireAtLeast("length", self.length, 1)
         self.output = [0.0] * self.length
 
         tmp = BOpening.invoke(self.input, FlatSE.square(self.startSize))

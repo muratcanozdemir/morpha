@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._validate import requireSameDimensions
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -21,6 +22,8 @@ class ContrastRatio(Algorithm):
     def execute(self) -> None:
         if self.input.getCDim() != 1:
             raise GlobalException("Sorry, only monochannel images for now...")
+        if self.mask is not None:
+            requireSameDimensions(self.input, self.mask)
         values = self.input.getDoubleArray()
         if self.mask is not None:
             values = values[self.mask.getBooleanArray()]

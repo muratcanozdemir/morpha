@@ -5,8 +5,10 @@ from __future__ import annotations
 import math
 
 from ..._numerics import Point, det_cos, det_exp, det_log, det_pow, det_sin
+from ..._validate import requireAtLeast
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
+from ...GlobalException import GlobalException
 from ...Image import Image
 from ...util.se import NonFlatSE
 from ..histogram.ContrastStretch import ContrastStretch
@@ -83,6 +85,10 @@ class Gabor(Algorithm):
         return NonFlatSE(Point(cx, cy), kernel)
 
     def execute(self) -> None:
+        if not (self.waveLength > 0 and self.bandwidth > 0):
+            raise GlobalException("The wavelength and bandwidth must be positive")
+        requireAtLeast("width", self.width, 1)
+        requireAtLeast("height", self.height, 1)
         self.output = Convolution.invoke(self.input, self.getKernel())
         self.output = ContrastStretch.invoke(self.output)
 

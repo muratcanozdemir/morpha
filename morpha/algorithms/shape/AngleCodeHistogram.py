@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from ..._numerics import Point
+from ..._validate import requireAtLeast
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -23,6 +24,7 @@ class AngleCodeHistogram(Algorithm):
     def execute(self) -> None:
         if self.input.getCDim() != 1:
             raise GlobalException("Sorry, only mono-channel images for now...")
+        requireAtLeast("bins", self.bins, 1)
         points = [Point(x, y) for x, y in boundary(self.input)]
         wanted = int(self.fractionOfPerimeter * len(points))
         step = max(len(points) // wanted, 1) if wanted > 0 else len(points) + 1

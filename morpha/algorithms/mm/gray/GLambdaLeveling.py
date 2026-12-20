@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ...._validate import requireSameDimensions
 from ....Algorithm import Algorithm
 from ....GlobalException import GlobalException
 from ....Image import Image
@@ -33,6 +34,7 @@ class GLambdaLeveling(Algorithm):
         if self.lambda_ < 0 or self.lambda_ > 254:
             raise GlobalException("The lambda value must be \\in [0,254]")
 
+        requireSameDimensions(self.input, self.marker)
         while True:
             tmp = self.marker
             self.marker = self._level(self.marker, self.input)

@@ -7,7 +7,8 @@ pip install morpha
 ```
 
 Wheels cover Linux (x86_64, aarch64), macOS (arm64) and Windows (x64),
-and need no Rust. Elsewhere, or to install the unreleased `main`, you need a
+and need no Rust. There is no wheel for Intel Macs from 0.2.0 on (0.1.3 had
+one). Elsewhere, or to install the unreleased `main`, you need a
 [Rust toolchain](https://rustup.rs/):
 
 ```sh

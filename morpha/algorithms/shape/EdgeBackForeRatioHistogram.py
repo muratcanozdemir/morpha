@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from ..._validate import requireAtLeast
 from ..._numerics import fdiv, round_half_up, trunc_int32
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
@@ -25,6 +26,7 @@ class EdgeBackForeRatioHistogram(Algorithm):
     def execute(self) -> None:
         if self.input.getCDim() != 1:
             raise GlobalException("Sorry, only grayscale images for now...")
+        requireAtLeast("bins", self.bins, 1)
         xdim = self.input.getXDim()
         ydim = self.input.getYDim()
 

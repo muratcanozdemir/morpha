@@ -8,6 +8,7 @@ import math
 
 import numpy as np
 
+from ..._validate import requireAtLeast
 from ..._numerics import fdiv
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
@@ -54,6 +55,7 @@ class ExtendedMorphologicalCovariance(Algorithm):
         if cdim != 1:
             raise GlobalException("Sorry, only grayscale images for now...")
 
+        requireAtLeast("size", self.size, 1)
         size = self.size
         self.output = [0.0] * (
             2 * size * 2
