@@ -1,6 +1,4 @@
-"""The ``morpha.algorithms.mm.gray.connected.maxtree`` package. Only ``MaxTree`` and ``Node`` so
-far.
-"""
+"""Max-tree of a grey-level image."""
 
 from .MaxTree import MaxTree
 from .Node import Node

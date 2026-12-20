@@ -25,7 +25,7 @@ class SphereRadius(Attribute):
             center[i] /= len(pixels)
 
         for p in pixels:
-            pixel = img.getVXYDouble(p.x, p.y)
+            pixel = img.getVXYByte(p.x, p.y)
             tmpDist = Distance.euclidean(center, pixel)
             if tmpDist > maxDistance:
                 maxDistance = tmpDist

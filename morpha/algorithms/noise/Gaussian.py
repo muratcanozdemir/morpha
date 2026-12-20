@@ -1,15 +1,10 @@
-"""Adds zero-mean Gaussian noise (scaled by ``deviation``) to the double view of a deep copy of
-the input, clamped to ``[0, 1]``. Uses an unseeded RNG -- non-deterministic like
-``segmentation.MeanShift``, so this is smoke-tested only, never golden-verified.
-"""
+"""Add zero-mean Gaussian noise, clipped to [0, 1]."""
 
 from __future__ import annotations
 
 import random
-import traceback
 
 from ...Algorithm import Algorithm
-from ...GlobalException import GlobalException
 from ...Image import Image
 
 
@@ -31,9 +26,5 @@ class Gaussian(Algorithm):
             self.output.setDouble(i, p)
 
     @staticmethod
-    def invoke(image: Image, deviation: float) -> Image | None:
-        try:
-            return Gaussian().preprocess(image, deviation)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, deviation: float) -> Image:
+        return Gaussian().preprocess(image, deviation)

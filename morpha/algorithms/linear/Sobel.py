@@ -1,15 +1,10 @@
-"""Sobel gradient in one of four flavours (selected by ``type``): the raw
-horizontal (``GX``) or vertical (``GY``) derivative, the gradient magnitude
-(``GRAD``), or the gradient direction (``THETA``). Each is a 3x3 convolution
-via ``Convolution``, optionally contrast-stretched to ``[0, 1]``.
-"""
+"""Sobel gradient: x, y, magnitude or direction."""
 
 from __future__ import annotations
 
 import math
-import traceback
 
-from ..._numerics import Point, jatan2
+from ..._numerics import Point, det_atan2
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
 from ...GlobalException import GlobalException
@@ -18,8 +13,8 @@ from ...util.se import NonFlatSE
 from ..histogram.ContrastStretch import ContrastStretch
 from .Convolution import Convolution
 
-_GX_KERNEL = [[-1.0, 0.0, 1.0], [-2.0, 0.0, 2.0], [-1.0, 0.0, 1.0]]
-_GY_KERNEL = [[-1.0, -2.0, -1.0], [0.0, 0.0, 0.0], [1.0, 2.0, 1.0]]
+_GX_KERNEL = [[1.0, 0.0, -1.0], [2.0, 0.0, -2.0], [1.0, 0.0, -1.0]]
+_GY_KERNEL = [[1.0, 2.0, 1.0], [0.0, 0.0, 0.0], [-1.0, -2.0, -1.0]]
 
 
 class Sobel(Algorithm):
@@ -70,7 +65,7 @@ class Sobel(Algorithm):
             for i in range(self.output.getSize()):
                 px = gradx.getDouble(i)
                 py = grady.getDouble(i)
-                self.output.setDouble(i, jatan2(py, px))
+                self.output.setDouble(i, det_atan2(py, px))
             if self.normalized:
                 self.output = ContrastStretch.invoke(self.output)
 
@@ -78,9 +73,5 @@ class Sobel(Algorithm):
             raise GlobalException("Unsupported operation type")
 
     @staticmethod
-    def invoke(image: Image, type: int, normalized: bool) -> Image | None:
-        try:
-            return Sobel().preprocess(image, type, normalized)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, type: int, normalized: bool) -> Image:
+        return Sobel().preprocess(image, type, normalized)

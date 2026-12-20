@@ -1,14 +1,8 @@
-"""Repeated geodesic dilation until the fixpoint. On ``ByteImage``/``DoubleImage`` marker/mask
--- unlike ``mm.binary.geo.BReconstructionByDilation`` on ``BooleanImage`` -- ``Minimum`` is
-genuine numeric min, so this terminates normally.
-"""
+"""Geodesic dilation repeated until stable."""
 
 from __future__ import annotations
 
-import traceback
-
 from .....Algorithm import Algorithm
-from .....GlobalException import GlobalException
 from .....Image import Image
 from .....util.se import FlatSE
 from ....arithmetic.Equal import Equal
@@ -34,9 +28,5 @@ class GReconstructionByDilation(Algorithm):
                 break
 
     @staticmethod
-    def invoke(image: Image, se: FlatSE, mask: Image) -> Image | None:
-        try:
-            return GReconstructionByDilation().preprocess(image, se, mask)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, se: FlatSE, mask: Image) -> Image:
+        return GReconstructionByDilation().preprocess(image, se, mask)

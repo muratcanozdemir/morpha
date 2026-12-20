@@ -1,18 +1,6 @@
-"""A square, power-of-two-padded grid of ``ComplexNumber``s, used by ``frequential.{FFT,IFFT}``
-as the working array for their column/row-wise radix-2 recursive transform.
-
-Add them here if a future caller needs them, following this file's pattern.
-
-``width``/``height`` keep the caller's original (possibly non-power-of-two,
-possibly non-square) dimensions; ``size`` is the padded square side
-(``2**n``, the smallest power of two >= ``max(width, height)``), and
-``values`` is always ``size x size`` -- ``getColumn``/``getRow`` (etc.)
-iterate the full padded ``size``, not ``width``/``height``.
-"""
-
 from __future__ import annotations
 
-from .._numerics import jint, jpow
+from .._numerics import det_pow, trunc_int32
 from .ComplexNumber import ComplexNumber
 
 
@@ -34,10 +22,12 @@ class Complex2DArray:
         self.width = w
         self.height = h
         n = 0
-        while jpow(2.0, n) < max(w, h):
+        while det_pow(2.0, n) < max(w, h):
             n += 1
-        self.size = jint(jpow(2.0, n))
-        self.values = [[ComplexNumber(0.0, 0.0) for _ in range(self.size)] for _ in range(self.size)]
+        self.size = trunc_int32(det_pow(2.0, n))
+        self.values = [
+            [ComplexNumber(0.0, 0.0) for _ in range(self.size)] for _ in range(self.size)
+        ]
 
         if content is None:
             return
@@ -75,9 +65,7 @@ class Complex2DArray:
         return [[self.values[i][j].imag for j in range(self.size)] for i in range(self.size)]
 
     def getMagnitudes(self) -> list[list[float]]:
-        return [
-            [self.values[i][j].magnitude() for j in range(self.size)] for i in range(self.size)
-        ]
+        return [[self.values[i][j].magnitude() for j in range(self.size)] for i in range(self.size)]
 
     def getPhases(self) -> list[list[float]]:
         return [

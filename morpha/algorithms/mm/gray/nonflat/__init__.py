@@ -1,4 +1,4 @@
-"""The ``morpha.algorithms.mm.gray.nonflat`` package."""
+"""Morphology with non-flat structuring functions."""
 
 from .GNFClosing import GNFClosing
 from .GNFDilation import GNFDilation

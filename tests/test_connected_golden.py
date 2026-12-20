@@ -1,7 +1,3 @@
-"""One row is a known, accepted divergence rather than a bit-exact comparison:
-``GMaxTreeNonIncrAttrOpening(g,Area5,DIRECT)``. See ``GMaxTreeNonIncrAttrOpening.py``.
-"""
-
 from __future__ import annotations
 
 from pathlib import Path
@@ -24,9 +20,6 @@ from morpha.algorithms.mm.gray.connected import (
 from morpha.algorithms.mm.gray.connected.attribute import Area
 
 GOLDEN = Path(__file__).parent / "goldens" / "connected.txt"
-
-# Compared separately below instead of via bit-exact row equality.
-DIRECT_ROW_NAME = "GMaxTreeNonIncrAttrOpening(g,Area5,DIRECT)"
 
 
 def gray_row(name: str, img) -> tuple:
@@ -125,22 +118,9 @@ def test_connected_matches_golden():
         if g_row[0] != a_row[0]:
             failures.append(f"line {n}: replay out of step: want={g_row[0]} got={a_row[0]}")
             continue
-        if g_row[0] == DIRECT_ROW_NAME:
-            if list(g_row[1:3]) != ["THREW", "java.util.ConcurrentModificationException"]:
-                failures.append(
-                    f"line {n} {g_row[0]}: golden no longer shows the expected exception "
-                    f"({g_row[1:]}) -- the known divergence may need re-checking"
-                )
-            elif a_row[1] == "NULL" or len(a_row) < 5:
-                failures.append(
-                    f"line {n} {g_row[0]}: Python produced no usable output ({a_row}), "
-                    "expected the splice-out-and-continue result"
-                )
-            continue
         if list(g_row) != list(a_row):
             failures.append(f"line {n} {g_row[0]}: mismatch")
 
-    assert not failures, (
-        f"{len(failures)} of {len(golden)} golden rows differ:"
-        f"\n  " + "\n  ".join(failures[:40])
+    assert not failures, f"{len(failures)} of {len(golden)} golden rows differ:\n  " + "\n  ".join(
+        failures[:40]
     )

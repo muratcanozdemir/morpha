@@ -1,5 +1,5 @@
 //! `BPathOpening.path_run_lengths`: for each foreground pixel and each of
-//! the 4 directions, `up + 1 + down`, where `up(p) = 1 + max(up of p's 3
+//! the 4 directions, `up + down - 1`, where `up(p) = 1 + max(up of p's 3
 //! "upward" neighbours)` (0 on background and outside the image) and `down`
 //! likewise. The Python evaluates the recurrence in a scan order that visits
 //! every neighbour before the pixel needing it; this does the same scans,
@@ -52,7 +52,7 @@ fn run(
 type Pass = (bool, bool, bool, [(isize, isize); 3]);
 
 /// (upward pass, downward pass) per direction, in output order. Each tuple
-/// is (rows, y_rev, x_rev, neighbours), matching the Python's loop nests.
+/// is (rows, y_rev, x_rev, neighbours), matching the loop nests in Python.
 const DIRS: [(Pass, Pass); 4] = [
     // SN: upward reads row y+1, downward reads row y-1.
     (
@@ -103,7 +103,7 @@ pub fn run_lengths(mask: &[u8], xdim: usize, ydim: usize) -> Vec<u32> {
             let prow = (y + 1) * w + 1;
             for x in 0..xdim {
                 if pmask[prow + x] {
-                    o[x + xdim * y] = up[prow + x] + 1 + down[prow + x];
+                    o[x + xdim * y] = up[prow + x] + down[prow + x] - 1;
                 }
             }
         }

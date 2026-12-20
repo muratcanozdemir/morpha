@@ -1,13 +1,8 @@
-"""``GRegionalMaxima`` of the inverted image (regional minima of ``f`` are regional maxima of
-``1-f``).
-"""
+"""Regional minima: regional maxima of the inverted image."""
 
 from __future__ import annotations
 
-import traceback
-
 from .....Algorithm import Algorithm
-from .....GlobalException import GlobalException
 from .....Image import Image
 from ....arithmetic.Subtraction import Subtraction
 from ....arithmetic.SubtractionC import SubtractionC
@@ -35,9 +30,5 @@ class GRegionalMinima(Algorithm):
         self.output = Subtraction.invoke(self.inputImage, fMinusOne)
 
     @staticmethod
-    def invoke(image: Image) -> Image | None:
-        try:
-            return GRegionalMinima().preprocess(image)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image) -> Image:
+        return GRegionalMinima().preprocess(image)

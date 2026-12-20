@@ -1,15 +1,8 @@
-"""For every contour pixel, the fraction of a circular window around it that's foreground,
-binned into a histogram.
-
-**Confirmed to hang forever**: calls ``mm/binary/geo.BFillHole.invoke`` directly, the same
-already-documented hang path as ``shape.Dispersion``.
-"""
+"""Histogram, over contour pixels, of the foreground fraction on a circle around each."""
 
 from __future__ import annotations
 
-import traceback
-
-from ..._numerics import jdiv, jint, jround
+from ..._numerics import fdiv, round_half_up, trunc_int32
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -38,7 +31,7 @@ class EdgeBackForeRatioHistogram(Algorithm):
         self.input = KeepLargestCC.invoke(self.input)
         self.input = BFillHole.invoke(self.input)
 
-        borderImage = BInternGradient.invoke(self.input, FlatSE.square(3))
+        borderImage = BInternGradient.invoke(self.input, FlatSE.square(3), False)
 
         self.output = [0.0] * self.bins
 
@@ -57,17 +50,13 @@ class EdgeBackForeRatioHistogram(Algorithm):
                             if self.input.getXYBoolean(_x, _y):
                                 foreground += 1.0
 
-                    ratio = jdiv(foreground, len(coords))
+                    ratio = fdiv(foreground, len(coords))
                     size += 1
-                    self.output[jint(jround(ratio * (self.bins - 1)))] += 1.0
+                    self.output[trunc_int32(round_half_up(ratio * (self.bins - 1)))] += 1.0
 
         for i in range(len(self.output)):
-            self.output[i] = jdiv(self.output[i], size)
+            self.output[i] = fdiv(self.output[i], size)
 
     @staticmethod
-    def invoke(img: Image, bins: int, windowRadius: int) -> list[float] | None:
-        try:
-            return EdgeBackForeRatioHistogram().preprocess(img, bins, windowRadius)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(img: Image, bins: int, windowRadius: int) -> list[float]:
+        return EdgeBackForeRatioHistogram().preprocess(img, bins, windowRadius)

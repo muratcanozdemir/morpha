@@ -1,17 +1,7 @@
-"""Finds the top-hat components of the input (a 31-pixel horizontal line SE, meant to pick out
-the thin petiole stalk against the broader leaf blade), picks the largest (and, if a close
-second-largest competes and sits lower in the image, that one instead), erases it from a
-copy of the input, and keeps only the largest remaining connected component. Deliberately a
-no-op (``output`` stays an unmodified copy of ``input``) if the largest component is too
-small or neither of the two largest candidates' centroids sit low enough in the image to
-plausibly be a petiole.
-"""
+"""Remove the leaf stalk, found by a top-hat with a horizontal line."""
 
 from __future__ import annotations
 
-import traceback
-
-from ..._numerics import idiv
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -83,7 +73,7 @@ class PetioleRemoval(Algorithm):
             return
 
         indexMax = index1
-        if idiv(max1, max2) < 3.0:
+        if max2 > 0 and max1 / max2 < 3.0:
             centroid1 = Tools.centroid(CCs[index1])
             centroid2 = Tools.centroid(CCs[index2])
             if centroid2.y > centroid1.y:
@@ -95,9 +85,5 @@ class PetioleRemoval(Algorithm):
         self.output = KeepLargestCC.invoke(self.output)
 
     @staticmethod
-    def invoke(img: Image) -> Image | None:
-        try:
-            return PetioleRemoval().preprocess(img)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(img: Image) -> Image:
+        return PetioleRemoval().preprocess(img)

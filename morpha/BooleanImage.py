@@ -1,17 +1,3 @@
-"""KNOWN DEFECT: the non-boolean *getters* are inverted with respect to what their names
-suggest -- ``getByte`` returns 255 for a **false** pixel and 0 for true, and ``getDouble``
-likewise returns 1.0 for false. The README documents this as matching the class's internal
-convention.
-
-DOWNSTREAM CONSEQUENCE: because ``getDouble`` is inverted but ``setDouble``
-is not, any generic double-view algorithm that both reads and writes through
-it stops being self-consistent on this type. ``morpha.algorithms.arithmetic.
-Minimum``, for instance, computes NOR instead of AND on a pair of
-``BooleanImage``s -- see ``morpha/algorithms/mm/binary/geo/BGeodesicDilation.py``
-for the mechanism and ``BReconstructionByDilation.py`` for the resulting
-infinite loop in ``BFillHole``/``ConvexHull(..., filled=True)``.
-"""
-
 from __future__ import annotations
 
 import numpy as np
@@ -65,32 +51,32 @@ class BooleanImage(Image):
         self._pixels[i] = bool(p)
 
     def getInt(self, i: int) -> int:
-        return INT_MAX if not self._pixels[i] else INT_MIN
+        return INT_MAX if self._pixels[i] else INT_MIN
 
     def setInt(self, i: int, p: int) -> None:
         self._pixels[i] = p != INT_MIN
 
     def getByte(self, i: int) -> int:
-        return 255 if not self._pixels[i] else 0
+        return 255 if self._pixels[i] else 0
 
     def setByte(self, i: int, p: int) -> None:
         self._pixels[i] = p > 0
 
     def getDouble(self, i: int) -> float:
-        return 1.0 if not self._pixels[i] else 0.0
+        return 1.0 if self._pixels[i] else 0.0
 
     def setDouble(self, i: int, p: float) -> None:
         self._pixels[i] = p > 0.0
 
     # ------------------------------------------------------------------
     def getDoubleArray(self) -> np.ndarray:
-        return np.where(self._pixels, 0.0, 1.0)
+        return np.where(self._pixels, 1.0, 0.0)
 
     def setDoubleArray(self, a: np.ndarray) -> None:
         self._pixels[:] = np.asarray(a, np.float64) > 0.0
 
     def getByteArray(self) -> np.ndarray:
-        return np.where(self._pixels, 0, 255).astype(np.int64)
+        return np.where(self._pixels, 255, 0).astype(np.int64)
 
     def setByteArray(self, a: np.ndarray) -> None:
         self._pixels[:] = np.asarray(a, np.int64) > 0

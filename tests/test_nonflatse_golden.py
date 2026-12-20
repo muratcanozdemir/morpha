@@ -1,9 +1,3 @@
-"""Everything here is compared bit-exactly except ``decompose``, which is compared
-sign-invariantly. The sign is unobservable through the library -- ``Convolution``, the only
-caller, discards the result on the next line -- so the test pins what is actually
-determined: the outer product, the magnitudes, and the shape.
-"""
-
 from __future__ import annotations
 
 import math
@@ -20,8 +14,7 @@ GOLDEN = Path(__file__).parent / "goldens" / "nonflatse.txt"
 
 def parse_double(s: str) -> float:
     if s in ("Infinity", "-Infinity", "NaN"):
-        return {"Infinity": float("inf"), "-Infinity": float("-inf"),
-                "NaN": float("nan")}[s]
+        return {"Infinity": float("inf"), "-Infinity": float("-inf"), "NaN": float("nan")}[s]
     return float.fromhex(s)
 
 
@@ -33,14 +26,9 @@ def split_values(s: str) -> list[str]:
 
 
 def describe(se: NonFlatSE) -> tuple:
-    vals = [se.getXYDouble(x, y)
-            for y in range(se.getYDim())
-            for x in range(se.getXDim())]
-    coords = ";".join(
-        "null" if p is None else f"{p.x},{p.y}" for p in se.getCoords()
-    )
-    return (str(se.getXDim()), str(se.getYDim()),
-            f"{se.center.x},{se.center.y}", vals, coords)
+    vals = [se.getXYDouble(x, y) for y in range(se.getYDim()) for x in range(se.getXDim())]
+    coords = ";".join("null" if p is None else f"{p.x},{p.y}" for p in se.getCoords())
+    return (str(se.getXDim()), str(se.getYDim()), f"{se.center.x},{se.center.y}", vals, coords)
 
 
 def generate() -> list[tuple]:
@@ -71,8 +59,9 @@ def generate() -> list[tuple]:
             dump(f"Gaussian({r}).decompose[1]", d[1])
     for r in [2, 3]:
         d = NonFlatSE.cone(r, 1.0).decompose()
-        rows.append((f"cone({r},1.0).decompose", "0", "0", "-",
-                     "null" if d is None else "pair", ""))
+        rows.append(
+            (f"cone({r},1.0).decompose", "0", "0", "-", "null" if d is None else "pair", "")
+        )
     for w in range(1, 5):
         d = NonFlatSE.box(w, w, 0.25).decompose()
         if d is None:
@@ -88,8 +77,7 @@ def generate() -> list[tuple]:
             for p in se.getCoords():
                 vals.append(p.x)
                 vals.append(p.y)
-            rows.append((f"FloatingFlatSE.circle({r},{per})", "0", "0", "-",
-                         vals, ""))
+            rows.append((f"FloatingFlatSE.circle({r},{per})", "0", "0", "-", vals, ""))
     return rows
 
 
@@ -133,13 +121,10 @@ def test_nonflatse_matches_golden():
             continue
 
         if sign_invariant:
-            # GetCoords' output is itself sign-dependent: a negative centre value suppresses
-            # the leading (0,0) and leaves a trailing null (the known abs() inconsistency
-            # documented on getCoords). Demanding the two sides agree would be demanding they
-            # agree on the SVD sign, which is not determined. Instead assert each side
-            # produced the pattern ITS OWN sign implies.
-            for side, vals, coords in (("want", want, g_coords),
-                                       ("python", a_vals, a_coords)):
+            # getCoords depends on the SVD's sign: a negative centre value suppresses the leading
+            # (0,0) and leaves a trailing null. The sign is not determined, so check that each side
+            # produced the pattern its own sign implies.
+            for side, vals, coords in (("want", want, g_coords), ("python", a_vals, a_coords)):
                 centre = vals[len(vals) // 2]
                 got = coords.split(";")
                 if centre >= 0.0:
@@ -190,8 +175,9 @@ def test_decompose_outer_product_reconstructs_kernel():
         vv = np.array([v.getXYDouble(0, i) for i in range(v.getYDim())])
         product = np.outer(vv, hv)  # [y][x]
 
-        original = np.array([[se.getXYDouble(x, y) for x in range(se.getXDim())]
-                             for y in range(se.getYDim())])
+        original = np.array(
+            [[se.getXYDouble(x, y) for x in range(se.getXDim())] for y in range(se.getYDim())]
+        )
 
         assert np.allclose(product, original, rtol=1e-10, atol=1e-14), (
             f"Gaussian({r}): outer product of the decomposition does not "

@@ -1,36 +1,14 @@
-"""A large bundle of morphological-covariance-style feature histograms computed at ``size``
-circular scales (radius ``1..size``), all normalised at the end by dividing every ``output``
-slot by ``input.getSize()``.
-
-Two families of per-scale intermediate images feed the seven histogram
-sub-methods:
-
-- ``tmpsO``/``tmpsC``: per-scale erosion/dilation (then, after
-  ``histoED``, re-dilated/re-eroded by the same SE -- an opening/closing
-  via two half-steps) -- feeds ``histoED`` and ``histoOCDouble``.
-- ``tmpsO2``/``tmpsC2``: per-scale *lists* of openings/closings, one per
-  ``FlatSE.pointCouples(radius)`` element (a "rotating" 2-point SE family)
-  -- feeds ``locHistoOC``... no, ``locHistoOC`` uses the first family; the
-  ``rit*`` methods (``ritMaxMin``, ``ritMinMin``, ``ritMedMed``,
-  ``ritVarVar``, ``ritAngleDiffAngleDiff``) use this second family, each
-  reducing the per-scale point-couple list to one image via a different
-  statistic (max/min, min/min, median/median, variance/variance, and a
-  circular-angle-spread-derived value) before histogramming which scale
-  wins per pixel.
-
-``ritMaxMin``/``ritMinMin`` are asymmetric by name only for the first: ``ritMaxMin`` reduces
-the opening family by ``Maximum`` and the closing family by ``Minimum``; every other
-``rit*`` method (including ``ritMinMin``) reduces both families the same way.
+"""Histograms of per-pixel responses to circles and to point pairs of increasing radius
+(Aptoula and Lefevre).
 """
 
 from __future__ import annotations
 
 import math
-import traceback
 
 import numpy as np
 
-from ..._numerics import jdiv
+from ..._numerics import fdiv
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
 from ...GlobalException import GlobalException
@@ -47,12 +25,8 @@ _DOUBLE_MAX = 1.7976931348623157e308
 
 
 def _runningExtreme(stack: np.ndarray, init: float, greater: bool) -> np.ndarray:
-    """Vectorized equivalent of the shape repeated (with small variations)
-    across every histogram sub-method below: ``best = init; idx = 0; for k
-    in range(n): if (d > best if greater else d < best): idx = k; best =
-    d`` -- evaluated once per output pixel over the leading axis of
-    ``stack`` (shape ``(n, ...)``). Returns just the winning index array
-    (``int64``), since every call site here immediately ``bincount``s it.
+    """Index along the first axis of the first strict maximum (or minimum) of ``stack`` that
+    beats ``init``, and 0 where none does.
     """
     n = stack.shape[0]
     best = np.full(stack.shape[1:], init, dtype=np.float64)
@@ -82,7 +56,14 @@ class ExtendedMorphologicalCovariance(Algorithm):
 
         size = self.size
         self.output = [0.0] * (
-            2 * size * 2 + size * 2 + (size + 1) * 2 + 2 * size + 2 * size + 2 * size + 2 * size + 2 * size
+            2 * size * 2
+            + size * 2
+            + (size + 1) * 2
+            + 2 * size
+            + 2 * size
+            + 2 * size
+            + 2 * size
+            + 2 * size
         )
 
         self._imageSize = self.input.getSize()
@@ -137,20 +118,11 @@ class ExtendedMorphologicalCovariance(Algorithm):
 
         self._ritAngleDiffAngleDiff(tmpsO2, tmpsC2, offset)
         for i in range(len(self.output)):
-            self.output[i] = jdiv(self.output[i], self._imageSize)
+            self.output[i] = fdiv(self.output[i], self._imageSize)
 
     def _ritAngleDiffAngleDiff(
         self, tmpsO2: list[list[Image]], tmpsC2: list[list[Image]], offset: int
     ) -> None:
-        """Vectorized. Two nested instances of the running-extreme shape:
-        for each scale ``j``, the per-pixel ``indexMax``/``indexMin`` over
-        the ``n`` point-couple images is a running-argmax (seed ``0.0``)
-        and a running-argmin (seed ``DOUBLE_MAX``) over the same stack,
-        via :func:`_runningExtreme`; then the outer per-pixel reduction
-        over the ``size`` per-scale ``diff`` images is a running-argmin
-        (seed ``DOUBLE_MAX``) of its own. ``diff * math.pi / n`` is kept
-        in the same left-to-right grouping (``(diff * pi) / n``) so the
-        floating-point result matches the scalar loop bit-for-bit."""
         size = self.size
         tmpsO = [None] * size
         tmpsC = [None] * size
@@ -180,9 +152,7 @@ class ExtendedMorphologicalCovariance(Algorithm):
             self.output[offset + k] += float(countsO[k])
             self.output[offset + size + k] += float(countsC[k])
 
-    def _ritVarVar(
-        self, tmpsO2: list[list[Image]], tmpsC2: list[list[Image]], offset: int
-    ) -> None:
+    def _ritVarVar(self, tmpsO2: list[list[Image]], tmpsC2: list[list[Image]], offset: int) -> None:
         size = self.size
         tmpsO: list[Image] = [None] * size
         tmpsC: list[Image] = [None] * size
@@ -196,10 +166,10 @@ class ExtendedMorphologicalCovariance(Algorithm):
                 var = 0.0
                 for k in range(n):
                     mean += tmpsO2[j][k].getDouble(i)
-                mean = jdiv(mean, n)
+                mean = fdiv(mean, n)
                 for k in range(n):
                     var += (mean - tmpsO2[j][k].getDouble(i)) * (mean - tmpsO2[j][k].getDouble(i))
-                var = jdiv(var, n)
+                var = fdiv(var, n)
 
                 tmpsO[j].setDouble(i, var)
 
@@ -207,10 +177,10 @@ class ExtendedMorphologicalCovariance(Algorithm):
                 var = 0.0
                 for k in range(n):
                     mean += tmpsC2[j][k].getDouble(i)
-                mean = jdiv(mean, n)
+                mean = fdiv(mean, n)
                 for k in range(n):
                     var += (mean - tmpsC2[j][k].getDouble(i)) * (mean - tmpsC2[j][k].getDouble(i))
-                var = jdiv(var, n)
+                var = fdiv(var, n)
 
                 tmpsC[j].setDouble(i, var)
 
@@ -237,17 +207,7 @@ class ExtendedMorphologicalCovariance(Algorithm):
             self.output[offset + indexO] += 1.0
             self.output[offset + size + indexC] += 1.0
 
-    def _ritMedMed(
-        self, tmpsO2: list[list[Image]], tmpsC2: list[list[Image]], offset: int
-    ) -> None:
-        """Vectorized. The per-pixel median-of-``n`` reuses the ``GRankFilter`` (section 6.3)
-        pattern: stack the ``n`` point-couple images and ``np.sort`` along that axis, then
-        index the middle row -- the rank-``n//2`` order statistic of a multiset doesn't
-        depend on gather order, so this is bit-exact with the scalar gather+``list.sort()``
-        for any finite input (same NaN-ordering caveat as ``GRankFilter``, not exercised by
-        golden coverage). The final per-pixel reduction over the ``size`` medians is the
-        same running-argmax shape as the rest of this file.
-        """
+    def _ritMedMed(self, tmpsO2: list[list[Image]], tmpsC2: list[list[Image]], offset: int) -> None:
         size = self.size
         tmpsO = [None] * size
         tmpsC = [None] * size
@@ -273,13 +233,8 @@ class ExtendedMorphologicalCovariance(Algorithm):
             self.output[offset + k] += float(countsO[k])
             self.output[offset + size + k] += float(countsC[k])
 
-    def _ritMinMin(
-        self, tmpsO2: list[list[Image]], tmpsC2: list[list[Image]], offset: int
-    ) -> None:
-        """The per-scale ``Minimum.invoke`` reduction (arithmetic package,
-        section 7.1, not yet vectorized) is left as-is -- only the final
-        per-pixel running-argmax over the ``size`` reduced images is
-        vectorized here, via :func:`_runningExtreme`."""
+    def _ritMinMin(self, tmpsO2: list[list[Image]], tmpsC2: list[list[Image]], offset: int) -> None:
+        """Histograms of the winning scale after reducing both families over orientations by minimum."""
         size = self.size
         tmpsO: list[Image] = [None] * size
         tmpsC: list[Image] = [None] * size
@@ -304,12 +259,8 @@ class ExtendedMorphologicalCovariance(Algorithm):
             self.output[offset + k] += float(countsO[k])
             self.output[offset + size + k] += float(countsC[k])
 
-    def _ritMaxMin(
-        self, tmpsO2: list[list[Image]], tmpsC2: list[list[Image]], offset: int
-    ) -> None:
-        """Same shape as :meth:`_ritMinMin`; only the opening family is
-        reduced by ``Maximum`` here instead of ``Minimum`` (see this
-        module's docstring on the asymmetric naming)."""
+    def _ritMaxMin(self, tmpsO2: list[list[Image]], tmpsC2: list[list[Image]], offset: int) -> None:
+        """As ``_ritMinMin``, with the opening family reduced by maximum."""
         size = self.size
         tmpsO: list[Image] = [None] * size
         tmpsC: list[Image] = [None] * size
@@ -337,19 +288,6 @@ class ExtendedMorphologicalCovariance(Algorithm):
     def _locHistoOC(
         self, tmpsO: list[Image], tmpsC: list[Image], ses: list[FlatSE], offset: int
     ) -> None:
-        """Vectorized. This is a different shape from the rest of the file: for each pixel,
-        count across the ``size`` scales how many times the scale image disagrees with the
-        original (``Tools.cmpr(d, d1) != 0``, a +-1e-8 epsilon compare), then histogram that
-        0..size count. ``Tools.cmpr``'s ``!= 0`` branch is reproduced as "the difference is
-        *not* within +-1e-8" -- the sign of the difference is irrelevant to a ``!= 0`` test,
-        so ``dO - original`` vs. the scalar loop's ``original - dO`` give identical mismatch
-        masks. NaN needs no special-casing either: both comparisons in the ``-1e-8 <= diff
-        <= 1e-8`` in-range test are false for a NaN ``diff``, so it falls through to
-        "mismatch", matching ``Tools.cmpr``'s own NaN fallthrough (neither branch taken,
-        function returns -1, i.e. != 0) exactly. No ``ByteImage`` intermediate is needed --
-        the counts are plain per-pixel integers in ``[0, size]``, directly
-        ``bincount``-able.
-        """
         size = self.size
         original = self.input.getDoubleArray()
 
@@ -373,11 +311,6 @@ class ExtendedMorphologicalCovariance(Algorithm):
     def _histoED(
         self, tmpsO: list[Image], tmpsC: list[Image], ses: list[FlatSE], offset: int
     ) -> None:
-        """Vectorized: build the ``(size, imageSize)`` stack of per-scale
-        ``jdiv(original - dO, |coords|)`` values (the divisor is always a
-        positive integer, so ``jdiv``'s zero-divisor branch never fires
-        and plain NumPy division matches it exactly), then reduce with
-        :func:`_runningExtreme`."""
         size = self.size
         original = self.input.getDoubleArray()
         divisors = np.array(
@@ -402,9 +335,7 @@ class ExtendedMorphologicalCovariance(Algorithm):
     def _histoOCDouble(
         self, tmpsO: list[Image], tmpsC: list[Image], ses: list[FlatSE], offset: int
     ) -> None:
-        """Vectorized. The first pass is the same running-argmax shape as :meth:`_histoED`, on
-        ``abs(...)`` values.
-        """
+        """Histograms of the winning scale by absolute difference from the input per SE pixel."""
         size = self.size
         original = self.input.getDoubleArray()
         n = original.shape[0]
@@ -441,9 +372,5 @@ class ExtendedMorphologicalCovariance(Algorithm):
             self.output[offset + 3 * size + k] += float(countsC2[k])
 
     @staticmethod
-    def invoke(image: Image, size: int) -> list[float] | None:
-        try:
-            return ExtendedMorphologicalCovariance().preprocess(image, size)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, size: int) -> list[float]:
+        return ExtendedMorphologicalCovariance().preprocess(image, size)

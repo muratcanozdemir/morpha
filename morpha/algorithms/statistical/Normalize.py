@@ -1,18 +1,11 @@
-"""Rescales a mono-channel image to a target mean/sdev, ``(pixel - imageMean + targetMean) /
-(imageSdev / targetSdev)``.
-"""
+"""Shift and scale a mono-channel image to a given mean and standard deviation."""
 
 from __future__ import annotations
 
-import traceback
-
-from ..._numerics import jdiv
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
 from ...GlobalException import GlobalException
 from ...Image import Image
-from .Mean import Mean
-from .SDev import SDev
 
 
 class Normalize(Algorithm):
@@ -26,29 +19,14 @@ class Normalize(Algorithm):
         self.outputFields = "output"
 
     def execute(self) -> None:
-        cdim = self.input.getCDim()
-        if cdim != 1:
+        if self.input.getCDim() != 1:
             raise GlobalException("Sorry, only grayscale images for now...")
-
         self.output = DoubleImage(self.input, True)
-
-        imageMean = Mean.invoke(self.input)
-        imageSdev = SDev.invoke(self.input)
-
-        size = self.input.getSize()
-        for i in range(size):
-            self.output.setDouble(
-                i,
-                jdiv(
-                    self.input.getDouble(i) - imageMean + self.mean,
-                    jdiv(imageSdev, self.sdev),
-                ),
-            )
+        values = self.input.getDoubleArray()
+        deviation = float(values.std())
+        scale = self.sdev / deviation if deviation > 0.0 else 0.0
+        self.output.setDoubleArray((values - values.mean()) * scale + self.mean)
 
     @staticmethod
-    def invoke(img: Image, mean: float, sdev: float) -> DoubleImage | None:
-        try:
-            return Normalize().preprocess(img, mean, sdev)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(img: Image, mean: float, sdev: float) -> DoubleImage:
+        return Normalize().preprocess(img, mean, sdev)

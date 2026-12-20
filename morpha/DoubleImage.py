@@ -7,7 +7,14 @@ from __future__ import annotations
 
 import numpy as np
 
-from ._numerics import int32, int32_arr, jint, jint_arr, jround, jround_arr
+from ._numerics import (
+    round_half_up,
+    round_half_up_arr,
+    trunc_int32,
+    trunc_int32_arr,
+    wrap_int32,
+    wrap_int32_arr,
+)
 from .Image import Image
 
 
@@ -69,13 +76,13 @@ class DoubleImage(Image):
         self._pixels[i] = 1.0 if p else 0.0
 
     def getInt(self, i: int) -> int:
-        return jint(4294967295.0 * (float(self._pixels[i]) - 0.5))
+        return trunc_int32(4294967295.0 * (float(self._pixels[i]) - 0.5))
 
     def setInt(self, i: int, p: int) -> None:
         self._pixels[i] = 2.328306437080797e-10 * p + 0.5
 
     def getByte(self, i: int) -> int:
-        return int32(jround(255.0 * float(self._pixels[i])))
+        return wrap_int32(round_half_up(255.0 * float(self._pixels[i])))
 
     def setByte(self, i: int, p: int) -> None:
         self._pixels[i] = 0.00392156862745098 * p
@@ -94,7 +101,7 @@ class DoubleImage(Image):
         self._pixels[:] = np.asarray(a, np.float64)
 
     def getByteArray(self) -> np.ndarray:
-        return int32_arr(jround_arr(255.0 * self._pixels)).astype(np.int64)
+        return wrap_int32_arr(round_half_up_arr(255.0 * self._pixels)).astype(np.int64)
 
     def setByteArray(self, a: np.ndarray) -> None:
         self._pixels[:] = 0.00392156862745098 * np.asarray(a, np.float64)
@@ -106,4 +113,4 @@ class DoubleImage(Image):
         self._pixels[:] = np.where(np.asarray(a, bool), 1.0, 0.0)
 
     def getIntArray(self) -> np.ndarray:
-        return jint_arr(4294967295.0 * (self._pixels - 0.5)).astype(np.int64)
+        return trunc_int32_arr(4294967295.0 * (self._pixels - 0.5)).astype(np.int64)

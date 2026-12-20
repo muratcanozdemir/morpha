@@ -1,18 +1,4 @@
-"""The ``morpha.algorithms.statistical`` package.
-
-Basic per-image statistics (``Mean``, ``SDev``, ``Variance``, ``Kurtosis``, ``Skewness``,
-``ContrastRatio``, ``NMSE``, ``Normalize``), spatial/central/ invariant moments (``Moment``,
-``CentralMoment``, ``SpatialMoment``, ``InvariantMoment``, ``ZernikeMoment``), and
-channel-space PCA (``PCA``, ``ReversePCA``).
-
-Notable known findings (see each file's docstring for the full case): ``CentralMoment``
-never actually centres anything -- so ``SpatialMoment`` and ``InvariantMoment``, both built
-on it, inherit the same defect. ``NMSE`` is effectively always ``0.0``/``NaN``, a
-consequence of the already- documented ``Tools.VSub`` bug. ``PCA.getVariances`` has the same
-allocate-fresh-zeros-mutate-input-instead shape as ``Tools.VAddC``/``VSub``. ``PCA``'s
-eigendecomposition is a new accepted divergence, the same category as
-``NonFlatSE.decompose``'s SVD.
-"""
+"""Image statistics, moments and PCA."""
 
 from .CentralMoment import CentralMoment
 from .ContrastRatio import ContrastRatio

@@ -1,15 +1,8 @@
-"""Isolates the leaf's internal vein network (opening/closing by reconstruction to smooth the
-blade, then an internal gradient with a cross SE to pick out thin structures, masked to
-exclude the outer border) and reports, for a growing sequence of ``GPathOpening``
-minimum-path-lengths, what fraction of the vein network's volume survives -- a profile of
-how much of the signal is "long, thin paths" at each length threshold.
-"""
+"""Path-opening profile of the vein network at increasing lengths."""
 
 from __future__ import annotations
 
-import traceback
-
-from ..._numerics import jdiv
+from ..._numerics import fdiv
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -56,12 +49,8 @@ class VeinProfile(Algorithm):
         self.output = [0.0] * self.size
         for i in range(self.size):
             tmp = GPathOpening.invoke(veins, self.initialLength + self.step * i)
-            self.output[i] = jdiv(Tools.volume(tmp, 0), originalVol)
+            self.output[i] = fdiv(Tools.volume(tmp, 0), originalVol)
 
     @staticmethod
-    def invoke(img: Image, size: int, initialLen: int, step: int) -> list[float] | None:
-        try:
-            return VeinProfile().preprocess(img, size, initialLen, step)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(img: Image, size: int, initialLen: int, step: int) -> list[float]:
+        return VeinProfile().preprocess(img, size, initialLen, step)

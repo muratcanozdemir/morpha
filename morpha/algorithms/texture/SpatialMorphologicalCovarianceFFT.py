@@ -1,16 +1,9 @@
-"""Identical to ``SpatialMorphologicalCovariance`` (same four-direction two-point-SE erosion
-scheme, same output layout), but valuated by the ``(momentX, momentY)`` spatial moment of
-each erosion's FFT magnitude rather than the plain spatial image.
-"""
+"""Spatial-moment covariance of the Fourier magnitude, in four orientations."""
 
 from __future__ import annotations
 
-import traceback
-
-from ..._numerics import Point, jdiv
+from ..._numerics import Point, fdiv
 from ...Algorithm import Algorithm
-from ...DoubleImage import DoubleImage
-from ...GlobalException import GlobalException
 from ...Image import Image
 from ...util.se.FlatSE import FlatSE
 from ..frequential.FFT import FFT
@@ -34,8 +27,7 @@ class SpatialMorphologicalCovarianceFFT(Algorithm):
         size = self.len * 4 * cdim
         self.output = [0.0] * size
 
-        fft: list[DoubleImage] = FFT.invoke(self.input, False, 2)
-        originalVolumes = SpatialMoment.invoke(fft[0], self.momentX, self.momentY)
+        originalVolumes = [self._moment(self.input.getChannel(c)) for c in range(cdim)]
         for i in range(1, self.len + 1):
             side = i * 2 + 1
 
@@ -45,10 +37,9 @@ class SpatialMorphologicalCovarianceFFT(Algorithm):
 
             tmp = GErosion.invoke(self.input, se)
 
-            fft = FFT.invoke(tmp, False, 2)
-            moments = SpatialMoment.invoke(fft[0], self.momentX, self.momentY)
             for c in range(cdim):
-                self.output[c * 4 * self.len + i - 1] = jdiv(moments[c], originalVolumes[c])
+                moments = self._moment(tmp.getChannel(c))
+                self.output[c * 4 * self.len + i - 1] = fdiv(moments, originalVolumes[c])
 
             se = FlatSE(side, side, Point(i, i))
             se.setXYBoolean(0, 0, True)
@@ -56,12 +47,9 @@ class SpatialMorphologicalCovarianceFFT(Algorithm):
 
             tmp = GErosion.invoke(self.input, se)
 
-            fft = FFT.invoke(tmp, False, 2)
-            moments = SpatialMoment.invoke(fft[0], self.momentX, self.momentY)
             for c in range(cdim):
-                self.output[c * 4 * self.len + self.len + i - 1] = jdiv(
-                    moments[c], originalVolumes[c]
-                )
+                moments = self._moment(tmp.getChannel(c))
+                self.output[c * 4 * self.len + self.len + i - 1] = fdiv(moments, originalVolumes[c])
 
             se = FlatSE(side, 1, Point(i, 0))
             se.setXYBoolean(0, 0, True)
@@ -69,11 +57,10 @@ class SpatialMorphologicalCovarianceFFT(Algorithm):
 
             tmp = GErosion.invoke(self.input, se)
 
-            fft = FFT.invoke(tmp, False, 2)
-            moments = SpatialMoment.invoke(fft[0], self.momentX, self.momentY)
             for c in range(cdim):
-                self.output[c * 4 * self.len + 2 * self.len + i - 1] = jdiv(
-                    moments[c], originalVolumes[c]
+                moments = self._moment(tmp.getChannel(c))
+                self.output[c * 4 * self.len + 2 * self.len + i - 1] = fdiv(
+                    moments, originalVolumes[c]
                 )
 
             se = FlatSE(side, side, Point(i, i))
@@ -82,17 +69,16 @@ class SpatialMorphologicalCovarianceFFT(Algorithm):
 
             tmp = GErosion.invoke(self.input, se)
 
-            fft = FFT.invoke(tmp, False, 2)
-            moments = SpatialMoment.invoke(fft[0], self.momentX, self.momentY)
             for c in range(cdim):
-                self.output[c * 4 * self.len + 3 * self.len + i - 1] = jdiv(
-                    moments[c], originalVolumes[c]
+                moments = self._moment(tmp.getChannel(c))
+                self.output[c * 4 * self.len + 3 * self.len + i - 1] = fdiv(
+                    moments, originalVolumes[c]
                 )
 
+    def _moment(self, channel: Image) -> float:
+        fft = FFT.invoke(channel, False, 2)
+        return SpatialMoment.invoke(fft[0], self.momentX, self.momentY)[0]
+
     @staticmethod
-    def invoke(image: Image, length: int, momentX: int, momentY: int) -> list[float] | None:
-        try:
-            return SpatialMorphologicalCovarianceFFT().preprocess(image, length, momentX, momentY)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, length: int, momentX: int, momentY: int) -> list[float]:
+        return SpatialMorphologicalCovarianceFFT().preprocess(image, length, momentX, momentY)

@@ -1,10 +1,3 @@
-"""Not covered here: ``noise.{Gaussian,Speckle}`` both use an unseeded RNG (non-deterministic
-like ``segmentation.MeanShift``), so there's no bit-exact target -- see
-``morpha/algorithms/noise/__init__.py``.
-
-``LoadRAW``/``LoadFLO``/``Seg2Image`` read fixture files checked in at ``fixtures/``.
-"""
-
 from __future__ import annotations
 
 import math
@@ -12,8 +5,8 @@ import struct
 from pathlib import Path
 
 import pytest
-
 from _platform import libm_ulp
+
 from morpha import ByteImage
 from morpha.algorithms.experimental import AreaLimits, Weird
 from morpha.algorithms.features import QFZBasedStableRegions
@@ -192,19 +185,13 @@ def test_misc_matches_golden():
     check_bool("PetioleRemoval(leaf)", PetioleRemoval.invoke(leaf))
     check_vector("VeinProfile(leaf,4,5,4)", VeinProfile.invoke(leaf, 4, 5, 4))
 
-    check_gray(
-        "LoadRAW(fixtures/test.raw)", LoadRAW.invoke(str(FIXTURES / "test.raw"))
-    )
+    check_gray("LoadRAW(fixtures/test.raw)", LoadRAW.invoke(str(FIXTURES / "test.raw")))
     check_double(
         "LoadFLO(fixtures/test.flo)",
         LoadFLO.invoke(str(FIXTURES / "test.flo")),
         max_ulp=libm_ulp(2),
     )
 
-    check_int(
-        "Seg2Image(fixtures/test.seg)", Seg2Image.invoke(str(FIXTURES / "test.seg"))
-    )
+    check_int("Seg2Image(fixtures/test.seg)", Seg2Image.invoke(str(FIXTURES / "test.seg")))
 
-    assert not failures, (
-        f"{len(failures)} golden checks failed:\n  " + "\n  ".join(failures[:40])
-    )
+    assert not failures, f"{len(failures)} golden checks failed:\n  " + "\n  ".join(failures[:40])

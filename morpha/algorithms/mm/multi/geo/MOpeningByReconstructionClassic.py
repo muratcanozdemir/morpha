@@ -1,13 +1,8 @@
-"""Erode, then reconstruct by the naive fixpoint-loop ``MReconstructionByDilation`` (with a
-fixed ``FlatSE.square(3)`` connectivity) instead of the FIFO-based ``MFastReconstruction``.
-"""
+"""Erosion followed by iterated geodesic dilations."""
 
 from __future__ import annotations
 
-import traceback
-
 from .....Algorithm import Algorithm
-from .....GlobalException import GlobalException
 from .....Image import Image
 from .....util.ordering import AlgebraicOrdering
 from .....util.se import FlatSE
@@ -27,12 +22,10 @@ class MOpeningByReconstructionClassic(Algorithm):
 
     def execute(self) -> None:
         marker = MErosion.invoke(self.input, self.se, self.or_)
-        self.output = MReconstructionByDilation.invoke(marker, FlatSE.square(3), self.input, self.or_)
+        self.output = MReconstructionByDilation.invoke(
+            marker, FlatSE.square(3), self.input, self.or_
+        )
 
     @staticmethod
-    def invoke(image: Image, se: FlatSE, or_: AlgebraicOrdering) -> Image | None:
-        try:
-            return MOpeningByReconstructionClassic().preprocess(image, se, or_)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, se: FlatSE, or_: AlgebraicOrdering) -> Image:
+        return MOpeningByReconstructionClassic().preprocess(image, se, or_)

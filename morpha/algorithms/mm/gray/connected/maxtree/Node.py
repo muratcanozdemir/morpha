@@ -1,7 +1,4 @@
-"""A max-tree node: a grey level, its parent/children in the tree, and the
-pixels that flat-zone at that level owns (after canonicalisation -- see
-``MaxTree``, which merges same-level parent/child pairs).
-"""
+"""A max-tree node. ``pixels`` holds the pixels of the whole subtree."""
 
 from __future__ import annotations
 

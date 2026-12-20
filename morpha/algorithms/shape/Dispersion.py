@@ -1,14 +1,8 @@
-"""Ratio of the farthest to the nearest contour point from the centroid, ``max_dist /
-min_dist`` (``0.0`` if the nearest contour point is exactly at the centroid).
-
-**Confirmed to hang forever**: calls ``mm/binary/geo.BFillHole.invoke`` directly on its
-(post-``KeepLargestCC``) input -- the exact already- documented hang path.
-"""
+"""Farthest over nearest contour distance from the centroid."""
 
 from __future__ import annotations
 
 import math
-import traceback
 
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
@@ -40,7 +34,7 @@ class Dispersion(Algorithm):
 
         centroid = ImageCentroid.invoke(self.input)
 
-        borderImage = BInternGradient.invoke(self.input, FlatSE.square(3))
+        borderImage = BInternGradient.invoke(self.input, FlatSE.square(3), False)
 
         maximum = 0.0
         minimum = 1.7976931348623157e308
@@ -61,9 +55,5 @@ class Dispersion(Algorithm):
             self.output = 0.0
 
     @staticmethod
-    def invoke(img: Image) -> float | None:
-        try:
-            return Dispersion().preprocess(img)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(img: Image) -> float:
+        return Dispersion().preprocess(img)

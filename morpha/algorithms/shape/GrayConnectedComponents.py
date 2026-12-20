@@ -1,14 +1,6 @@
-"""Like ``ConnectedComponents``, but 8-connected components are grouped by equal *label value*
-(``getXYInt``) rather than by a boolean foreground test -- so this partitions the whole
-image (every pixel belongs to some component), not just the foreground. Same
-``temp``/``temp2`` roles as ``ConnectedComponents``: ``temp`` marks pixels already queued
-for the current component (reset after each one); ``temp2`` marks pixels already assigned to
-some component.
-"""
+"""8-connected regions of equal value."""
 
 from __future__ import annotations
-
-import traceback
 
 from ..._numerics import Point
 from ...Algorithm import Algorithm
@@ -92,9 +84,5 @@ class GrayConnectedComponents(Algorithm):
         return pixels
 
     @staticmethod
-    def invoke(img: Image) -> list[list[Point]] | None:
-        try:
-            return GrayConnectedComponents().preprocess(img)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(img: Image) -> list[list[Point]]:
+        return GrayConnectedComponents().preprocess(img)

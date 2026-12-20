@@ -5,8 +5,7 @@ by the ``mm/gray/floating`` operators.
 
 from __future__ import annotations
 
-
-from ..._numerics import Point2D, jcos, jround, jsin
+from ..._numerics import Point2D, det_cos, det_sin, round_half_up
 
 TWO_PI = 6.283185307179586
 
@@ -24,20 +23,20 @@ class FloatingFlatSE:
         se.center = Point2D(0.0, 0.0)
         se.coords = [None] * perimeter
         for i in range(perimeter):
-            # Note the axes: x is driven by -sin and y by +cos, so the walk
-            # starts at (0, radius) and turns clockwise. Preserved as written.
-            x = -1 * radius * jsin(TWO_PI * i / perimeter)
-            if abs(jround(x) - x) <= 1.0e-8:
-                x = float(jround(x))
-            y = radius * jcos(TWO_PI * i / perimeter)
-            if abs(jround(y) - y) <= 1.0e-8:
-                y = float(jround(y))
+            x = -1 * radius * det_sin(TWO_PI * i / perimeter)
+            if abs(round_half_up(x) - x) <= 1.0e-8:
+                x = float(round_half_up(x))
+            y = radius * det_cos(TWO_PI * i / perimeter)
+            if abs(round_half_up(y) - y) <= 1.0e-8:
+                y = float(round_half_up(y))
             se.coords[i] = Point2D(x, y)
         return se
 
     def reflection(self) -> "FloatingFlatSE":
-        """Returns self, not a reflected copy."""
-        return self
+        se = FloatingFlatSE()
+        se.center = Point2D(-self.center.x, -self.center.y)
+        se.coords = [Point2D(-p.x, -p.y) for p in self.coords]
+        return se
 
     def getCoords(self):
         return self.coords

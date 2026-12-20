@@ -1,4 +1,4 @@
-"""The ``morpha.algorithms.segmentation`` package.berkeley.Seg2Image``."""
+"""Segmentation, thresholding and label-image operations."""
 
 from .BorderToDominantNeighborLabel import BorderToDominantNeighborLabel
 from .HysteresisThreshold import HysteresisThreshold

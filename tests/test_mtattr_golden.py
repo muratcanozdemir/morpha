@@ -86,9 +86,7 @@ def generate() -> list[tuple]:
         rows.append(
             (f"InvariantMoment(0.0,{order})", InvariantMoment(0.0, order).test(pixels, img))
         )
-    rows.append(
-        ("MultiInvariantMoment(0.0,1)", MultiInvariantMoment(0.0, 1).test(pixels, img2))
-    )
+    rows.append(("MultiInvariantMoment(0.0,1)", MultiInvariantMoment(0.0, 1).test(pixels, img2)))
 
     return rows
 
@@ -116,6 +114,5 @@ def test_mtattr_matches_golden():
             failures.append(f"{name}: got={value} want={want}")
 
     assert not failures, (
-        f"{len(failures)} of {len(actual)} golden checks failed:\n  "
-        + "\n  ".join(failures[:40])
+        f"{len(failures)} of {len(actual)} golden checks failed:\n  " + "\n  ".join(failures[:40])
     )

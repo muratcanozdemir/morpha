@@ -1,44 +1,12 @@
-"""A colour-edge- orientation/texton co-occurrence histogram (64 quantized-colour "textons"
-plus 18 gradient-orientation bins, each counted in 4 directions - horizontal, vertical, and
-both diagonals - and averaged).
-
-``ImageX`` (the 6-bit R/G/B-quantized colour index) and ``Texton`` (a same-colour-pair vote
-across each 2x2 tile's diagonals/edges) are both plain nested-list arrays. ``Texton``'s four
-independent (non-``elif``) ``if`` checks are preserved as-is: more than one can match a
-tile, in which case later checks silently overwrite earlier ones, so the final tile value is
-whichever of the four same-colour relations was checked last.
-
-Vectorized (no sequential per-pixel dependency anywhere in this file):
-
-- ``RGB``/``theta`` -- computed on shifted whole-array views of an
-  explicitly zero-bordered R/G/B stack (``_RGB``), *not* on the raw input
-  image, so a near-border interior pixel's Sobel-like taps that reach one
-  step past the interior range see the same phantom zeros the scalar
-  ``RGB[c][i][j]`` list would (rather than the real, edge-clamped pixel
-  value a naive "shift the raw image" vectorization would introduce).
-- ``Texton`` -- all four of a tile's ``if`` bodies copy the identical 2x2
-  block from ``ImageX`` to ``Texton`` regardless of *which* same-colour
-  relation matched, so the only thing that varies is whether *any* of the
-  four matched; reduces to one OR-of-four-comparisons mask over the tile
-  grid, broadcast back to pixels and used to select between the ``ImageX``
-  block and the untouched (implicitly zero) default.
-- ``MatrixH``/``V``/``RD``/``LD`` -- each is a masked-equality count over
-  a fixed pixel offset (``D=1``: horizontal, vertical, and both
-  diagonals), i.e. the same shift-and-histogram idea as ``Histogram.py``
-  (3.2): boolean-mask a shifted-equality array, ``bincount`` the winning
-  *other* array's (``Texton``'s or ``Ori``'s) values under that mask.
-  Integer counts, so the scatter order ``bincount`` imposes doesn't matter
-  (unlike an order-sensitive floating-point sum).
-"""
+"""Multi-texton histogram (Liu et al., 2010)."""
 
 from __future__ import annotations
 
 import math
-import traceback
 
 import numpy as np
 
-from ..._numerics import jacos_arr, jround_arr
+from ..._numerics import det_acos_arr, round_half_up_arr
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -86,7 +54,7 @@ class MultiTextonHistogram(Algorithm):
             gxy = np.sum(h * v, axis=0)
 
             with np.errstate(invalid="ignore"):
-                theta[1:-1, 1:-1] = jacos_arr(gxy / (gxx * gyy + 0.0001)) * 180.0 / math.pi
+                theta[1:-1, 1:-1] = det_acos_arr(gxy / (gxx * gyy + 0.0001)) * 180.0 / math.pi
 
         # ImageX: per-channel 4-way range quantization over every pixel
         # (not just the interior, and not border-zeroed -- raw byte
@@ -109,12 +77,10 @@ class MultiTextonHistogram(Algorithm):
         HI = quantize(full[:, :, 2])
         ImageX = 16 * VI + 4 * SI + HI
 
-        Ori = jround_arr(theta * CSB / 180.0)
+        Ori = round_half_up_arr(theta * CSB / 180.0)
         Ori = np.where(Ori >= CSB - 1, CSB - 1, Ori).astype(np.int64)
 
-        # Texton: every one of a tile's four independent ``if`` bodies
-        # performs the identical copy, so only "did any of the four
-        # same-colour relations match" matters (see module docstring).
+        # A 2x2 tile is a texton if any of the four same-colour relations holds.
         nTilesX = width // 2
         nTilesY = height // 2
         Texton = np.zeros((height, width), dtype=np.int64)
@@ -168,9 +134,5 @@ class MultiTextonHistogram(Algorithm):
             ) / 4.0
 
     @staticmethod
-    def invoke(image: Image) -> list[float] | None:
-        try:
-            return MultiTextonHistogram().preprocess(image)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image) -> list[float]:
+        return MultiTextonHistogram().preprocess(image)

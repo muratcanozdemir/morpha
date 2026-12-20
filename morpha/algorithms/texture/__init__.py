@@ -1,4 +1,4 @@
-"""The ``morpha.algorithms.texture`` package."""
+"""Texture descriptors."""
 
 from .AreaGranulometry import AreaGranulometry
 from .AttributeProfile import AttributeProfile

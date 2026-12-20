@@ -1,10 +1,6 @@
-"""The plain per-pixel average of the three RGB channels, ``(r + g + b) / 3``."""
+"""Mean of the three channels."""
 
 from __future__ import annotations
-
-import traceback
-
-import numpy as np
 
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
@@ -30,7 +26,7 @@ class RGB2AVG(Algorithm):
             raise GlobalException("The input must be a tristumulus RGB image")
 
         # Elementwise average -- vectorizes losslessly.
-        rgb = self.input.getByteArray().reshape(ydim, xdim, cdim).astype(np.float64)
+        rgb = self.input.getDoubleArray().reshape(ydim, xdim, cdim)
         avg = (rgb[:, :, 0] + rgb[:, :, 1] + rgb[:, :, 2]) / 3.0
         self.output.setDoubleArray(avg.reshape(-1))
 
@@ -39,9 +35,5 @@ class RGB2AVG(Algorithm):
         return (r + g + b) / 3.0
 
     @staticmethod
-    def invoke(image: Image) -> Image | None:
-        try:
-            return RGB2AVG().preprocess(image)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image) -> Image:
+        return RGB2AVG().preprocess(image)

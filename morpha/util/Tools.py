@@ -1,16 +1,21 @@
-"""General helpers used across the library. Each is flagged inline; do not repair one without
-regenerating the goldens, because callers depend on the observed behaviour.
-"""
-
 from __future__ import annotations
 
 import math
 import random
-import sys
 
 import numpy as np
 
-from .._numerics import Point, idiv, jacos, jatan2, jcos, jdiv, jint, jpow, jsin
+from .._numerics import (
+    Point,
+    det_acos,
+    det_atan2,
+    det_cos,
+    det_pow,
+    det_sin,
+    fdiv,
+    trunc_div,
+    trunc_int32,
+)
 from .Distance import Distance
 
 
@@ -18,8 +23,16 @@ class Tools:
     epsilon = 1.0e-8
 
     # 4-connected neighbours first, then the 4 diagonals.
-    N = [Point(1, 0), Point(0, 1), Point(-1, 0), Point(0, -1),
-         Point(1, 1), Point(-1, -1), Point(-1, 1), Point(1, -1)]
+    N = [
+        Point(1, 0),
+        Point(0, 1),
+        Point(-1, 0),
+        Point(0, -1),
+        Point(1, 1),
+        Point(-1, -1),
+        Point(-1, 1),
+        Point(1, -1),
+    ]
 
     # ------------------------------------------------------------------
     @staticmethod
@@ -51,26 +64,15 @@ class Tools:
     # ------------------------------------------------------------------
     @staticmethod
     def VAddC(v, c: float):
-        """ORIGINAL DEFECT: adds `c` to `v` in place, but returns a freshly
-        allocated all-zero array of the same length. Callers that use the
-        return value get zeros; callers that rely on the mutation get the
-        sum."""
-        tmp = np.zeros(len(v), dtype=np.float64)
-        for i in range(len(v)):
-            v[i] += c
-        return tmp
+        """``v + c`` as a new array."""
+        return np.asarray(v, dtype=np.float64) + c
 
     @staticmethod
     def VSub(v1, v2):
-        """ORIGINAL DEFECT: subtracts in place from `v1` and returns a
-        freshly allocated all-zero array. See :meth:`VAddC`."""
+        """``v1 - v2`` as a new array."""
         if len(v1) != len(v2):
-            print("Incompatible vector lengths", file=sys.stderr)
-            return None
-        diff = np.zeros(len(v1), dtype=np.float64)
-        for i in range(len(v1)):
-            v1[i] -= v2[i]
-        return diff
+            raise ValueError("Incompatible vector lengths")
+        return np.asarray(v1, dtype=np.float64) - np.asarray(v2, dtype=np.float64)
 
     @staticmethod
     def shuffle(array) -> None:
@@ -149,10 +151,10 @@ class Tools:
     # ------------------------------------------------------------------
     @staticmethod
     def circularVolume(img, channel: int, circleIndex: int, howManyCircles: int) -> float:
-        centerX = idiv(img.getXDim(), 2)
-        centerY = idiv(img.getYDim(), 2)
+        centerX = trunc_div(img.getXDim(), 2)
+        centerY = trunc_div(img.getYDim(), 2)
 
-        radius = idiv((circleIndex + 1) * min(centerX, centerY), howManyCircles)
+        radius = trunc_div((circleIndex + 1) * min(centerX, centerY), howManyCircles)
         if circleIndex + 1 == howManyCircles:
             radius = 2147483647
 
@@ -164,14 +166,15 @@ class Tools:
         return d
 
     @staticmethod
-    def circularMoment(img, channel: int, circleIndex: int, howManyCircles: int,
-                       moment: int) -> float:
+    def circularMoment(
+        img, channel: int, circleIndex: int, howManyCircles: int, moment: int
+    ) -> float:
         from ..algorithms.statistical.InvariantMoment import InvariantMoment
 
-        centerX = idiv(img.getXDim(), 2)
-        centerY = idiv(img.getYDim(), 2)
+        centerX = trunc_div(img.getXDim(), 2)
+        centerY = trunc_div(img.getYDim(), 2)
 
-        radius = idiv((circleIndex + 1) * min(centerX, centerY), howManyCircles)
+        radius = trunc_div((circleIndex + 1) * min(centerX, centerY), howManyCircles)
         if circleIndex + 1 == howManyCircles:
             radius = 2147483647
 
@@ -187,13 +190,12 @@ class Tools:
         return InvariantMoment.invoke(tmp, moment)[0]
 
     @staticmethod
-    def circularBandVolume(img, channel: int, circleIndex: int,
-                           howManyCircles: int) -> float:
-        centerX = idiv(img.getXDim(), 2)
-        centerY = idiv(img.getYDim(), 2)
+    def circularBandVolume(img, channel: int, circleIndex: int, howManyCircles: int) -> float:
+        centerX = trunc_div(img.getXDim(), 2)
+        centerY = trunc_div(img.getYDim(), 2)
 
-        outerRadius = idiv((circleIndex + 1) * min(centerX, centerY), howManyCircles)
-        innerRadius = idiv(circleIndex * min(centerX, centerY), howManyCircles)
+        outerRadius = trunc_div((circleIndex + 1) * min(centerX, centerY), howManyCircles)
+        innerRadius = trunc_div(circleIndex * min(centerX, centerY), howManyCircles)
         if circleIndex + 1 == howManyCircles:
             outerRadius = 2147483647
 
@@ -207,11 +209,11 @@ class Tools:
 
     @staticmethod
     def irregularCircularBandVolumes(img, bandIndex: int) -> float:
-        centerX = idiv(img.getXDim(), 2)
-        centerY = idiv(img.getYDim(), 2)
+        centerX = trunc_div(img.getXDim(), 2)
+        centerY = trunc_div(img.getYDim(), 2)
 
-        outerRadius = jpow(2.0, bandIndex)
-        innerRadius = jpow(2.0, bandIndex - 1)
+        outerRadius = det_pow(2.0, bandIndex)
+        innerRadius = det_pow(2.0, bandIndex - 1)
         if bandIndex == 0 or bandIndex == 1:
             outerRadius = 2.0
             innerRadius = 0.0
@@ -229,13 +231,13 @@ class Tools:
         xdim = img.getXDim()
         ydim = img.getYDim()
 
-        centerX = idiv(xdim, 2)
-        centerY = idiv(ydim, 2)
+        centerX = trunc_div(xdim, 2)
+        centerY = trunc_div(ydim, 2)
 
-        maxRadius = math.sqrt(2.0) * min(idiv(xdim, 2), idiv(ydim, 2))
+        maxRadius = math.sqrt(2.0) * min(trunc_div(xdim, 2), trunc_div(ydim, 2))
 
-        outerRadius = 1.0 / jpow(2.0, howManyCircles - bandIndex) * maxRadius
-        innerRadius = 1.0 / jpow(2.0, howManyCircles - bandIndex + 1) * maxRadius
+        outerRadius = 1.0 / det_pow(2.0, howManyCircles - bandIndex) * maxRadius
+        innerRadius = 1.0 / det_pow(2.0, howManyCircles - bandIndex + 1) * maxRadius
         if bandIndex <= 1:
             innerRadius = 0.0
 
@@ -260,14 +262,14 @@ class Tools:
             angle1 = 3.141592653589793
 
         d = 0.0
-        for x in range(idiv(xdim, 2), xdim):
+        for x in range(trunc_div(xdim, 2), xdim):
             for y in range(ydim):
-                _x = x - idiv(xdim, 2)
-                if y <= idiv(ydim, 2):
-                    _y = idiv(ydim, 2) - y
+                _x = x - trunc_div(xdim, 2)
+                if y <= trunc_div(ydim, 2):
+                    _y = trunc_div(ydim, 2) - y
                 else:
-                    _y = -1 * (y - idiv(ydim, 2))
-                myAngle = jatan2(_y, _x)
+                    _y = -1 * (y - trunc_div(ydim, 2))
+                myAngle = det_atan2(_y, _x)
                 if myAngle < 0.0:
                     myAngle += 3.141592653589793
                 if angle1 >= myAngle >= angle2:
@@ -318,23 +320,18 @@ class Tools:
         cog = Tools.centerOfGravity(img)
 
         numberOfNonZeroPixels = 0
-        histo = np.zeros(histoLength + 1, dtype=np.float64)
+        histo = np.zeros(histoLength, dtype=np.float64)
 
-        # ORIGINAL DEFECT: min/max are updated in an if/else-if chain, so a
-        # value cannot update `max` on the same iteration it fails to update
-        # `min`. The first non-zero pixel always sets `min` and never `max`.
-        minimum = 1.7976931348623157e308
-        maximum = 4.9e-324
+        minimum = math.inf
+        maximum = -math.inf
         for x in range(xdim):
             for y in range(ydim):
                 p = img.getXYDouble(x, y)
                 if p > 0.0:
                     numberOfNonZeroPixels += 1
                     tmp = Distance.EuclideanDistance(cog.x, cog.y, x, y)
-                    if tmp < minimum:
-                        minimum = tmp
-                    elif tmp > maximum:
-                        maximum = tmp
+                    minimum = min(minimum, tmp)
+                    maximum = max(maximum, tmp)
 
         coeff = (maximum - minimum) / histoLength
         if numberOfNonZeroPixels == 0:
@@ -345,7 +342,8 @@ class Tools:
                 p = img.getXYDouble(x, y)
                 if p > 0.0:
                     tmp = Distance.EuclideanDistance(cog.x, cog.y, x, y)
-                    histo[jint(jdiv(tmp - minimum, coeff))] += 1.0
+                    slot = trunc_int32(fdiv(tmp - minimum, coeff)) if coeff > 0.0 else 0
+                    histo[min(slot, histoLength - 1)] += 1.0
 
         for i in range(len(histo)):
             histo[i] /= numberOfNonZeroPixels
@@ -393,8 +391,8 @@ class Tools:
                     cy += y * p
 
         # Volume is 0 for an all-zero image.
-        cog.x = jint(jdiv(cx, volume))
-        cog.y = jint(jdiv(cy, volume))
+        cog.x = trunc_int32(fdiv(cx, volume))
+        cog.y = trunc_int32(fdiv(cy, volume))
         return cog
 
     # ------------------------------------------------------------------
@@ -422,26 +420,10 @@ class Tools:
 
     @staticmethod
     def shiftOrigin(img):
-        """Swap diagonal quadrants (an fftshift)."""
+        """Move the zero frequency to the centre of a mono-channel image (an fftshift)."""
         output = img.newInstance(False)
-
-        xdim = img.getXDim()
-        ydim = img.getYDim()
-        hx = idiv(xdim, 2)
-        hy = idiv(ydim, 2)
-
-        for x in range(hx):
-            for y in range(hy):
-                output.setXYDouble(x + hx, y + hy, img.getXYDouble(x, y))
-        for x in range(hx):
-            for y in range(hy, ydim):
-                output.setXYDouble(x + hx, y - hy, img.getXYDouble(x, y))
-        for x in range(hx, xdim):
-            for y in range(hy):
-                output.setXYDouble(x - hx, y + hy, img.getXYDouble(x, y))
-        for x in range(hx, xdim):
-            for y in range(hy, ydim):
-                output.setXYDouble(x - hx, y - hy, img.getXYDouble(x, y))
+        pixels = img.getDoubleArray().reshape(img.getYDim(), img.getXDim())
+        output.setDoubleArray(np.fft.fftshift(pixels).reshape(-1))
         return output
 
     # ------------------------------------------------------------------
@@ -454,8 +436,8 @@ class Tools:
         for i in range(n):
             real[i] = imag[i] = 0.0
             for j in range(n):
-                real[i] += d[j] * jcos(-6.283185307179586 * j * i / n)
-                imag[i] += d[j] * jsin(-6.283185307179586 * j * i / n)
+                real[i] += d[j] * det_cos(-6.283185307179586 * j * i / n)
+                imag[i] += d[j] * det_sin(-6.283185307179586 * j * i / n)
             real[i] /= math.sqrt(n)
             imag[i] /= math.sqrt(n)
         for i in range(n):
@@ -471,8 +453,8 @@ class Tools:
         for i in range(n):
             real[i] = imag[i] = 0.0
             for j in range(n):
-                real[i] += d[j] * jcos(-6.283185307179586 * j * i / n)
-                imag[i] += d[j] * jsin(-6.283185307179586 * j * i / n)
+                real[i] += d[j] * det_cos(-6.283185307179586 * j * i / n)
+                imag[i] += d[j] * det_sin(-6.283185307179586 * j * i / n)
             real[i] /= math.sqrt(n)
             imag[i] /= math.sqrt(n)
         for i in range(n):
@@ -502,7 +484,7 @@ class Tools:
         cbSqr = cb.x * cb.x + cb.y * cb.y
 
         # A degenerate triangle makes abSqr or cbSqr zero.
-        cosSqr = jdiv(jdiv(dot * dot, abSqr), cbSqr)
+        cosSqr = fdiv(fdiv(dot * dot, abSqr), cbSqr)
 
         cos2 = 2.0 * cosSqr - 1.0
 
@@ -511,17 +493,14 @@ class Tools:
         elif cos2 <= -1.0:
             alpha2 = 3.141592653589793
         else:
-            alpha2 = jacos(cos2)
+            alpha2 = det_acos(cos2)
 
         rslt = alpha2 / 2.0
         rs = rslt * 180.0 / 3.141592653589793
         if dot < 0.0:
             rs = 180.0 - rs
 
-        # ORIGINAL DEFECT: the cross-product determinant reads `cb.y` twice;
-        # it should almost certainly be `ab.x * cb.y - ab.y * cb.x`. As
-        # written the sign flip triggers on the wrong condition.
-        det = np.float32(ab.x * cb.y - ab.y * cb.y)
+        det = ab.x * cb.y - ab.y * cb.x
         if det < 0.0:
             rs = -rs
         return math.floor(rs + 0.5)
@@ -533,65 +512,27 @@ class Tools:
         for q in points:
             p.x += q.x
             p.y += q.y
-        p.x = idiv(p.x, len(points))
-        p.y = idiv(p.y, len(points))
+        p.x = trunc_div(p.x, len(points))
+        p.y = trunc_div(p.y, len(points))
         return p
 
     @staticmethod
     def drawLine(p1, p2):
-        """Bresenham-ish line rasteriser.
-
-        ORIGINAL DEFECT: the slope is computed as ``float m = dy / dx`` where
-        dy and dx are ints, so the division truncates to an integer *before*
-        being widened to float. Any line with |dy| < |dx| gets slope 0 and
-        comes out horizontal. Preserved, including the float32 (not double)
-        arithmetic that follows.
-        """
-        line = []
-
-        x0, x1 = p1.x, p2.x
-        y0, y1 = p1.y, p2.y
-
-        dx = x1 - x0
-        dy = y1 - y0
-
-        line.append(Point(x0, y0))
-        if abs(dx) > abs(dy):
-            m = np.float32(idiv(dy, dx))
-            b = np.float32(y0 - m * x0)
-            dx = -1 if dx < 0 else 1
-            while x0 != x1:
-                x0 += dx
-                line.append(Point(x0, _jroundf(m * np.float32(x0) + b)))
-        elif dy != 0:
-            m = np.float32(idiv(dx, dy))
-            b = np.float32(x0 - m * y0)
-            dy = -1 if dy < 0 else 1
-            while y0 != y1:
-                y0 += dy
-                line.append(Point(_jroundf(m * np.float32(y0) + b), y0))
+        """Bresenham rasterisation of the segment from ``p1`` to ``p2``, both included."""
+        x, y = p1.x, p1.y
+        dx, dy = abs(p2.x - x), -abs(p2.y - y)
+        sx, sy = (1 if p2.x >= x else -1), (1 if p2.y >= y else -1)
+        error = dx + dy
+        line = [Point(x, y)]
+        while (x, y) != (p2.x, p2.y):
+            doubled = 2 * error
+            if doubled >= dy:
+                error += dy
+                x += sx
+            if doubled <= dx:
+                error += dx
+                y += sy
+            line.append(Point(x, y))
         return line
 
     # ------------------------------------------------------------------
-    @staticmethod
-    def Image2BufferedImage(img):
-        raise NotImplementedError(
-            "Tools.Image2BufferedImage depends on the JAI/AWT raster shims and "
-            "is not supported; use the Pillow-based io package."
-        )
-
-    @staticmethod
-    def BufferedImage2Image(bimage):
-        raise NotImplementedError(
-            "Tools.BufferedImage2Image depends on the JAI/AWT raster shims and "
-            "is not supported; use the Pillow-based io package."
-        )
-
-    # `Tools.cleanupProcess(Process)` has no Python counterpart.
-
-
-def _jroundf(x) -> int:
-    f = math.floor(float(x))
-    if float(x) - f >= 0.5:
-        f += 1
-    return int(f)

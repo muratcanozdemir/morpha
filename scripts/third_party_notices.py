@@ -1,21 +1,3 @@
-"""Write THIRD_PARTY_NOTICES: the license notices for everything compiled
-into the morpha._native extension, which every wheel must carry (MIT and the
-other licenses involved require the notice with binary copies too).
-
-    python scripts/third_party_notices.py          # (re)write the file
-    python scripts/third_party_notices.py --check  # CI: fail if stale
-
-Sources:
-- Rust crates linked into the extension: `cargo tree` over normal
-  dependencies, excluding proc-macro crates (those run at build time and
-  aren't part of the binary). Each crate's license files are copied
-  verbatim from the cargo registry (Cargo.lock pins the versions).
-- Code translated into src/ from other projects (NOTICES below): the
-  CORE-MATH functions (src/cm) and fdlibm's atan2 (src/jmath.rs).
-
-Run from the repository root.
-"""
-
 from __future__ import annotations
 
 import json
@@ -42,7 +24,7 @@ NOTICES = [
         "pow/dint.h, pow/qint.h: Copyright (c) 2022, 2023 CERN and Inria\n\n" + CORE_MATH_LICENSE,
     ),
     (
-        "fdlibm (atan2, in src/jmath.rs)",
+        "fdlibm (atan2, in src/detmath.rs)",
         "https://www.netlib.org/fdlibm/",
         "Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.\n\n"
         "Developed at SunSoft, a Sun Microsystems, Inc. business.\n"
@@ -61,13 +43,24 @@ def linked_crates() -> list[dict]:
     )
     by_id = {p["id"]: p for p in meta["packages"]}
     names = subprocess.check_output(
-        ["cargo", "tree", "--locked", "-e", "normal,no-proc-macro", "--prefix", "none",
-         "--format", "{p}"],
-        cwd=ROOT, text=True,
+        [
+            "cargo",
+            "tree",
+            "--locked",
+            "-e",
+            "normal,no-proc-macro",
+            "--prefix",
+            "none",
+            "--format",
+            "{p}",
+        ],
+        cwd=ROOT,
+        text=True,
     ).split("\n")
     wanted = {tuple(n.split()[:2]) for n in names if n.strip()}
     crates = [
-        p for p in by_id.values()
+        p
+        for p in by_id.values()
         if (p["name"], "v" + p["version"]) in wanted and p["source"] is not None
     ]
     return sorted(crates, key=lambda p: p["name"])
@@ -76,7 +69,8 @@ def linked_crates() -> list[dict]:
 def license_texts(pkg: dict) -> str:
     d = Path(pkg["manifest_path"]).parent
     files = sorted(
-        f for f in d.iterdir()
+        f
+        for f in d.iterdir()
         if f.is_file() and f.name.upper().startswith(("LICENSE", "LICENCE", "COPYING", "NOTICE"))
     )
     if not files:

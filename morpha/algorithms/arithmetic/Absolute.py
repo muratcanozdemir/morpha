@@ -1,4 +1,4 @@
-"""``|pixel|`` through the double view."""
+"""Pixelwise absolute value."""
 
 from __future__ import annotations
 

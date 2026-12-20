@@ -1,18 +1,9 @@
-"""Opens/ closes with a growing disk SE (``FlatSE.disk((i-1)*step + 1)`` for ``i`` in
-``1..len``) and records the ``(momentX, momentY)`` spatial moment of the result, normalised
-by the moment of the unfiltered input.
-
-Unlike every other granulometry file in this package, the opening branch records ``1.0 -
-ratio`` while the closing branch records the plain ``ratio``.
-"""
+"""Disk granulometry of a spatial moment."""
 
 from __future__ import annotations
 
-import traceback
-
-from ..._numerics import jdiv
+from ..._numerics import fdiv
 from ...Algorithm import Algorithm
-from ...GlobalException import GlobalException
 from ...Image import Image
 from ...util.se.FlatSE import FlatSE
 from ..mm.gray.GClosing import GClosing
@@ -46,13 +37,13 @@ class SpatialCircularGranulometry(Algorithm):
 
             tmp = GOpening.invoke(self.input, se)
             for c in range(cdim):
-                self.output[c * self.len * 2 + i - 1] = 1.0 - jdiv(
+                self.output[c * self.len * 2 + i - 1] = 1.0 - fdiv(
                     self._valuation(tmp, c), originalValues[c]
                 )
 
             tmp = GClosing.invoke(self.input, se)
             for c in range(cdim):
-                self.output[c * self.len * 2 + self.len + i - 1] = jdiv(
+                self.output[c * self.len * 2 + self.len + i - 1] = fdiv(
                     self._valuation(tmp, c), originalValues[c]
                 )
 
@@ -60,11 +51,5 @@ class SpatialCircularGranulometry(Algorithm):
         return SpatialMoment.invoke(img.getChannel(channel), self.momentX, self.momentY)[0]
 
     @staticmethod
-    def invoke(
-        image: Image, length: int, step: int, momentX: int, momentY: int
-    ) -> list[float] | None:
-        try:
-            return SpatialCircularGranulometry().preprocess(image, length, step, momentX, momentY)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, length: int, step: int, momentX: int, momentY: int) -> list[float]:
+        return SpatialCircularGranulometry().preprocess(image, length, step, momentX, momentY)

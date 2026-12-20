@@ -1,9 +1,4 @@
-"""A structuring element carrying a real-valued weight per pixel (a kernel).
-Extends DoubleImage.
-
-See the note on that method: the two libraries agree on the factorisation but not
-necessarily on the sign of the singular vectors.
-"""
+"""A structuring element carrying a real-valued weight per pixel (a kernel)."""
 
 from __future__ import annotations
 
@@ -11,7 +6,7 @@ import math
 
 import numpy as np
 
-from ..._numerics import Point, idiv, jcos, jdiv, jexp, jround, jsin
+from ..._numerics import Point, det_cos, det_exp, det_sin, fdiv, round_half_up, trunc_div
 from ...DoubleImage import DoubleImage
 from ..Distance import Distance
 
@@ -42,11 +37,11 @@ class NonFlatSE(DoubleImage):
         """box(width, height, value) or box(DoubleImage)."""
         if len(args) == 1:
             img = args[0]
-            return NonFlatSE(Point(idiv(img.getXDim(), 2), idiv(img.getYDim(), 2)), img)
+            return NonFlatSE(Point(trunc_div(img.getXDim(), 2), trunc_div(img.getYDim(), 2)), img)
         width, height, d = args
         dimg = DoubleImage(width, height, 1)
         dimg.fillDouble(d)
-        return NonFlatSE(Point(idiv(dimg.getXDim(), 2), idiv(dimg.getYDim(), 2)), dimg)
+        return NonFlatSE(Point(trunc_div(dimg.getXDim(), 2), trunc_div(dimg.getYDim(), 2)), dimg)
 
     @staticmethod
     def cylinder(radius: int, height: float) -> "NonFlatSE":
@@ -59,8 +54,8 @@ class NonFlatSE(DoubleImage):
 
         perimeter = 8 * radius
         for i in range(perimeter):
-            x = se.center.x + int(jround(radius * jcos(TWO_PI * i / perimeter)))
-            y = se.center.y + int(jround(radius * jsin(TWO_PI * i / perimeter)))
+            x = se.center.x + int(round_half_up(radius * det_cos(TWO_PI * i / perimeter)))
+            y = se.center.y + int(round_half_up(radius * det_sin(TWO_PI * i / perimeter)))
             se.setXYDouble(x, y, height)
         return se
 
@@ -101,7 +96,7 @@ class NonFlatSE(DoubleImage):
             if distance > radius2:
                 vector[index] = 0.0
             else:
-                vector[index] = jexp(-1.0 * distance / sigma22) / sqrtSigmaPi2
+                vector[index] = det_exp(-1.0 * distance / sigma22) / sqrtSigmaPi2
             index += 1
 
         total = 0.0
@@ -113,27 +108,12 @@ class NonFlatSE(DoubleImage):
 
         for x in range(r):
             for y in range(r):
-                dimg.setXYDouble(x, y, jdiv(dimg.getXYDouble(x, y), total))
+                dimg.setXYDouble(x, y, fdiv(dimg.getXYDouble(x, y), total))
 
-        return NonFlatSE(Point(idiv(r, 2), idiv(r, 2)), dimg)
+        return NonFlatSE(Point(trunc_div(r, 2), trunc_div(r, 2)), dimg)
 
     # ------------------------------------------------------------------
     def decompose(self):
-        """Split a rank-1 kernel into an h/v pair whose outer product is it.
-
-        Returns None if the kernel is not rank 1.
-
-        SIGN CAVEAT. An SVD is unique only up to a *joint* sign flip of the leading singular
-        vectors, so both libraries are correct and they need not agree.
-
-        That is not worth doing, because the result is unobservable. The only caller in the
-        library is ``algorithms.linear.Convolution``. Nothing consumes the vectors, and the
-        outer product h(x)v, which is what a real caller would use, is sign-invariant
-        anyway.
-
-        The golden test therefore checks this sign-invariantly: it compares
-        the outer product and the |values|, not the raw signs.
-        """
         M = np.empty((self.getYDim(), self.getXDim()), dtype=np.float64)
         for x in range(self.getXDim()):
             for y in range(self.getYDim()):
@@ -146,58 +126,41 @@ class NonFlatSE(DoubleImage):
         s = S[0]
         u0 = U[:, 0]
         v0 = Vt[0, :]
+        # Choose the sign that makes the kernels of a non-negative element positive.
+        sign = -1.0 if v0.sum() < 0 else 1.0
 
         hKernel = np.empty((1, self.getXDim()), dtype=np.float64)
         for i in range(self.getXDim()):
-            hKernel[0][i] = -1.0 * v0[i] * math.sqrt(s)
-        h = NonFlatSE(Point(idiv(self.getXDim(), 2), 0), hKernel)
+            hKernel[0][i] = sign * v0[i] * math.sqrt(s)
+        h = NonFlatSE(Point(trunc_div(self.getXDim(), 2), 0), hKernel)
 
         vKernel = np.empty((self.getYDim(), 1), dtype=np.float64)
         for i in range(self.getYDim()):
-            vKernel[i][0] = -1.0 * u0[i] * math.sqrt(s)
-        v = NonFlatSE(Point(0, idiv(self.getYDim(), 2)), vKernel)
+            vKernel[i][0] = sign * u0[i] * math.sqrt(s)
+        v = NonFlatSE(Point(0, trunc_div(self.getYDim(), 2)), vKernel)
 
         return [h, v]
 
     # ------------------------------------------------------------------
     def reflection(self) -> "NonFlatSE":
         se = NonFlatSE(self)
-        se.center = Point(self.getXDim() - 1 - self.center.x,
-                          self.getYDim() - 1 - self.center.y)
+        se.center = Point(self.getXDim() - 1 - self.center.x, self.getYDim() - 1 - self.center.y)
         for x in range(self.getXDim()):
             for y in range(self.getYDim()):
-                se.setXYDouble(self.getXDim() - 1 - x, self.getYDim() - 1 - y,
-                               self.getXYDouble(x, y))
+                se.setXYDouble(
+                    self.getXDim() - 1 - x, self.getYDim() - 1 - y, self.getXYDouble(x, y)
+                )
         return se
 
     def getCoords(self):
-        """Kernel pixels as centre-relative offsets, centre first.
-
-        ORIGINAL DEFECT: the membership test is ``Math.abs(value) >= 0.0``,
-        which is true for every non-NaN value, so *all* pixels are included
-        and the -1.0 sentinel that cone/cylinder write to mark "outside" has
-        no effect here. The centre test omits the abs, making it a genuine
-        ``value >= 0.0``, so the two are inconsistent.
-        """
+        """Offsets of every coefficient that is not NaN, the centre first."""
         if self.coords is not None:
             return self.coords
-
-        size = 0
-        for x in range(self.getXDim()):
-            for y in range(self.getYDim()):
-                if abs(self.getXYDouble(x, y)) >= 0.0:
-                    size += 1
-
-        self.coords = [None] * size
-
-        k = 0
-        if self.getXYDouble(self.center.x, self.center.y) >= 0.0:
-            self.coords[k] = Point(0, 0)
-            k += 1
-        for x in range(self.getXDim()):
-            for y in range(self.getYDim()):
-                if (abs(self.getXYDouble(x, y)) >= 0.0
-                        and (x != self.center.x or y != self.center.y)):
-                    self.coords[k] = Point(x - self.center.x, y - self.center.y)
-                    k += 1
+        inside = [
+            Point(x - self.center.x, y - self.center.y)
+            for x in range(self.getXDim())
+            for y in range(self.getYDim())
+            if not math.isnan(self.getXYDouble(x, y))
+        ]
+        self.coords = sorted(inside, key=lambda p: p.x != 0 or p.y != 0)
         return self.coords

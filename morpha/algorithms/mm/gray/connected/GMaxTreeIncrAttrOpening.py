@@ -1,17 +1,8 @@
-"""Attribute opening via max-tree pruning, for an *increasing* (monotone)
-attribute predicate: build the max-tree, and top-down, prune any child
-subtree whose root zone fails ``crit`` -- an increasing predicate
-guarantees a failing node's descendants would fail too, so pruning the
-whole subtree (rather than checking each descendant) is safe. If the root
-itself fails, the whole image collapses (``output = None``).
-"""
+"""Attribute opening for an increasing criterion."""
 
 from __future__ import annotations
 
-import traceback
-
 from .....Algorithm import Algorithm
-from .....GlobalException import GlobalException
 from .....Image import Image
 from .attribute.Attribute import Attribute
 from .maxtree.MaxTree import MaxTree
@@ -30,10 +21,9 @@ class GMaxTreeIncrAttrOpening(Algorithm):
     def execute(self) -> None:
         root = MaxTree.invoke(self.input)
         if not self.crit.test(root.pixels, self.input):
-            self.output = None
-            return
-
-        self._processNode(root)
+            root = None
+        else:
+            self._processNode(root)
 
         self.output = MaxTree.tree2Image(root, self.input.getXDim(), self.input.getYDim())
 
@@ -43,9 +33,5 @@ class GMaxTreeIncrAttrOpening(Algorithm):
             self._processNode(n)
 
     @staticmethod
-    def invoke(image: Image, c: Attribute) -> Image | None:
-        try:
-            return GMaxTreeIncrAttrOpening().preprocess(image, c)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, c: Attribute) -> Image:
+        return GMaxTreeIncrAttrOpening().preprocess(image, c)

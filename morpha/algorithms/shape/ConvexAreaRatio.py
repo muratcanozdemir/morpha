@@ -1,19 +1,13 @@
-"""How much bigger the convex hull's area is than the shape's own, as a fraction of the hull's
-area -- ``(convexArea - area) / convexArea``.
-
-**Confirmed to hang forever**. This class calls ``ConvexHull.invoke(input, filled=True)``
-directly.
-"""
+"""``(hull area - area) / hull area``."""
 
 from __future__ import annotations
 
-import traceback
+import numpy as np
 
-from ..._numerics import jdiv
+from ..._numerics import fdiv
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
-from ...util.Tools import Tools
 from ..geometric.ConvexHull import ConvexHull
 
 
@@ -26,22 +20,12 @@ class ConvexAreaRatio(Algorithm):
         self.outputFields = "output"
 
     def execute(self) -> None:
-        cdim = self.input.getCDim()
-        if cdim != 1:
+        if self.input.getCDim() != 1:
             raise GlobalException("Sorry, only grayscale images for now...")
-
-        area = Tools.volume(self.input, 0)
-
-        self.input = ConvexHull.invoke(self.input, True)
-
-        convexArea = Tools.volume(self.input, 0)
-
-        self.output = jdiv(convexArea - area, convexArea)
+        area = float(np.count_nonzero(self.input.getBooleanArray()))
+        hull = float(np.count_nonzero(ConvexHull.invoke(self.input, True).getBooleanArray()))
+        self.output = fdiv(hull - area, hull)
 
     @staticmethod
-    def invoke(img: Image) -> float | None:
-        try:
-            return ConvexAreaRatio().preprocess(img)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(img: Image) -> float:
+        return ConvexAreaRatio().preprocess(img)

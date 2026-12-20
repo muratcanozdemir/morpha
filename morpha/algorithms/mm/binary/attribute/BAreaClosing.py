@@ -1,19 +1,11 @@
-"""Fills every background (False) 8-connected component with fewer than
-``area`` pixels -- the dual of ``BAreaOpening``: same stack-based flood
-fill, with the boolean sense of every check and write inverted.
-"""
-
 from __future__ import annotations
-
-import traceback
 
 import numpy as np
 
-from ....._numerics import Point
 from ..... import _accel
+from ....._numerics import Point
 from .....Algorithm import Algorithm
 from .....BooleanImage import BooleanImage
-from .....GlobalException import GlobalException
 from .....Image import Image
 
 
@@ -58,6 +50,14 @@ class BAreaClosing(Algorithm):
 
     def execute(self) -> None:
         self.output = self.input.newInstance(True)
+        cdim = self.input.getCDim()
+        if cdim != 1:
+            for c in range(cdim):
+                channel = self.input.getChannel(c)
+                result = BAreaClosing.invoke(channel, self.area).getBooleanArray()
+                for i in np.flatnonzero(result != channel.getBooleanArray()).tolist():
+                    self.output.setBoolean(i * cdim + c, True)
+            return
         if self._executeNative():
             return
         self._mask = BooleanImage(self.input, True)
@@ -95,9 +95,5 @@ class BAreaClosing(Algorithm):
         return True
 
     @staticmethod
-    def invoke(image: Image, area: int) -> Image | None:
-        try:
-            return BAreaClosing().preprocess(image, area)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, area: int) -> Image:
+        return BAreaClosing().preprocess(image, area)

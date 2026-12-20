@@ -1,10 +1,6 @@
-"""8-connected DFS flood fill from a single seed point, returning every foreground pixel
-reached. ``temp2`` is set but never read anywhere else.
-"""
+"""The 8-connected component containing a seed pixel."""
 
 from __future__ import annotations
-
-import traceback
 
 from ..._numerics import Point
 from ...Algorithm import Algorithm
@@ -51,7 +47,11 @@ class ConnectedComponentFromSeed(Algorithm):
 
         self.list2 = []
 
-        self.output = self._extractCC(self.seed, self.input)
+        self.output = (
+            self._extractCC(self.seed, self.input)
+            if self.input.getXYBoolean(self.seed.x, self.seed.y)
+            else []
+        )
 
     def _extractCC(self, r: Point, img: Image) -> list[Point]:
         self.s.clear()
@@ -89,9 +89,5 @@ class ConnectedComponentFromSeed(Algorithm):
         return pixels
 
     @staticmethod
-    def invoke(img: Image, seed: Point) -> list[Point] | None:
-        try:
-            return ConnectedComponentFromSeed().preprocess(img, seed)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(img: Image, seed: Point) -> list[Point]:
+        return ConnectedComponentFromSeed().preprocess(img, seed)

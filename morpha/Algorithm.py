@@ -1,15 +1,14 @@
-"""Every algorithm in the library is a subclass. Python's ``setattr``/``getattr`` express the
-same thing directly.
+"""Base class of every algorithm.
 
-Here an unknown input name raises GlobalException immediately, which surfaces the same
-mistake without the two-stage failure.
+Subclasses name their inputs and outputs in ``inputFields`` and ``outputFields``; ``preprocess``
+binds the inputs, runs ``execute`` and returns the output.
 """
 
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
 
-from ._numerics import jsplit
+from ._numerics import split_fields
 from .GlobalException import GlobalException
 
 
@@ -24,8 +23,8 @@ class Algorithm(ABC):
     # ------------------------------------------------------------------
     @staticmethod
     def _getFields(s: str) -> list[str]:
-        # Python's str.split doesn't drop them.
-        return [t.strip() for t in jsplit(s, ",")]
+        # Trailing empty names are dropped.
+        return [t.strip() for t in split_fields(s, ",")]
 
     def _setInputFields(self, params) -> None:
         inputFieldNames = self._getFields(self.inputFields)
@@ -36,8 +35,7 @@ class Algorithm(ABC):
         for name, value in zip(inputFieldNames, params):
             if not hasattr(self, name):
                 raise GlobalException(
-                    f"{type(self).__name__} declares input field '{name}' "
-                    f"but has no such attribute"
+                    f"{type(self).__name__} declares input field '{name}' but has no such attribute"
                 )
             setattr(self, name, value)
 

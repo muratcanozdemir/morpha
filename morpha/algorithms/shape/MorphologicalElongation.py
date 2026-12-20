@@ -1,13 +1,10 @@
-"""Repeatedly erode until the shape vanishes, then ``area / (4 * steps^2)`` -- a rough
-elongation measure (compact blobs erode away fast; thin/elongated shapes survive many more
-erosion steps relative to their area).
-"""
+"""``area / (4 n^2)``, where ``n`` erosions remove the shape."""
 
 from __future__ import annotations
 
-import traceback
+import numpy as np
 
-from ..._numerics import jdiv
+from ..._numerics import fdiv
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -36,14 +33,13 @@ class MorphologicalElongation(Algorithm):
         syc = 0
         while not tmp.isEmpty(0):
             syc += 1
-            tmp = BErosion.invoke(tmp, self.se)
+            eroded = BErosion.invoke(tmp, self.se, False)
+            if np.array_equal(eroded.getBooleanArray(), tmp.getBooleanArray()):
+                raise GlobalException("The shape does not shrink under this element")
+            tmp = eroded
 
-        self.output = jdiv(area, 4 * syc * syc)
+        self.output = fdiv(area, 4 * syc * syc)
 
     @staticmethod
-    def invoke(img: Image, se: FlatSE) -> float | None:
-        try:
-            return MorphologicalElongation().preprocess(img, se)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(img: Image, se: FlatSE) -> float:
+        return MorphologicalElongation().preprocess(img, se)

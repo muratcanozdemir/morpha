@@ -1,17 +1,8 @@
-"""Flat-zone-quantizes the input (``GrayQFZSoille`` with alpha=omega=10, replacing each zone
-with its mean via ``LabelsToMeanValue``), FFTs the result, and records ``howManyAngles``
-angular-wedge FFT volumes (``Tools.regularAngularVolumes``), normalised by half the total
-FFT volume and then sorted ascending.
-
-Note ``self.input`` is reassigned mid-``execute`` to the flat-zone-mean image -- the FFT and
-the final ``regularAngularVolumes`` calls both run on this replaced image, not the original.
-"""
+"""Sorted spectral volumes of angular sectors of the quasi-flat-zone simplification of an image."""
 
 from __future__ import annotations
 
-import traceback
-
-from ..._numerics import jdiv
+from ..._numerics import fdiv
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
 from ...GlobalException import GlobalException
@@ -45,15 +36,11 @@ class OrderedAngularVolumesHistogram(Algorithm):
 
         normalizer = Tools.volume(fft[0], 0) / 2.0
         for i in range(self.howManyAngles):
-            self.output[i] = jdiv(
+            self.output[i] = fdiv(
                 Tools.regularAngularVolumes(fft[0], i, self.howManyAngles), normalizer
             )
         self.output.sort()
 
     @staticmethod
-    def invoke(image: Image, howManyAngles: int) -> list[float] | None:
-        try:
-            return OrderedAngularVolumesHistogram().preprocess(image, howManyAngles)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, howManyAngles: int) -> list[float]:
+        return OrderedAngularVolumesHistogram().preprocess(image, howManyAngles)

@@ -1,8 +1,3 @@
-"""Smoke-tested here only: each is called once to confirm it returns without error, and
-``HoughTransformCircle`` gets two additional calls on deliberately non-square images to
-exercise its confirmed `getXDim`-instead-of- `getYDim` bug (see that file's docstring).
-"""
-
 from __future__ import annotations
 
 from pathlib import Path
@@ -60,35 +55,16 @@ def test_hough_matches_golden():
     img = make_img()
     check_gray("HoughTransformLine(img)", HoughTransformLine.invoke(img))
 
-    assert not failures, (
-        f"{len(failures)} golden checks failed:\n  " + "\n  ".join(failures[:40])
-    )
+    assert not failures, f"{len(failures)} golden checks failed:\n  " + "\n  ".join(failures[:40])
 
 
 def test_hough_display2d_files_smoke():
     img = make_img()
     assert HoughTransformLine2.invoke(img) is not None
 
-    # Xdim > ydim: the bounds-check bug lets an in-range `a` (< xdim) but out-of-range `b` (>=
-    # ydim, < xdim) slip past the check, crashing the write.
-    wide = ByteImage(20, 10, 1)
-    wide.fill(False)
-    for x in range(20):
-        wide.setXYBoolean(x, 5, True)
-    with pytest.raises(IndexError):
-        HoughTransformCircle.invoke(wide)
-
-    # ydim > xdim: the same bug now only rejects otherwise-valid `b`
-    # values in [xdim, ydim) -- silently drops votes, doesn't crash.
-    tall = ByteImage(10, 20, 1)
-    tall.fill(False)
-    for y in range(20):
-        tall.setXYBoolean(5, y, True)
-    assert HoughTransformCircle.invoke(tall) is not None
-
-    # Square: the bug is inert (xdim == ydim), ordinary completion.
-    square = ByteImage(14, 14, 1)
-    square.fill(False)
-    for x in range(14):
-        square.setXYBoolean(x, 7, True)
-    assert HoughTransformCircle.invoke(square) is not None
+    for xdim, ydim in [(20, 10), (10, 20), (14, 14)]:
+        img = ByteImage(xdim, ydim, 1)
+        img.fill(False)
+        for x in range(xdim):
+            img.setXYBoolean(x, ydim // 2, True)
+        assert HoughTransformCircle.invoke(img) is not None

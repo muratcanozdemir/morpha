@@ -81,7 +81,6 @@ def test_attr_matches_golden():
         if g_bits != a_bits:
             failures.append(f"line {n} {g_name}: pixel mismatch")
 
-    assert not failures, (
-        f"{len(failures)} of {len(golden)} golden rows differ:"
-        f"\n  " + "\n  ".join(failures[:40])
+    assert not failures, f"{len(failures)} of {len(golden)} golden rows differ:\n  " + "\n  ".join(
+        failures[:40]
     )

@@ -4,8 +4,7 @@ least ``threshold``.
 
 from __future__ import annotations
 
-
-from ......_numerics import jlog10
+from ......_numerics import det_log10
 from .Attribute import Attribute
 
 
@@ -20,14 +19,9 @@ class Entropy(Attribute):
         for i in range(len(histo)):
             histo[i] /= len(pixels)
 
-        entropy = 0.0
-        logBaseChange = jlog10(2.0)
-        for p in pixels:
-            q = img.getXYByte(p.x, p.y)
-            entropy += histo[q] * (jlog10(histo[q]) / logBaseChange)
+        base = det_log10(2.0)
+        entropy = -sum(h * (det_log10(h) / base) for h in histo if h > 0.0)
 
-        if entropy < 0.0:
-            entropy *= -1.0
         if entropy < self.threshold:
             return False
         return True

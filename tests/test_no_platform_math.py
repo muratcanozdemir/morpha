@@ -1,19 +1,3 @@
-"""Guard: no transcendental function may bypass ``morpha._numerics``.
-
-The platform's math library (``math.*``, numpy's ufuncs, and Python's own
-``**`` on floats, which calls C ``pow``) gives different last bits on
-different OSes and CPUs -- the golden tests passed on Linux and failed on
-macOS/Windows because of it. ``morpha._numerics``'s ``j*`` helpers compute
-through ``morpha._native`` instead, the same everywhere. This test parses
-every module and fails on any direct use outside ``_numerics``, so new
-code can't quietly reintroduce platform math.
-
-Allowed: ``sqrt`` (IEEE 754 requires it correctly rounded, so every
-implementation agrees), and ``**`` where both operands are integer
-literals or the exponent is the integer literal 2 on a known-integer
-expression is *not* special-cased -- write ``x * x`` instead.
-"""
-
 from __future__ import annotations
 
 import ast
@@ -25,15 +9,66 @@ ROOT = Path(morpha.__file__).parent
 EXEMPT = {ROOT / "_numerics.py"}
 
 MATH_FUNCS = {
-    "sin", "cos", "tan", "asin", "acos", "atan", "atan2", "sinh", "cosh", "tanh",
-    "asinh", "acosh", "atanh", "exp", "exp2", "expm1", "log", "log2", "log10", "log1p",
-    "pow", "hypot", "cbrt", "erf", "erfc", "gamma", "lgamma", "dist",
+    "sin",
+    "cos",
+    "tan",
+    "asin",
+    "acos",
+    "atan",
+    "atan2",
+    "sinh",
+    "cosh",
+    "tanh",
+    "asinh",
+    "acosh",
+    "atanh",
+    "exp",
+    "exp2",
+    "expm1",
+    "log",
+    "log2",
+    "log10",
+    "log1p",
+    "pow",
+    "hypot",
+    "cbrt",
+    "erf",
+    "erfc",
+    "gamma",
+    "lgamma",
+    "dist",
 }
 NUMPY_FUNCS = {
-    "sin", "cos", "tan", "arcsin", "arccos", "arctan", "arctan2", "sinh", "cosh", "tanh",
-    "arcsinh", "arccosh", "arctanh", "exp", "exp2", "expm1", "log", "log2", "log10",
-    "log1p", "power", "float_power", "hypot", "cbrt", "angle", "logaddexp", "logaddexp2",
-    "deg2rad", "rad2deg", "sinc",
+    "sin",
+    "cos",
+    "tan",
+    "arcsin",
+    "arccos",
+    "arctan",
+    "arctan2",
+    "sinh",
+    "cosh",
+    "tanh",
+    "arcsinh",
+    "arccosh",
+    "arctanh",
+    "exp",
+    "exp2",
+    "expm1",
+    "log",
+    "log2",
+    "log10",
+    "log1p",
+    "power",
+    "float_power",
+    "hypot",
+    "cbrt",
+    "angle",
+    "logaddexp",
+    "logaddexp2",
+    "deg2rad",
+    "rad2deg",
+    "sinc",
 }
 
 
@@ -77,5 +112,5 @@ def test_no_platform_math_outside_numerics():
             found += violations(path)
     assert not found, (
         f"{len(found)} platform-math call(s); route them through morpha._numerics's "
-        "j* helpers:\n  " + "\n  ".join(found)
+        "det_* helpers:\n  " + "\n  ".join(found)
     )

@@ -1,6 +1,4 @@
-"""Passes zones whose summed per-pixel, per-channel byte value (across every pixel and every
-band) reaches ``threshold``.
-"""
+"""Sum of all values over pixels and channels at least ``threshold``."""
 
 from __future__ import annotations
 
@@ -13,14 +11,10 @@ class MultiSpectralVolume(MultiAttribute):
 
     def test(self, pixels, img) -> bool:
         volume = 0
-        n = pixels.getHead()
-        while n is not None:
-            p = n.getDatum()
-
+        for p in pixels:
             val = img.getVXYByte(p.x, p.y)
             for c in range(len(val)):
                 volume += img.getXYCByte(p.x, p.y, c)
-            n = n.getNext()
 
         if volume < self.threshold:
             return False

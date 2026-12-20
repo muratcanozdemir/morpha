@@ -1,20 +1,12 @@
-"""The Border/Interior pixel Classification colour descriptor -- quantises RGB to 4 levels per
-channel (64 colours), classifies each pixel as "interior" (all 4-neighbours share its
-quantised colour) or "border", and reports two normalised 64-bin colour histograms (interior
-first, then border).
-
-``interiorPixels``/``borderPixels`` are `long` counters that legitimately could be `0` for a
-pathological input (e.g. every pixel classified the same way), so both final normalising
-loops are routed through ``jdiv``.
+"""Border/interior pixel classification: two 64-colour histograms, one for pixels whose
+4-neighbours share their colour and one for the rest.
 """
 
 from __future__ import annotations
 
-import traceback
-
 import numpy as np
 
-from ..._numerics import jdiv_arr
+from ..._numerics import fdiv_arr
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -65,15 +57,11 @@ class BIC(Algorithm):
         border_counts = np.bincount(colorIndex[~interior], minlength=64).astype(np.float64)
 
         output = np.empty(128, dtype=np.float64)
-        output[:64] = jdiv_arr(interior_counts, float(interiorPixels))
-        output[64:] = jdiv_arr(border_counts, float(borderPixels))
+        output[:64] = fdiv_arr(interior_counts, float(max(interiorPixels, 1)))
+        output[64:] = fdiv_arr(border_counts, float(max(borderPixels, 1)))
 
         self.output = output.tolist()
 
     @staticmethod
-    def invoke(image: Image) -> list[float] | None:
-        try:
-            return BIC().preprocess(image)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image) -> list[float]:
+        return BIC().preprocess(image)

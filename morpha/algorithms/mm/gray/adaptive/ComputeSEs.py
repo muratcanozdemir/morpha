@@ -1,23 +1,14 @@
-"""Computes a per-pixel "amoeba" adaptive structuring element: starting from
-each pixel ``r``, a weighted flood fill (``tmpImg`` holding each reached
-pixel's propagated cost) grows outward through 8-connected neighbours,
-adding ``1 + 0.25*|intensity difference|`` per hop, and stops extending a
-branch once its accumulated cost exceeds ``size/2``. Every pixel reached
-this way becomes a ``True`` entry in that pixel's ``FlatSE``, so the SE
-shape adapts to local image content instead of being a fixed square/disk.
-
-``output`` is a full ``xdim`` x ``ydim`` grid of ``FlatSE``s -- one per
-pixel -- consumed by ``ADilation``/``AErosion`` as ``se[x][y]``.
+"""Morphological amoebas (Lerallut, Decenciere and Meyer). A step costs
+``1 + floor(|difference of grey levels| / 4)``; the start pixel counts 1 and paths may not
+exceed ``size // 2``.
 """
 
 from __future__ import annotations
 
-import traceback
-
 import numpy as np
 
-from ....._numerics import Point, idiv
 from ..... import _accel
+from ....._numerics import Point, trunc_div
 from .....Algorithm import Algorithm
 from .....ByteImage import ByteImage
 from .....GlobalException import GlobalException
@@ -83,6 +74,7 @@ class ComputeSEs(Algorithm):
             for x in range(self.xdim):
                 adaptedSE = FlatSE.square(self.size * 2 + 1)
                 adaptedSE.fill(False)
+                adaptedSE.BOX = False
                 adaptedSE.setBooleanArray(masks[x + self.xdim * y])
                 self.output[x][y] = adaptedSE
         return True
@@ -90,6 +82,7 @@ class ComputeSEs(Algorithm):
     def _computeAmoeba(self, r: Point) -> FlatSE:
         adaptedSE = FlatSE.square(self.size * 2 + 1)
         adaptedSE.fill(False)
+        adaptedSE.BOX = False
 
         self._stack.clear()
         self._stack.append(r)
@@ -118,7 +111,7 @@ class ComputeSEs(Algorithm):
 
                     L = int(self._tmpImg.getXYByte(x, y) + 1 + 0.25 * abs(p - q))
                     if self._tmpImg.getXYByte(_x, _y) <= 0 or self._tmpImg.getXYByte(_x, _y) > L:
-                        if L <= idiv(self.size, 2):
+                        if L <= trunc_div(self.size, 2):
                             self._tmpImg.setXYByte(_x, _y, L)
                             t = Point(_x, _y)
                             self._stack.append(t)
@@ -132,9 +125,5 @@ class ComputeSEs(Algorithm):
 
     # ------------------------------------------------------------------
     @staticmethod
-    def invoke(image: Image, size: int) -> list[list[FlatSE]] | None:
-        try:
-            return ComputeSEs().preprocess(image, size)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, size: int) -> list[list[FlatSE]]:
+        return ComputeSEs().preprocess(image, size)

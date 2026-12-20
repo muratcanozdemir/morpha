@@ -1,18 +1,10 @@
-"""The (non-excess) fourth standardised moment, ``mean((p-mean)^4) / mean((p-mean)^2)^2``.
-
-Same two-independent-running-sums shape as ``Skewness`` -- see that file's
-docstring for why splitting the interleaved scalar sums into two separate
-``np.cumsum(...)[-1]`` reductions doesn't perturb either one's summation
-order.
-"""
+"""Fourth standardised moment (not excess kurtosis)."""
 
 from __future__ import annotations
 
-import traceback
-
 import numpy as np
 
-from ..._numerics import jdiv, jpow
+from ..._numerics import det_pow, fdiv
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -50,12 +42,8 @@ class Kurtosis(Algorithm):
         s1 /= size
         s2 /= size
 
-        self.output = jdiv(s1, jpow(s2, 2.0))
+        self.output = fdiv(s1, det_pow(s2, 2.0))
 
     @staticmethod
-    def invoke(img: Image) -> float | None:
-        try:
-            return Kurtosis().preprocess(img)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(img: Image) -> float:
+        return Kurtosis().preprocess(img)

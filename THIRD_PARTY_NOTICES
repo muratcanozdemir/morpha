@@ -39,7 +39,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-## fdlibm (atan2, in src/jmath.rs)
+## fdlibm (atan2, in src/detmath.rs)
 https://www.netlib.org/fdlibm/
 
 Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.

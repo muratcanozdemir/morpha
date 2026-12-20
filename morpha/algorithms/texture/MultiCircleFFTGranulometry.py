@@ -1,13 +1,8 @@
-"""Identical to ``MultiCircleFFTCovariance`` (same FFT concentric-ring-volume valuation, same
-output layout), but opening/closing with ``FlatSE.disk(...)`` rather than
-``FlatSE.circle(...)``.
-"""
+"""Volumes of rings of the spectrum after filtering with disks."""
 
 from __future__ import annotations
 
-import traceback
-
-from ..._numerics import jdiv
+from ..._numerics import fdiv
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
 from ...GlobalException import GlobalException
@@ -50,7 +45,7 @@ class MultiCircleFFTGranulometry(Algorithm):
 
             fft = FFT.invoke(tmp, True, 2)
             for j in range(self.howManyCircles):
-                self.output[(i - 1) * self.howManyCircles + j] = jdiv(
+                self.output[(i - 1) * self.howManyCircles + j] = fdiv(
                     Tools.circularVolume(fft[0], 0, j, self.howManyCircles), originalValues[j]
                 )
 
@@ -58,18 +53,10 @@ class MultiCircleFFTGranulometry(Algorithm):
 
             fft = FFT.invoke(tmp, True, 2)
             for j in range(self.howManyCircles):
-                self.output[
-                    self.howManyCircles * self.len + (i - 1) * self.howManyCircles + j
-                ] = jdiv(
-                    Tools.circularVolume(fft[0], 0, j, self.howManyCircles), originalValues[j]
+                self.output[self.howManyCircles * self.len + (i - 1) * self.howManyCircles + j] = (
+                    fdiv(Tools.circularVolume(fft[0], 0, j, self.howManyCircles), originalValues[j])
                 )
 
     @staticmethod
-    def invoke(
-        image: Image, length: int, step: int, howManyCircles: int
-    ) -> list[float] | None:
-        try:
-            return MultiCircleFFTGranulometry().preprocess(image, length, step, howManyCircles)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, length: int, step: int, howManyCircles: int) -> list[float]:
+        return MultiCircleFFTGranulometry().preprocess(image, length, step, howManyCircles)

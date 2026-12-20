@@ -1,4 +1,4 @@
-"""The ``morpha.algorithms.flatzones.multi`` package."""
+"""Flat zones of multichannel images."""
 
 from .QFZMultiMarginal import QFZMultiMarginal
 

@@ -1,17 +1,6 @@
-"""The mean pixel value of a mono-channel image, computed via a plain running sum (not
-``numpy.mean``).
-
-Vectorized via ``np.cumsum(...)[-1]`` -- genuinely sequential, unlike
-``np.sum``'s pairwise reduction -- over ``getDoubleArray()``, which is
-elementwise equal to ``getDouble(i)`` for every ``i`` (see ``Image.py``),
-so the flat array is already in the same left-to-right order the scalar
-loop sums in. Same trick as ``Equalization.py``/``SaliencyMap.py``/
-``ColorMoments._moment``.
-"""
+"""Mean of a mono-channel image."""
 
 from __future__ import annotations
-
-import traceback
 
 import numpy as np
 
@@ -39,9 +28,5 @@ class Mean(Algorithm):
         self.output = total / size
 
     @staticmethod
-    def invoke(img: Image) -> float | None:
-        try:
-            return Mean().preprocess(img)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(img: Image) -> float:
+        return Mean().preprocess(img)

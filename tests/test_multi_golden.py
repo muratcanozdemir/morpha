@@ -255,9 +255,6 @@ def test_multi_matches_golden():
         MMaxTreeNonIncrAttrClosing.invoke(rgb, area2, lex),
     )
 
-    # Routing them through MMaxTreeIncrAttrOpening (which builds that structure itself) is
-    # also a stronger check: a bit-exact whole-image match means .test() agreed on every zone,
-    # not just one hand-picked one.
     vol = MultiSpectralVolume(3000)
     check_gray(
         "MMaxTreeIncrAttrOpening(rgb,MultiSpectralVolume(3000),lex)",
@@ -288,6 +285,4 @@ def test_multi_matches_golden():
             MMaxTreeIncrAttrOpening.invoke(rgb, MultiSdev2(t), lex),
         )
 
-    assert not failures, (
-        f"{len(failures)} golden checks failed:\n  " + "\n  ".join(failures[:40])
-    )
+    assert not failures, f"{len(failures)} golden checks failed:\n  " + "\n  ".join(failures[:40])

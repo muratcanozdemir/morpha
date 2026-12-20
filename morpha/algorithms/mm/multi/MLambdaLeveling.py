@@ -1,19 +1,6 @@
-"""Vectorial lambda-leveling: repeatedly pulls ``marker`` toward ``input``
-through the SE neighbourhood -- expanding upward via a geodesic-style
-dilation-then-min when ``input`` is more than ``lambda`` "above" ``marker``,
-or downward via erosion-then-max when ``marker`` is more than ``lambda``
-"above" ``input`` -- until a fixpoint (``Equal``) is reached.
-
-HAZARD, inherited from ``Tools.VAddC``: that helper's docstring documents a known
-original-library defect -- it mutates its input vector in place but *returns a freshly
-allocated all-zero vector*, not the sum. Both comparisons here (``or_.compare(i,
-Tools.VAddC(m, ...))`` and the ``elif``) are therefore comparing against the zero vector,
-not ``marker`` or ``input`` offset by ``lambda`` as the algorithm's name implies.
-"""
+"""Lambda-leveling under a vector ordering."""
 
 from __future__ import annotations
-
-import traceback
 
 from ....Algorithm import Algorithm
 from ....GlobalException import GlobalException
@@ -62,9 +49,13 @@ class MLambdaLeveling(Algorithm):
                 m = marker.getVXYDouble(x, y)
                 i = input.getVXYDouble(x, y)
                 if self.or_.compare(i, Tools.VAddC(m, self.lambda_ * _BYTE_TO_DOUBLE)) > 0:
-                    tmp.setVXYDouble(x, y, self.or_.min(i, self._getMax(marker, x, y, self.se.getCoords())))
+                    tmp.setVXYDouble(
+                        x, y, self.or_.min(i, self._getMax(marker, x, y, self.se.getCoords()))
+                    )
                 elif self.or_.compare(m, Tools.VAddC(i, self.lambda_ * _BYTE_TO_DOUBLE)) > 0:
-                    tmp.setVXYDouble(x, y, self.or_.max(i, self._getMin(marker, x, y, self.se.getCoords())))
+                    tmp.setVXYDouble(
+                        x, y, self.or_.max(i, self._getMin(marker, x, y, self.se.getCoords()))
+                    )
         return tmp
 
     def _getMin(self, img: Image, x: int, y: int, coords):
@@ -104,9 +95,5 @@ class MLambdaLeveling(Algorithm):
     @staticmethod
     def invoke(
         image: Image, marker: Image, se: FlatSE, or_: AlgebraicOrdering, lambda_: int
-    ) -> Image | None:
-        try:
-            return MLambdaLeveling().preprocess(image, marker, se, or_, lambda_)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    ) -> Image:
+        return MLambdaLeveling().preprocess(image, marker, se, or_, lambda_)

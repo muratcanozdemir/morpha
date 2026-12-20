@@ -1,15 +1,8 @@
-"""Multichannel (vectorial) erosion -- the ``MDilation`` counterpart, ``min`` in place of
-``max``. Unlike ``GErosion``, this does **not** reflect the SE first; instead ``_getMin``
-adds the coordinate offset where ``MDilation``'s ``_getMax`` subtracts it (``_x = x + p.x``
-vs ``_x = x - p.x``).
-"""
+"""Vector erosion; image borders are replicated."""
 
 from __future__ import annotations
 
-import traceback
-
 from ....Algorithm import Algorithm
-from ....GlobalException import GlobalException
 from ....Image import Image
 from ....util.ordering import Ordering
 from ....util.se import FlatSE
@@ -38,7 +31,9 @@ class MErosion(Algorithm):
             self._pixelArray = [None] * len(self.se.getCoords())
             for x in range(self.xdim):
                 for y in range(self.ydim):
-                    self.output.setVXYDouble(x, y, self._getMin(self.input, x, y, self.se.getCoords()))
+                    self.output.setVXYDouble(
+                        x, y, self._getMin(self.input, x, y, self.se.getCoords())
+                    )
             return
 
         hline = self.se.getHLine()
@@ -73,9 +68,5 @@ class MErosion(Algorithm):
         return self.or_.min(self._pixelArray) if index > 0 else img.getVXYDouble(x, y)
 
     @staticmethod
-    def invoke(image: Image, se: FlatSE, or_: Ordering) -> Image | None:
-        try:
-            return MErosion().preprocess(image, se, or_)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, se: FlatSE, or_: Ordering) -> Image:
+        return MErosion().preprocess(image, se, or_)

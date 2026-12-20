@@ -1,4 +1,6 @@
-"""``ConvexHull(..., filled=True)`` is deliberately not exercised here."""
+"""Recorded outputs of ``ConvexHull`` outlines and other operators; the filled hull is checked in
+test_ground_truth_skimage.py.
+"""
 
 from __future__ import annotations
 
@@ -159,6 +161,4 @@ def test_recovered_matches_golden():
     check_maxtree("MaxTree(gi)", gi)
     check_maxtree("MaxTree(ramp)", ramp)
 
-    assert not failures, (
-        f"{len(failures)} golden checks failed:\n  " + "\n  ".join(failures[:40])
-    )
+    assert not failures, f"{len(failures)} golden checks failed:\n  " + "\n  ".join(failures[:40])

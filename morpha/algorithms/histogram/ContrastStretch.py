@@ -1,13 +1,8 @@
-"""Per-channel min-max normalisation to ``[0, 1]``. A channel that is
-constant (``max == min``) is left untouched rather than divided by zero.
-"""
+"""Per-channel min-max stretch to [0, 1]; constant channels are unchanged."""
 
 from __future__ import annotations
 
-import traceback
-
 from ...Algorithm import Algorithm
-from ...GlobalException import GlobalException
 from ...Image import Image
 
 
@@ -45,9 +40,5 @@ class ContrastStretch(Algorithm):
             self.output.setDoubleArray(doubles.reshape(-1))
 
     @staticmethod
-    def invoke(image: Image) -> Image | None:
-        try:
-            return ContrastStretch().preprocess(image)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image) -> Image:
+        return ContrastStretch().preprocess(image)

@@ -1,2 +1,1 @@
-"""The ``morpha.algorithms`` package.
-"""
+"""The ``morpha.algorithms`` package."""

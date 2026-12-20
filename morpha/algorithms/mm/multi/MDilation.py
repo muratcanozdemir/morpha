@@ -1,22 +1,8 @@
-"""Multichannel (vectorial) dilation: like ``GDilation``, but each pixel is a
-full channel vector and "greatest" is decided by a caller-supplied
-``Ordering`` rather than a scalar comparison (there is no canonical total
-order on colour vectors). The BOX fast path is the same hline/vline
-separable pass as ``GDilation``.
-
-Every coordinate always contributes a sample, so ``pixelArray`` always fills completely.
-
-``pixelArray`` is allocated once per pass and reused across every pixel's ``_getMax`` call
--- safe here because every coordinate is always written (via clamping), so nothing from a
-previous pixel ever leaks through unwritten.
-"""
+"""Vector dilation; image borders are replicated."""
 
 from __future__ import annotations
 
-import traceback
-
 from ....Algorithm import Algorithm
-from ....GlobalException import GlobalException
 from ....Image import Image
 from ....util.ordering import Ordering
 from ....util.se import FlatSE
@@ -45,7 +31,9 @@ class MDilation(Algorithm):
             self._pixelArray = [None] * len(self.se.getCoords())
             for x in range(self.xdim):
                 for y in range(self.ydim):
-                    self.output.setVXYDouble(x, y, self._getMax(self.input, x, y, self.se.getCoords()))
+                    self.output.setVXYDouble(
+                        x, y, self._getMax(self.input, x, y, self.se.getCoords())
+                    )
             return
 
         hline = self.se.getHLine()
@@ -80,9 +68,5 @@ class MDilation(Algorithm):
         return self.or_.max(self._pixelArray) if index > 0 else img.getVXYDouble(x, y)
 
     @staticmethod
-    def invoke(image: Image, se: FlatSE, or_: Ordering) -> Image | None:
-        try:
-            return MDilation().preprocess(image, se, or_)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, se: FlatSE, or_: Ordering) -> Image:
+        return MDilation().preprocess(image, se, or_)

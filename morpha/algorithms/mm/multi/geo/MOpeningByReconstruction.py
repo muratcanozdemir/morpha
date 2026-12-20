@@ -1,13 +1,8 @@
-"""Erode, then reconstruct by dilation under the original image, via the fast FIFO-based
-``MFastReconstruction``.
-"""
+"""Erosion followed by reconstruction by dilation."""
 
 from __future__ import annotations
 
-import traceback
-
 from .....Algorithm import Algorithm
-from .....GlobalException import GlobalException
 from .....Image import Image
 from .....util.ordering import AlgebraicOrdering
 from .....util.se import FlatSE
@@ -31,9 +26,5 @@ class MOpeningByReconstruction(Algorithm):
         self.output = MFastReconstruction.invoke(marker, self.input, CONNEXITY8, False, self.or_)
 
     @staticmethod
-    def invoke(image: Image, se: FlatSE, or_: AlgebraicOrdering) -> Image | None:
-        try:
-            return MOpeningByReconstruction().preprocess(image, se, or_)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, se: FlatSE, or_: AlgebraicOrdering) -> Image:
+        return MOpeningByReconstruction().preprocess(image, se, or_)

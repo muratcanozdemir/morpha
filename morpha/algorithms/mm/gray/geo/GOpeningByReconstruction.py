@@ -1,11 +1,8 @@
-"""Erode, then reconstruct by dilation under the original image."""
+"""Erosion followed by reconstruction by dilation."""
 
 from __future__ import annotations
 
-import traceback
-
 from .....Algorithm import Algorithm
-from .....GlobalException import GlobalException
 from .....Image import Image
 from .....util.se import FlatSE
 from ..GErosion import GErosion
@@ -27,9 +24,5 @@ class GOpeningByReconstruction(Algorithm):
         self.output = FastGrayReconstruction.invoke(marker, self.input, CONNEXITY8, False)
 
     @staticmethod
-    def invoke(image: Image, se: FlatSE) -> Image | None:
-        try:
-            return GOpeningByReconstruction().preprocess(image, se)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, se: FlatSE) -> Image:
+        return GOpeningByReconstruction().preprocess(image, se)

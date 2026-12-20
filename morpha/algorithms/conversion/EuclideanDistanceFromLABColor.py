@@ -1,16 +1,12 @@
-"""Like ``EuclideanDistanceFromRGBColor``, but the metric space is L*a*b* (byte- scaled via
-``XYZ2LAB.scaleToByte``) rather than raw RGB, and the reference colour is converted RGB ->
-XYZ -> LAB and rescaled the same way by hand.
-"""
+"""Euclidean distance of each pixel from a reference colour in byte-scaled L*a*b*."""
 
 from __future__ import annotations
 
 import math
-import traceback
 
 import numpy as np
 
-from ..._numerics import jint
+from ..._numerics import trunc_int32
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
 from ...GlobalException import GlobalException
@@ -40,7 +36,9 @@ class EuclideanDistanceFromLABColor(Algorithm):
             raise GlobalException("The input must be a tristumulus RGB image")
 
         q = RGB2XYZ.convert(
-            jint(self.red * 255.0), jint(self.green * 255.0), jint(self.blue * 255.0)
+            trunc_int32(self.red * 255.0),
+            trunc_int32(self.green * 255.0),
+            trunc_int32(self.blue * 255.0),
         )
         q = XYZ2LAB.convert(q[0], q[1], q[2])
         q[0] = q[0] * 2.55 / 255.0
@@ -65,9 +63,5 @@ class EuclideanDistanceFromLABColor(Algorithm):
         self.output.setDoubleArray(distance.reshape(-1))
 
     @staticmethod
-    def invoke(image: Image, red: float, green: float, blue: float) -> Image | None:
-        try:
-            return EuclideanDistanceFromLABColor().preprocess(image, red, green, blue)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, red: float, green: float, blue: float) -> Image:
+        return EuclideanDistanceFromLABColor().preprocess(image, red, green, blue)

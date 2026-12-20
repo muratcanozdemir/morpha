@@ -10,9 +10,9 @@ scanning the full neighbourhood.
 
 from __future__ import annotations
 
-import sys
+import warnings
 
-from ..._numerics import Point, idiv, jcos, jround, jsin
+from ..._numerics import Point, det_cos, det_sin, round_half_up, trunc_div
 from ...BooleanImage import BooleanImage
 from ..Distance import Distance
 
@@ -34,11 +34,11 @@ class FlatSE(BooleanImage):
     def _sizeControl(size: int) -> int:
         newSize = size
         if newSize < 3:
-            print("Warning: square SE size increased to 3", file=sys.stderr)
+            warnings.warn("square SE size increased to 3", stacklevel=3)
             newSize = 3
         if newSize % 2 == 0:
             newSize += 1
-            print(f"Warning: square SE modified to odd size {newSize}", file=sys.stderr)
+            warnings.warn(f"square SE modified to odd size {newSize}", stacklevel=3)
         return newSize
 
     # ------------------------------------------------------------------
@@ -47,20 +47,20 @@ class FlatSE(BooleanImage):
         """square(size) or square(size, x, y) with an explicit centre."""
         size = FlatSE._sizeControl(size)
         if x is None:
-            se = FlatSE(size, size, Point(idiv(size, 2), idiv(size, 2)))
+            se = FlatSE(size, size, Point(trunc_div(size, 2), trunc_div(size, 2)))
             se.fillBoolean(True)
             se.BOX = True
             return se
         se = FlatSE(size, size, Point(x, y))
         se.fillBoolean(True)
-        if x == idiv(size, 2) and y == idiv(size, 2):
+        if x == trunc_div(size, 2) and y == trunc_div(size, 2):
             se.BOX = True
         return se
 
     @staticmethod
     def hollowSquare(size: int) -> "FlatSE":
         size = FlatSE._sizeControl(size)
-        se = FlatSE(size, size, Point(idiv(size, 2), idiv(size, 2)))
+        se = FlatSE(size, size, Point(trunc_div(size, 2), trunc_div(size, 2)))
         se.fillBoolean(False)
         for x in range(size):
             for y in range(size):
@@ -73,7 +73,7 @@ class FlatSE(BooleanImage):
         if radius < 1:
             radius = 1
         size = radius * 2 + 1
-        se = FlatSE(size, size, Point(idiv(size, 2), idiv(size, 2)))
+        se = FlatSE(size, size, Point(trunc_div(size, 2), trunc_div(size, 2)))
         se.fillBoolean(False)
         for x in range(size):
             for y in range(size):
@@ -94,11 +94,11 @@ class FlatSE(BooleanImage):
     @staticmethod
     def cross(size: int) -> "FlatSE":
         size = FlatSE._sizeControl(size)
-        se = FlatSE(size, size, Point(idiv(size, 2), idiv(size, 2)))
+        se = FlatSE(size, size, Point(trunc_div(size, 2), trunc_div(size, 2)))
         se.fillBoolean(False)
         for x in range(se.xdim):
             for y in range(se.ydim):
-                if x == idiv(size, 2) or y == idiv(size, 2):
+                if x == trunc_div(size, 2) or y == trunc_div(size, 2):
                     se.setXYBoolean(x, y, True)
         return se
 
@@ -106,7 +106,7 @@ class FlatSE(BooleanImage):
     def hLine(size: int, x: int = None) -> "FlatSE":
         size = FlatSE._sizeControl(size)
         if x is None:
-            x = idiv(size, 2)
+            x = trunc_div(size, 2)
         se = FlatSE(size, 1, Point(x, 0))
         se.fillBoolean(True)
         return se
@@ -115,20 +115,15 @@ class FlatSE(BooleanImage):
     def vLine(size: int, y: int = None) -> "FlatSE":
         size = FlatSE._sizeControl(size)
         if y is None:
-            y = idiv(size, 2)
+            y = trunc_div(size, 2)
         se = FlatSE(1, size, Point(0, y))
         se.fillBoolean(True)
         return se
 
-    # ------------------------------------------------------------------
-    # Circle-based elements. All of these walk a perimeter of 8*radius steps
-    # and round the resulting coordinates, so adjacent steps frequently land
-    # on the same pixel -- that is intended, not a bug.
-    # ------------------------------------------------------------------
     @staticmethod
     def _arcPoint(se: "FlatSE", radius: int, i: int, perimeter: int) -> tuple[int, int]:
-        x = se.center.x + int(jround(radius * jcos(TWO_PI * i / perimeter)))
-        y = se.center.y + int(jround(radius * jsin(TWO_PI * i / perimeter)))
+        x = se.center.x + int(round_half_up(radius * det_cos(TWO_PI * i / perimeter)))
+        y = se.center.y + int(round_half_up(radius * det_sin(TWO_PI * i / perimeter)))
         return x, y
 
     @staticmethod
@@ -136,7 +131,7 @@ class FlatSE(BooleanImage):
         if radius < 1:
             radius = 1
         size = radius * 2 + 1
-        se = FlatSE(size, size, Point(idiv(size, 2), idiv(size, 2)))
+        se = FlatSE(size, size, Point(trunc_div(size, 2), trunc_div(size, 2)))
         se.fillBoolean(False)
         se.setXYBoolean(radius, radius, True)
 
@@ -151,7 +146,7 @@ class FlatSE(BooleanImage):
         if radius < 1:
             radius = 1
         size = radius * 2 + 1
-        se = FlatSE(size, size, Point(idiv(size, 2), idiv(size, 2)))
+        se = FlatSE(size, size, Point(trunc_div(size, 2), trunc_div(size, 2)))
         se.fillBoolean(False)
         se.listCoords = []
 
@@ -186,12 +181,12 @@ class FlatSE(BooleanImage):
 
         ses = []
         for j in range(n):
-            se = FlatSE(size, size, Point(idiv(size, 2), idiv(size, 2)))
+            se = FlatSE(size, size, Point(trunc_div(size, 2), trunc_div(size, 2)))
             se.fillBoolean(False)
             se.setXYBoolean(radius, radius, True)
 
             perimeter = 8 * radius
-            q = idiv(perimeter, n)
+            q = trunc_div(perimeter, n)
             for i in range(j * q, q * (j + 1)):
                 x, y = FlatSE._arcPoint(se, radius, i, perimeter)
                 se.setXYBoolean(x, y, True)
@@ -206,12 +201,12 @@ class FlatSE(BooleanImage):
 
         ses = []
         for j in range(4):
-            se = FlatSE(size, size, Point(idiv(size, 2), idiv(size, 2)))
+            se = FlatSE(size, size, Point(trunc_div(size, 2), trunc_div(size, 2)))
             se.fillBoolean(False)
             se.setXYBoolean(radius, radius, True)
 
             perimeter = 8 * radius
-            q = idiv(perimeter, 4)
+            q = trunc_div(perimeter, 4)
             for i in range(perimeter):
                 if i < j * q or i >= (j + 1) * q:
                     x, y = FlatSE._arcPoint(se, radius, i, perimeter)
@@ -226,11 +221,11 @@ class FlatSE(BooleanImage):
         size = radius * 2 + 1
 
         perimeter = 8 * radius
-        q = idiv(perimeter, 4)
-        r = idiv(perimeter, 8)
+        q = trunc_div(perimeter, 4)
+        r = trunc_div(perimeter, 8)
 
         def blank() -> "FlatSE":
-            se = FlatSE(size, size, Point(idiv(size, 2), idiv(size, 2)))
+            se = FlatSE(size, size, Point(trunc_div(size, 2), trunc_div(size, 2)))
             se.fillBoolean(False)
             se.setXYBoolean(radius, radius, True)
             return se
@@ -262,22 +257,24 @@ class FlatSE(BooleanImage):
         perimeter = 8 * radius
 
         prev = None
-        for i in range(idiv(perimeter, 2)):
-            se = FlatSE(size, size, Point(idiv(size, 2), idiv(size, 2)))
+        for i in range(trunc_div(perimeter, 2)):
+            se = FlatSE(size, size, Point(trunc_div(size, 2), trunc_div(size, 2)))
             se.fillBoolean(False)
             se.setXYBoolean(se.center.x, se.center.y, True)
 
             x1, y1 = FlatSE._arcPoint(se, radius, i, perimeter)
             se.setXYBoolean(x1, y1, True)
 
-            j = (i + idiv(perimeter, 2)) % perimeter
+            j = (i + trunc_div(perimeter, 2)) % perimeter
             x2, y2 = FlatSE._arcPoint(se, radius, j, perimeter)
             se.setXYBoolean(x2, y2, True)
 
             if x1 != x2 or y1 != y2:
                 if prev is not None:
-                    if (prev.getCoords()[1].x != se.getCoords()[1].x
-                            or prev.getCoords()[1].y != se.getCoords()[1].y):
+                    if (
+                        prev.getCoords()[1].x != se.getCoords()[1].x
+                        or prev.getCoords()[1].y != se.getCoords()[1].y
+                    ):
                         ses.append(se)
                         prev = se
                 else:
@@ -296,7 +293,7 @@ class FlatSE(BooleanImage):
 
         prev = None
         for i in range(perimeter):
-            se = FlatSE(size, size, Point(idiv(size, 2), idiv(size, 2)))
+            se = FlatSE(size, size, Point(trunc_div(size, 2), trunc_div(size, 2)))
             se.fillBoolean(False)
             se.setXYBoolean(se.center.x, se.center.y, True)
 
@@ -305,8 +302,10 @@ class FlatSE(BooleanImage):
 
             if x1 != se.center.x or y1 != se.center.y:
                 if prev is not None:
-                    if (prev.getCoords()[1].x != se.getCoords()[1].x
-                            or prev.getCoords()[1].y != se.getCoords()[1].y):
+                    if (
+                        prev.getCoords()[1].x != se.getCoords()[1].x
+                        or prev.getCoords()[1].y != se.getCoords()[1].y
+                    ):
                         ses.append(se)
                         prev = se
                 else:
@@ -326,14 +325,13 @@ class FlatSE(BooleanImage):
         return FlatSE.vLine(self.getYDim(), self.center.y)
 
     def reflection(self) -> "FlatSE":
-        se = FlatSE(self.getXDim(), self.getYDim(),
-                    Point(self.getXDim() - 1 - self.center.x,
-                          self.getYDim() - 1 - self.center.y))
+        xdim, ydim = self.getXDim(), self.getYDim()
+        se = FlatSE(xdim, ydim, Point(xdim - 1 - self.center.x, ydim - 1 - self.center.y))
         se.fillBoolean(False)
-        for x in range(self.getXDim()):
-            for y in range(self.getYDim()):
-                se.setXYBoolean(self.getXDim() - 1 - x, self.getYDim() - 1 - y,
-                                self.getXYBoolean(x, y))
+        for x in range(xdim):
+            for y in range(ydim):
+                se.setXYBoolean(xdim - 1 - x, ydim - 1 - y, self.getXYBoolean(x, y))
+        se.BOX = self.BOX
         return se
 
     def getCoords(self):

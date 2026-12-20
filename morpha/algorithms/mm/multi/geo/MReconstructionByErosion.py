@@ -1,13 +1,8 @@
-"""Repeated vectorial geodesic erosion until the fixpoint (the naive, non-FIFO analogue of
-``MFastReconstruction`` -- used by ``MClosingByReconstructionClassic``).
-"""
+"""Geodesic erosion repeated until stable."""
 
 from __future__ import annotations
 
-import traceback
-
 from .....Algorithm import Algorithm
-from .....GlobalException import GlobalException
 from .....Image import Image
 from .....util.ordering import AlgebraicOrdering
 from .....util.se import FlatSE
@@ -35,9 +30,5 @@ class MReconstructionByErosion(Algorithm):
                 break
 
     @staticmethod
-    def invoke(image: Image, se: FlatSE, mask: Image, or_: AlgebraicOrdering) -> Image | None:
-        try:
-            return MReconstructionByErosion().preprocess(image, se, mask, or_)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, se: FlatSE, mask: Image, or_: AlgebraicOrdering) -> Image:
+        return MReconstructionByErosion().preprocess(image, se, mask, or_)

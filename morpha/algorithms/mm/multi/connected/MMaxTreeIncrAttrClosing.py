@@ -1,11 +1,8 @@
-"""``MMaxTreeIncrAttrOpening`` of the inverted image, inverted back."""
+"""Attribute closing for an increasing criterion."""
 
 from __future__ import annotations
 
-import traceback
-
 from .....Algorithm import Algorithm
-from .....GlobalException import GlobalException
 from .....Image import Image
 from .....util.ordering import AlgebraicOrdering
 from ....point.Inversion import Inversion
@@ -29,9 +26,5 @@ class MMaxTreeIncrAttrClosing(Algorithm):
         )
 
     @staticmethod
-    def invoke(image: Image, c: MultiAttribute, vo: AlgebraicOrdering) -> Image | None:
-        try:
-            return MMaxTreeIncrAttrClosing().preprocess(image, c, vo)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, c: MultiAttribute, vo: AlgebraicOrdering) -> Image:
+        return MMaxTreeIncrAttrClosing().preprocess(image, c, vo)

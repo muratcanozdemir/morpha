@@ -7,32 +7,20 @@ from .Lexico import Lexico
 
 
 class SpectralAngular(AlgebraicOrdering):
-    """Order by spectral angle from a fixed reference, ties broken by Lexico.
+    """Order by spectral angle from a reference vector, ties broken by Lexico.
 
-    The reference is the zero vector, hard-coded to 4 components, and the
-    behaviour depends on how many channels the caller has:
-
-    - 4-channel input: the spectral angle to a zero vector is
-      ``acos(0 / (norm * 0))`` = ``acos(NaN)`` = NaN. Tools.cmpr then sees
-      NaN on both sides, all its comparisons are false, and it returns -1 --
-      so ``compare`` returns -1 for every pair and the Lexico tie-break is
-      unreachable.
-    - any other channel count: Distance.spectralAngleDistance takes its
-      length-mismatch branch, prints to stderr, and returns -1.0 for both
-      operands, so cmpr returns 0 and the ordering *is* just Lexico.
-
-   
+    The vectors compared must have as many channels as ``ref``; a zero vector, which has no
+    direction, counts as aligned with it.
     """
 
-    def __init__(self):
+    def __init__(self, ref=(1.0, 1.0, 1.0)):
         self.lex = Lexico()
-        self.ref = [0.0, 0.0, 0.0, 0.0]
+        self.ref = list(ref)
 
     def compare(self, v1, v2) -> int:
-        norm1 = Distance.spectralAngleDistance(v1, self.ref)
-        norm2 = Distance.spectralAngleDistance(v2, self.ref)
+        tmp = Tools.cmpr(self._angle(v1), self._angle(v2))
+        return tmp if tmp != 0 else self.lex.compare(v1, v2)
 
-        tmp = Tools.cmpr(norm1, norm2)
-        if tmp != 0:
-            return tmp
-        return self.lex.compare(v1, v2)
+    def _angle(self, v) -> float:
+        # A zero vector has no direction: treat it as aligned with the reference.
+        return Distance.spectralAngleDistance(v, self.ref) if any(v) else 0.0

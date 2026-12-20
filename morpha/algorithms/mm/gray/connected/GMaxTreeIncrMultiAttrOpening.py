@@ -1,15 +1,8 @@
-"""``GMaxTreeIncrAttrOpening``, but the max-tree is built over one selected ``channel`` of a
-multichannel ``input`` while the ``crit`` predicate is still tested against the full
-multichannel ``input`` (so attributes like ``SphereRadius``/``MultiSdev`` that read every
-channel still see all of them, even though the tree topology comes from a single channel).
-"""
+"""As ``GMaxTreeIncrAttrOpening``, with the tree built on one channel."""
 
 from __future__ import annotations
 
-import traceback
-
 from .....Algorithm import Algorithm
-from .....GlobalException import GlobalException
 from .....Image import Image
 from .attribute.Attribute import Attribute
 from .maxtree.MaxTree import MaxTree
@@ -29,10 +22,9 @@ class GMaxTreeIncrMultiAttrOpening(Algorithm):
     def execute(self) -> None:
         root = MaxTree.invoke(self.input.getChannel(self.channel))
         if not self.crit.test(root.pixels, self.input):
-            self.output = None
-            return
-
-        self._processNode(root)
+            root = None
+        else:
+            self._processNode(root)
 
         self.output = MaxTree.tree2Image(root, self.input.getXDim(), self.input.getYDim())
 
@@ -42,9 +34,5 @@ class GMaxTreeIncrMultiAttrOpening(Algorithm):
             self._processNode(n)
 
     @staticmethod
-    def invoke(image: Image, channel: int, c: Attribute) -> Image | None:
-        try:
-            return GMaxTreeIncrMultiAttrOpening().preprocess(image, channel, c)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, channel: int, c: Attribute) -> Image:
+        return GMaxTreeIncrMultiAttrOpening().preprocess(image, channel, c)

@@ -1,4 +1,4 @@
-"""The ``morpha.algorithms.mm.gray.connected`` package."""
+"""Connected operators."""
 
 from .GAreaClosing import GAreaClosing
 from .GAreaOpening import GAreaOpening

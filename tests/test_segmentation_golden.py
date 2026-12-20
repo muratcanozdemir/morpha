@@ -1,8 +1,3 @@
-"""Threshold and OtsuThreshold are golden-verified separately via test_linhist_golden.py.
-MeanShift has no golden -- it's genuinely non-deterministic (calls Math.random() directly);
-see its docstring.
-"""
-
 from __future__ import annotations
 
 import struct
@@ -217,9 +212,7 @@ def test_segmentation_matches_golden():
     check_gray(
         "SuperposeBorders(labels,rgb,red)", SuperposeBorders.invoke(labels, rgb, [255, 0, 0])
     )
-    check_int(
-        "BorderToDominantNeighborLabel(labels)", BorderToDominantNeighborLabel.invoke(labels)
-    )
+    check_int("BorderToDominantNeighborLabel(labels)", BorderToDominantNeighborLabel.invoke(labels))
     check_int_value("NumberOfSingletons(labels)", NumberOfSingletons.invoke(labels))
     check_double("LabelsToMeanValue(labels,rgb)", LabelsToMeanValue.invoke(labels, rgb))
 
@@ -236,6 +229,4 @@ def test_segmentation_matches_golden():
     check_int("Watershed(bimodal)", Watershed.invoke(bimodal))
     check_int("MarkerBasedWatershed(bimodal)", MarkerBasedWatershed.invoke(bimodal))
 
-    assert not failures, (
-        f"{len(failures)} golden checks failed:\n  " + "\n  ".join(failures[:40])
-    )
+    assert not failures, f"{len(failures)} golden checks failed:\n  " + "\n  ".join(failures[:40])

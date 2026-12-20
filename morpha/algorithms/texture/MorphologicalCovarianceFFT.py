@@ -1,16 +1,10 @@
-"""The same four-direction two-point-SE erosion scheme as ``MorphologicalCovariance``, but
-valuated by FFT-domain volume (``Tools.volume(FFT.invoke(img, false, 2)[0], 0)``) instead of
-plain spatial volume.
-"""
+"""Morphological covariance of the Fourier magnitude, in four orientations."""
 
 from __future__ import annotations
 
-import traceback
-
-from ..._numerics import Point, jdiv
+from ..._numerics import Point, fdiv
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
-from ...GlobalException import GlobalException
 from ...Image import Image
 from ...util.se.FlatSE import FlatSE
 from ...util.Tools import Tools
@@ -46,10 +40,11 @@ class MorphologicalCovarianceFFT(Algorithm):
 
             tmp = GErosion.invoke(self.input, se)
 
-            fft = FFT.invoke(tmp, False, 2)
-            fvol = Tools.volume(fft[0], 0)
             for c in range(cdim):
-                self.output[c * 4 * self.len + i - 1] = jdiv(fvol, originalVolumes[c])
+                fft = FFT.invoke(tmp.getChannel(c), False, 2)
+                self.output[c * 4 * self.len + i - 1] = fdiv(
+                    Tools.volume(fft[0], 0), originalVolumes[c]
+                )
 
             se = FlatSE(side, side, Point(i, i))
             se.setXYBoolean(0, 0, True)
@@ -57,10 +52,11 @@ class MorphologicalCovarianceFFT(Algorithm):
 
             tmp = GErosion.invoke(self.input, se)
 
-            fft = FFT.invoke(tmp, False, 2)
-            fvol = Tools.volume(fft[0], 0)
             for c in range(cdim):
-                self.output[c * 4 * self.len + self.len + i - 1] = jdiv(fvol, originalVolumes[c])
+                fft = FFT.invoke(tmp.getChannel(c), False, 2)
+                self.output[c * 4 * self.len + self.len + i - 1] = fdiv(
+                    Tools.volume(fft[0], 0), originalVolumes[c]
+                )
 
             se = FlatSE(side, 1, Point(i, 0))
             se.setXYBoolean(0, 0, True)
@@ -68,11 +64,10 @@ class MorphologicalCovarianceFFT(Algorithm):
 
             tmp = GErosion.invoke(self.input, se)
 
-            fft = FFT.invoke(tmp, False, 2)
-            fvol = Tools.volume(fft[0], 0)
             for c in range(cdim):
-                self.output[c * 4 * self.len + 2 * self.len + i - 1] = jdiv(
-                    fvol, originalVolumes[c]
+                fft = FFT.invoke(tmp.getChannel(c), False, 2)
+                self.output[c * 4 * self.len + 2 * self.len + i - 1] = fdiv(
+                    Tools.volume(fft[0], 0), originalVolumes[c]
                 )
 
             se = FlatSE(side, side, Point(i, i))
@@ -81,17 +76,12 @@ class MorphologicalCovarianceFFT(Algorithm):
 
             tmp = GErosion.invoke(self.input, se)
 
-            fft = FFT.invoke(tmp, False, 2)
-            fvol = Tools.volume(fft[0], 0)
             for c in range(cdim):
-                self.output[c * 4 * self.len + 3 * self.len + i - 1] = jdiv(
-                    fvol, originalVolumes[c]
+                fft = FFT.invoke(tmp.getChannel(c), False, 2)
+                self.output[c * 4 * self.len + 3 * self.len + i - 1] = fdiv(
+                    Tools.volume(fft[0], 0), originalVolumes[c]
                 )
 
     @staticmethod
-    def invoke(image: Image, length: int) -> list[float] | None:
-        try:
-            return MorphologicalCovarianceFFT().preprocess(image, length)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, length: int) -> list[float]:
+        return MorphologicalCovarianceFFT().preprocess(image, length)

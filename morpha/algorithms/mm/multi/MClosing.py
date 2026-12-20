@@ -1,11 +1,8 @@
-"""Vectorial dilation then erosion."""
+"""Dilation followed by erosion."""
 
 from __future__ import annotations
 
-import traceback
-
 from ....Algorithm import Algorithm
-from ....GlobalException import GlobalException
 from ....Image import Image
 from ....util.ordering import Ordering
 from ....util.se import FlatSE
@@ -28,9 +25,5 @@ class MClosing(Algorithm):
         self.output = MErosion.invoke(self.output, self.se, self.or_)
 
     @staticmethod
-    def invoke(image: Image, se: FlatSE, or_: Ordering) -> Image | None:
-        try:
-            return MClosing().preprocess(image, se, or_)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, se: FlatSE, or_: Ordering) -> Image:
+        return MClosing().preprocess(image, se, or_)

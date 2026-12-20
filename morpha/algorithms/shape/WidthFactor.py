@@ -1,21 +1,11 @@
-"""Slices a shape into ``slides`` horizontal bands and reports each band's own width relative
-to the shape's overall max width.
-
-Since a single band's width can't exceed the overall max width, this comes out ``0`` for
-almost every band (``1`` only on the rare band whose width exactly equals the max). Routed
-through ``idiv`` to match, not "fixed" into the true ratio the name implies.
-"""
+"""Width of each horizontal band relative to the width of the shape."""
 
 from __future__ import annotations
 
-import traceback
-
-from ..._numerics import Point, idiv
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
-from ..geometric.Crop import Crop
-from ._util import booleanBBox
+from ._util import bands, booleanBBox
 
 
 class WidthFactor(Algorithm):
@@ -28,31 +18,14 @@ class WidthFactor(Algorithm):
         self.outputFields = "output"
 
     def execute(self) -> None:
-        cdim = self.input.getCDim()
-        xdim = self.input.getXDim()
-        if cdim != 1:
+        if self.input.getCDim() != 1:
             raise GlobalException("Sorry, only grayscale images for now...")
-
-        self.output = [0.0] * self.slides
-
-        top, bottom, left, right = booleanBBox(self.input)
-
-        maxWidth = right - left
-
-        diff = bottom - top
-        slideWidth = idiv(diff, self.slides)
-        for i in range(self.slides):
-            tmp = Crop.invoke(self.input, Point(0, top), Point(xdim - 1, top + slideWidth))
-            top += slideWidth
-
-            _, _, _left, _right = booleanBBox(tmp)
-
-            self.output[i] = float(idiv(_right - _left, maxWidth))
+        _, _, left, right = booleanBBox(self.input)
+        self.output = []
+        for band in bands(self.input, self.slides):
+            _, _, lo, hi = booleanBBox(band)
+            self.output.append(max(hi - lo + 1, 0) / max(right - left + 1, 1))
 
     @staticmethod
-    def invoke(img: Image, slides: int) -> list[float] | None:
-        try:
-            return WidthFactor().preprocess(img, slides)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(img: Image, slides: int) -> list[float]:
+        return WidthFactor().preprocess(img, slides)

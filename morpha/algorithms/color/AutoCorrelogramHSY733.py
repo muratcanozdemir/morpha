@@ -1,19 +1,10 @@
-"""An autocorrelogram over a 63-colour (3x3x7) quantised space, at four neighbourhood distances
-(1, 3, 5, 7 -- each via a hollow-square SE ring). Reads the three channels directly through
-the byte view and combines them as ``p0*9 + p1*3 + p2`` into a single 0..62 colour index --
-the input is expected to already be quantised into that 3x3x7 space (e.g. by
-``conversion.NonUniformHSY733`` upstream), not raw RGB; this class does no colour-space
-conversion itself despite the name.
-"""
+"""Colour autocorrelogram of a quantised HSY image at distances 1, 3, 5 and 7."""
 
 from __future__ import annotations
-
-import traceback
 
 import numpy as np
 
 from ...Algorithm import Algorithm
-from ...GlobalException import GlobalException
 from ...Image import Image
 from ...util.se import FlatSE
 
@@ -32,18 +23,6 @@ class AutoCorrelogramHSY733(Algorithm):
         xdim = self.input.getXDim()
         ydim = self.input.getYDim()
 
-        # Combined 3x3x7 colour index (for the output/histogram bin only),
-        # one shift-and-compare pass per SE ring coordinate -- same
-        # shift-and-histogram pattern as the already-vectorized Histogram.py
-        # (3.2). Every match is a plain +1.0 vote, so the accumulation
-        # order across coords/pixels doesn't matter (unlike a weighted
-        # scatter-add). The colour *match* test itself must stay
-        # component-wise (p0==p0' and p1==p1' and p2==p2'), exactly like
-        # the scalar loop's `p[0]==p2[0] and p[1]==p2[1] and p[2]==p2[2]`
-        # -- comparing the *combined* index instead is not equivalent
-        # whenever a channel isn't actually range-restricted to its
-        # expected digit width (e.g. p2 >= 3 lets a p1 digit "carry" into
-        # it), which would silently manufacture false-positive matches.
         pixels = self.input.getByteArray().reshape(ydim, xdim, 3)
         p0 = pixels[:, :, 0]
         p1 = pixels[:, :, 1]
@@ -66,12 +45,7 @@ class AutoCorrelogramHSY733(Algorithm):
                 valid = (_X >= 0) & (_X < xdim) & (_Y >= 0) & (_Y < ydim)
                 _Xc = np.clip(_X, 0, xdim - 1)
                 _Yc = np.clip(_Y, 0, ydim - 1)
-                match = (
-                    valid
-                    & (p0[_Yc, _Xc] == p0)
-                    & (p1[_Yc, _Xc] == p1)
-                    & (p2[_Yc, _Xc] == p2)
-                )
+                match = valid & (p0[_Yc, _Xc] == p0) & (p1[_Yc, _Xc] == p1) & (p2[_Yc, _Xc] == p2)
                 if np.any(match):
                     bin_counts += np.bincount(colorIndex[match], minlength=63)
 
@@ -83,9 +57,5 @@ class AutoCorrelogramHSY733(Algorithm):
         self.output = output.reshape(-1).tolist()
 
     @staticmethod
-    def invoke(image: Image) -> list[float] | None:
-        try:
-            return AutoCorrelogramHSY733().preprocess(image)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image) -> list[float]:
+        return AutoCorrelogramHSY733().preprocess(image)

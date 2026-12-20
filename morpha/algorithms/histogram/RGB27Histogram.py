@@ -1,8 +1,6 @@
-"""A 3x3x3 joint colour histogram, each channel quantised to 3 levels (``value // 86``)."""
+"""Joint RGB histogram with 3 levels per channel."""
 
 from __future__ import annotations
-
-import traceback
 
 import numpy as np
 
@@ -27,10 +25,6 @@ class RGB27Histogram(Algorithm):
         if cdim != 3:
             raise GlobalException("Only color images please !")
 
-        # Pure count-only scatter (every increment is exactly 1.0), so
-        # np.bincount over the vectorized combined bin index is bit-exact to
-        # the scalar loop -- same pattern as the already-vectorized
-        # Histogram.py.
         pixels = self.inputImage.getByteArray().reshape(ydim, xdim, cdim)
         r = pixels[:, :, 0] // 86
         g = pixels[:, :, 1] // 86
@@ -45,9 +39,5 @@ class RGB27Histogram(Algorithm):
         self.output = counts.tolist()
 
     @staticmethod
-    def invoke(image: Image, normalized: bool) -> list[float] | None:
-        try:
-            return RGB27Histogram().preprocess(image, normalized)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, normalized: bool) -> list[float]:
+        return RGB27Histogram().preprocess(image, normalized)

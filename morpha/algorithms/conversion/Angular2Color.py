@@ -1,10 +1,6 @@
-"""Maps a mono-channel angular image to a fixed-saturation, fixed-luma HSY image (hue shifted
-by ``-0.25``), then converts to RGB via ``HSY2RGB``.
-"""
+"""Render an angle image as colours: the angle becomes the hue, at fixed saturation and luma."""
 
 from __future__ import annotations
-
-import traceback
 
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
@@ -40,9 +36,5 @@ class Angular2Color(Algorithm):
         self.output = HSY2RGB.invoke(self.output)
 
     @staticmethod
-    def invoke(image: Image) -> Image | None:
-        try:
-            return Angular2Color().preprocess(image)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image) -> Image:
+        return Angular2Color().preprocess(image)

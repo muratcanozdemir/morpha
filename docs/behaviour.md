@@ -1,9 +1,16 @@
-# Known limitations
+# Behaviour notes
 
-- `FFT` and `IFFT` always return zeros, and `DFT2D`/`IDFT2D` are not real
-  transforms. Fourier-based shape descriptors inherit this.
-- Some algorithms never terminate on `BooleanImage` input, among them
-  `BFillHole`, `ConvexHull(filled=True)` and `DistanceTransform`.
-- `BooleanImage.getDouble` returns 1.0 for a *false* pixel.
-
-Docstrings in the [API reference](api/core.md) note further quirks.
+- `invoke` raises on invalid input (usually `GlobalException`); it never returns
+  `None` to signal an error.
+- A `BooleanImage` pixel reads as `True` = 255, 1.0 or the largest integer, and
+  `False` = 0, 0.0 or the smallest integer.
+- Transcendental functions go through `morpha._numerics`, so results are the
+  same bit for bit on every platform. `PCA` is the exception: it uses the
+  platform's linear algebra, so its last bits can differ. Each eigenvector's
+  largest component is positive.
+- `Convolution` flips the kernel (true convolution, as `scipy.ndimage.convolve`
+  with `mode="mirror"`); kernels with a non-zero sum are normalised by it.
+- `ConvexHull` draws the hull edges as digital lines, so it may include pixels
+  that touch the exact hull from outside.
+- `DistanceTransform`, `FeatureTransform` and other byte-valued distances
+  saturate at 255.

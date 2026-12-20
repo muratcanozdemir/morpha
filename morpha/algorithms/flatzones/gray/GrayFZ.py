@@ -1,12 +1,6 @@
-"""Strict flat zones: 8-connected components of pixels with *exactly* equal value (unlike
-``GrayQFZ``'s tolerance-``alpha``/range-``omega`` quasi-flat zones). Same stack-based
-flood-fill shape as ``GrayQFZ``/``shape. ConnectedComponents``.
-"""
+"""Flat zones: 8-connected regions of constant grey level, as a label image."""
 
 from __future__ import annotations
-
-import sys
-import traceback
 
 from ...._numerics import Point
 from ....Algorithm import Algorithm
@@ -46,15 +40,12 @@ class GrayFZ(Algorithm):
 
         label = 1
         for x in range(self.xdim):
-            print(f"Sutun {x}", file=sys.stderr)
             for y in range(self.ydim):
                 if self.output.getXYInt(x, y) <= 0:
                     t = Point(x, y)
 
                     self._createFZ(t, label)
                     label += 1
-
-        print(f"Total number of quasi flat zones: {label - 1}", file=sys.stderr)
 
     def _createFZ(self, r: Point, label: int) -> None:
         self._stack.clear()
@@ -89,9 +80,5 @@ class GrayFZ(Algorithm):
         self._list2.clear()
 
     @staticmethod
-    def invoke(img: Image) -> Image | None:
-        try:
-            return GrayFZ().preprocess(img)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(img: Image) -> Image:
+        return GrayFZ().preprocess(img)

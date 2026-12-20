@@ -1,10 +1,6 @@
-"""An 8x3x3 joint histogram over an already-bucketed HSY image (the "833" scheme, see
-``conversion.NonUniformHSY833``).
-"""
+"""Joint histogram of a quantised HSY image with 8x3x3 bins."""
 
 from __future__ import annotations
-
-import traceback
 
 import numpy as np
 
@@ -29,9 +25,6 @@ class HSY833Histogram(Algorithm):
         if cdim != 3:
             raise GlobalException("Where is my color input image ?")
 
-        # Pure count-only scatter (every increment is exactly 1.0), so np.bincount over the
-        # vectorized combined bin index is bit-exact to the scalar loop -- same pattern as the
-        # already-vectorized Histogram.py.
         pixels = self.inputImage.getByteArray().reshape(ydim, xdim, cdim)
         hue = pixels[:, :, 0]
         sat = pixels[:, :, 1]
@@ -46,9 +39,5 @@ class HSY833Histogram(Algorithm):
         self.output = counts.tolist()
 
     @staticmethod
-    def invoke(image: Image, normalized: bool) -> list[float] | None:
-        try:
-            return HSY833Histogram().preprocess(image, normalized)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, normalized: bool) -> list[float]:
+        return HSY833Histogram().preprocess(image, normalized)

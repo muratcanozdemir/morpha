@@ -1,4 +1,4 @@
-"""The ``morpha.algorithms.conversion`` package."""
+"""Colour-space conversions and colour distances."""
 
 from .Angular2Color import Angular2Color
 from .DistanceFromHSYColor import DistanceFromHSYColor

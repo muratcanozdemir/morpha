@@ -1,17 +1,12 @@
-"""Build a Gabor filter kernel (one or more orientations summed) and convolve.
-
-``sum /= width * height`` is float ``/=`` int.
-"""
+"""Gabor filtering with one kernel summed over the given orientations."""
 
 from __future__ import annotations
 
 import math
-import traceback
 
-from ..._numerics import Point, idiv, jcos, jexp, jfloat, jfloat_div, jlog, jpow, jsin
+from ..._numerics import Point, det_cos, det_exp, det_log, det_pow, det_sin
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
-from ...GlobalException import GlobalException
 from ...Image import Image
 from ...util.se import NonFlatSE
 from ..histogram.ContrastStretch import ContrastStretch
@@ -49,53 +44,43 @@ class Gabor(Algorithm):
     def _calculateSigma(waveLength: float, bandwidth: float) -> float:
         return (
             waveLength
-            * math.sqrt(jlog(2.0) / 2.0)
-            * (jpow(2.0, bandwidth) + 1.0)
-            / ((jpow(2.0, bandwidth) - 1.0) * math.pi)
+            * math.sqrt(det_log(2.0) / 2.0)
+            * (det_pow(2.0, bandwidth) + 1.0)
+            / ((det_pow(2.0, bandwidth) - 1.0) * math.pi)
         )
 
     @staticmethod
     def _gaborFunction(
-        x: float, y: float, sigma: float, aspectRatio: float, waveLength: float, phaseOffset: float
+        x: float,
+        y: float,
+        sigma: float,
+        aspectRatio: float,
+        waveLength: float,
+        phaseOffset: float,
     ) -> float:
-        gaborReal = jexp(
-            -(jpow(x / sigma, 2.0) + jpow(y * aspectRatio / sigma, 2.0)) / 2.0
-        ) * jcos(6.283185307179586 * x / waveLength + phaseOffset)
-        gaborImage = jexp(
-            -(jpow(x / sigma, 2.0) + jpow(y * aspectRatio / sigma, 2.0)) / 2.0
-        ) * jsin(6.283185307179586 * x / waveLength + phaseOffset)
-        return math.sqrt(jpow(gaborReal, 2.0) + jpow(gaborImage, 2.0))
+        """Real part of the Gabor function: a Gaussian envelope times a cosine carrier."""
+        envelope = det_exp(-(det_pow(x / sigma, 2.0) + det_pow(y * aspectRatio / sigma, 2.0)) / 2.0)
+        return envelope * det_cos(6.283185307179586 * x / waveLength + phaseOffset)
 
     def getKernel(self) -> NonFlatSE:
-        sigma = Gabor._calculateSigma(self.waveLength, self.bandwidth)
-
-        dimage = DoubleImage(self.width, self.height, 1)
-        dimage.fill(0.0)
-        for x in range(-idiv(self.width, 2), idiv(self.width, 2) + 1):
-            for y in range(-idiv(self.height, 2), idiv(self.height, 2) + 1):
+        """The zero-mean filter, summed over ``orientations``."""
+        sigma = self._calculateSigma(self.waveLength, self.bandwidth)
+        cx, cy = self.width // 2, self.height // 2
+        kernel = DoubleImage(self.width, self.height, 1)
+        for i in range(self.width):
+            for j in range(self.height):
+                x, y = i - cx, j - cy
                 d = 0.0
                 for orientation in self.orientations:
-                    x1 = x * jcos(orientation) + y * jsin(orientation)
-                    y1 = -1 * x * jsin(orientation) + y * jcos(orientation)
-                    d += jfloat(
-                        Gabor._gaborFunction(
-                            x1, y1, sigma, self.aspectRatio, self.waveLength, self.phaseOffset
-                        )
+                    x1 = x * det_cos(orientation) + y * det_sin(orientation)
+                    y1 = -x * det_sin(orientation) + y * det_cos(orientation)
+                    d += self._gaborFunction(
+                        x1, y1, sigma, self.aspectRatio, self.waveLength, self.phaseOffset
                     )
-                dimage.setXYDouble(x + idiv(self.width, 2), y + idiv(self.height, 2), d)
-
-        sum_ = 0.0
-        for x in range(self.width):
-            for y in range(self.height):
-                sum_ = jfloat(sum_ + dimage.getXYDouble(x, y))
-
-        sum_ = jfloat_div(sum_, self.width * self.height)
-        for x in range(self.width):
-            for y in range(self.height):
-                d = dimage.getXYDouble(x, y)
-                dimage.setXYDouble(x, y, d - sum_)
-
-        return NonFlatSE(Point(idiv(self.width, 2), idiv(self.height, 2)), dimage)
+                kernel.setXYDouble(i, j, d)
+        values = kernel.getDoubleArray()
+        kernel.setDoubleArray(values - values.mean())
+        return NonFlatSE(Point(cx, cy), kernel)
 
     def execute(self) -> None:
         self.output = Convolution.invoke(self.input, self.getKernel())
@@ -111,11 +96,7 @@ class Gabor(Algorithm):
         bandwidth: float,
         width: int,
         height: int,
-    ) -> Image | None:
-        try:
-            return Gabor().preprocess(
-                image, wavelength, orientations, phaseOffset, aspectRatio, bandwidth, width, height
-            )
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    ) -> Image:
+        return Gabor().preprocess(
+            image, wavelength, orientations, phaseOffset, aspectRatio, bandwidth, width, height
+        )

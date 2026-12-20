@@ -1,14 +1,8 @@
-"""Reconstruct ``input - 1 (byte step)`` by dilation under ``input``; wherever that
-reconstruction couldn't climb back up to the original value marks a regional maximum, so
-subtracting it from ``input`` isolates those pixels.
-"""
+"""``input - reconstruction(input - 1)``: non-zero on regional maxima."""
 
 from __future__ import annotations
 
-import traceback
-
 from .....Algorithm import Algorithm
-from .....GlobalException import GlobalException
 from .....Image import Image
 from ....arithmetic.Subtraction import Subtraction
 from ....arithmetic.SubtractionC import SubtractionC
@@ -33,9 +27,5 @@ class GRegionalMaxima(Algorithm):
         self.output = Subtraction.invoke(self.inputImage, fMinusOne)
 
     @staticmethod
-    def invoke(image: Image) -> Image | None:
-        try:
-            return GRegionalMaxima().preprocess(image)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image) -> Image:
+        return GRegionalMaxima().preprocess(image)

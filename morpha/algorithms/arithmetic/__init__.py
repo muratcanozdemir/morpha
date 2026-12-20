@@ -1,4 +1,4 @@
-"""The ``morpha.algorithms.arithmetic`` package."""
+"""Pixelwise arithmetic between images, and between an image and a constant."""
 
 from .Absolute import Absolute
 from .AbsSubtraction import AbsSubtraction

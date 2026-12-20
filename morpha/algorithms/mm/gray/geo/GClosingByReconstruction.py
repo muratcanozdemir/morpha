@@ -1,11 +1,8 @@
-"""Dilate, then reconstruct by erosion (``inverse=True``) under the original image."""
+"""Dilation followed by reconstruction by erosion."""
 
 from __future__ import annotations
 
-import traceback
-
 from .....Algorithm import Algorithm
-from .....GlobalException import GlobalException
 from .....Image import Image
 from .....util.se import FlatSE
 from ..GDilation import GDilation
@@ -27,9 +24,5 @@ class GClosingByReconstruction(Algorithm):
         self.output = FastGrayReconstruction.invoke(marker, self.input, CONNEXITY8, True)
 
     @staticmethod
-    def invoke(image: Image, se: FlatSE) -> Image | None:
-        try:
-            return GClosingByReconstruction().preprocess(image, se)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, se: FlatSE) -> Image:
+        return GClosingByReconstruction().preprocess(image, se)

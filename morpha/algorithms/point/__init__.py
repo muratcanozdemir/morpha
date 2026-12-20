@@ -1,4 +1,4 @@
-"""The ``morpha.algorithms.point`` package."""
+"""Point operations."""
 
 from .Inversion import Inversion
 from .Log import Log

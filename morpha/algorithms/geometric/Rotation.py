@@ -1,16 +1,12 @@
-"""Rotate an image by ``theta`` degrees about its centre, into a freshly-sized canvas that fits
-the whole rotated bounding box, via inverse-mapping with either nearest-neighbour or
-bilinear interpolation.
-"""
+"""Rotate about the centre by an angle in degrees, enlarging the canvas to fit."""
 
 from __future__ import annotations
 
 import math
-import traceback
 
 import numpy as np
 
-from ..._numerics import idiv, jcos, jint, jint_arr, jround_arr, jsin
+from ..._numerics import det_cos, det_sin, round_half_up_arr
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -33,99 +29,36 @@ class Rotation(Algorithm):
         self.outputFields = "output"
 
     def execute(self) -> None:
-        self.cdim = self.input.getCDim()
-        self.xdim = self.input.getXDim()
-        self.ydim = self.input.getYDim()
-
-        if self.interpolation != 1 and self.interpolation != 0:
+        cdim, xdim, ydim = self.input.getCDim(), self.input.getXDim(), self.input.getYDim()
+        if self.interpolation not in (self.NEAREST_NEIGHBOR, self.BILINEAR):
             raise GlobalException("Unsupported interpolation type")
-
-        self.theta = self.theta * math.pi / 180.0
-        mtheta = -1.0 * self.theta
-
-        cos = jcos(self.theta)
-        sin = jsin(self.theta)
-
-        newXdim = jint(math.ceil(self.xdim * abs(jcos(mtheta)) + self.ydim * abs(jsin(mtheta))))
-        newYdim = jint(math.ceil(self.xdim * abs(jsin(mtheta)) + self.ydim * abs(jcos(mtheta))))
-
-        xpadding = idiv(newXdim - self.xdim, 2)
-        ypadding = idiv(newYdim - self.ydim, 2)
-
-        xMiddle = idiv(self.xdim, 2)
-        yMiddle = idiv(self.ydim, 2)
-
-        self.output = self.input.newInstance(newXdim, newYdim, self.cdim)
-
-        # Inverse-mapping affine transform, vectorized: the output-pixel
-        # grid is built once via broadcasting (matching the output's own
-        # [y][x][c] storage order), the source coordinate ``(_x, _y)`` is
-        # one elementwise affine formula (no cross-pixel dependency, so
-        # trivially bit-exact under broadcasting), and the source pixel is
-        # gathered via fancy indexing. Both interpolation modes bound-check
-        # on the SAME quantity the scalar loop does -- nearest checks the
-        # rounded integer sample coordinate itself; bilinear checks only the
-        # floored top-left corner, not ``_x``/``_y`` directly, and only
-        # clamps the "+1" corner, matching the asymmetric bounds check
-        # below verbatim. An out-of-bounds output pixel must stay at 0.0
-        # (the fill(0.0) value) rather than receive whatever the clamped
-        # gather would otherwise produce, so the mask is applied via
-        # ``np.where``, not baked into the gather itself.
-        xIdx = np.arange(newXdim, dtype=np.float64)
-        yIdx = np.arange(newYdim, dtype=np.float64)
-        X = xIdx[None, :]
-        Y = yIdx[:, None]
-
-        _x = (X - xMiddle - xpadding) * cos + (Y - yMiddle - ypadding) * sin + xMiddle
-        _y = -1 * (X - xMiddle - xpadding) * sin + (Y - yMiddle - ypadding) * cos + yMiddle
-
-        img = self.input.getDoubleArray().reshape(self.ydim, self.xdim, self.cdim)
-
-        if self.interpolation == 0:
-            px = jint_arr(jround_arr(_x))
-            py = jint_arr(jround_arr(_y))
-            valid = (px >= 0) & (px < self.xdim) & (py >= 0) & (py < self.ydim)
-
-            pxSafe = np.clip(px, 0, self.xdim - 1)
-            pySafe = np.clip(py, 0, self.ydim - 1)
-            gathered = img[pySafe, pxSafe, :]
-            result = np.where(valid[:, :, None], gathered, 0.0)
-
+        theta = self.theta * math.pi / 180.0
+        cos, sin = det_cos(theta), det_sin(theta)
+        # The tolerance keeps rounding noise (cos 90 degrees = 6e-17) from adding a row.
+        newX = math.ceil(xdim * abs(cos) + ydim * abs(sin) - 1e-9)
+        newY = math.ceil(xdim * abs(sin) + ydim * abs(cos) - 1e-9)
+        self.output = self.input.newInstance(newX, newY, cdim)
+        X = np.arange(newX, dtype=np.float64)[None, :] - (newX - 1) / 2.0
+        Y = np.arange(newY, dtype=np.float64)[:, None] - (newY - 1) / 2.0
+        sx = X * cos + Y * sin + (xdim - 1) / 2.0
+        sy = -X * sin + Y * cos + (ydim - 1) / 2.0
+        img = self.input.getDoubleArray().reshape(ydim, xdim, cdim)
+        valid = (sx > -0.5) & (sx < xdim - 0.5) & (sy > -0.5) & (sy < ydim - 0.5)
+        sx, sy = np.clip(sx, 0, xdim - 1), np.clip(sy, 0, ydim - 1)
+        if self.interpolation == self.NEAREST_NEIGHBOR:
+            result = img[round_half_up_arr(sy), round_half_up_arr(sx), :]
         else:
-            left = jint_arr(np.floor(_x))
-            k = jint_arr(np.floor(_y))
-
-            a = _x - left
-            b = _y - k
-
-            valid = (left >= 0) & (k >= 0) & (left < self.xdim) & (k < self.ydim)
-
-            cx0 = np.clip(left, 0, self.xdim - 1)
-            cx1 = np.clip(left + 1, 0, self.xdim - 1)
-            cy0 = np.clip(k, 0, self.ydim - 1)
-            cy1 = np.clip(k + 1, 0, self.ydim - 1)
-
-            p1 = img[cy0, cx0, :]
-            p2 = img[cy0, cx1, :]
-            p3 = img[cy1, cx0, :]
-            p4 = img[cy1, cx1, :]
-
-            aB = a[:, :, None]
-            bB = b[:, :, None]
-            bilinear = (
-                (1.0 - aB) * (1.0 - bB) * p1
-                + aB * (1.0 - bB) * p2
-                + (1.0 - aB) * bB * p3
-                + aB * bB * p4
+            x0, y0 = np.floor(sx).astype(np.int64), np.floor(sy).astype(np.int64)
+            x1, y1 = np.minimum(x0 + 1, xdim - 1), np.minimum(y0 + 1, ydim - 1)
+            a, b = (sx - x0)[:, :, None], (sy - y0)[:, :, None]
+            result = (
+                (1.0 - a) * (1.0 - b) * img[y0, x0]
+                + a * (1.0 - b) * img[y0, x1]
+                + (1.0 - a) * b * img[y1, x0]
+                + a * b * img[y1, x1]
             )
-            result = np.where(valid[:, :, None], bilinear, 0.0)
-
-        self.output.setDoubleArray(result.reshape(-1))
+        self.output.setDoubleArray(np.where(valid[:, :, None], result, 0.0).reshape(-1))
 
     @staticmethod
-    def invoke(image: Image, theta: float, interpolation: int) -> Image | None:
-        try:
-            return Rotation().preprocess(image, theta, interpolation)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, theta: float, interpolation: int) -> Image:
+        return Rotation().preprocess(image, theta, interpolation)

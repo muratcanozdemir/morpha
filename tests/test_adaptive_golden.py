@@ -79,6 +79,4 @@ def test_adaptive_matches_golden():
     check_gray("AOpening(img,se10)", AOpening.invoke(img, se))
     check_gray("AClosing(img,se10)", AClosing.invoke(img, se))
 
-    assert not failures, (
-        f"{len(failures)} golden checks failed:\n  " + "\n  ".join(failures[:40])
-    )
+    assert not failures, f"{len(failures)} golden checks failed:\n  " + "\n  ".join(failures[:40])

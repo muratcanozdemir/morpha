@@ -1,16 +1,8 @@
-"""The principal-axis angle of a shape via its second-order (central) moments, ``0.5 *
-atan2(2*m11/m00, m20/m00 - m02/m00)``.
-
-Uses ``statistical.CentralMoment``. The three divisions by
-``m00`` each go through ``jdiv`` since ``m00`` (a raw pixel-intensity sum) isn't guaranteed
-nonzero for an all-zero image.
-"""
+"""Principal-axis angle from second-order central moments."""
 
 from __future__ import annotations
 
-import traceback
-
-from ..._numerics import jatan2, jdiv
+from ..._numerics import det_atan2, fdiv
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -34,12 +26,8 @@ class Orientation(Algorithm):
         m02 = CentralMoment.invoke(self.input, 0, 2)[0]
         m20 = CentralMoment.invoke(self.input, 2, 0)[0]
 
-        self.output = 0.5 * jatan2(jdiv(2.0 * m11, m00), jdiv(m20, m00) - jdiv(m02, m00))
+        self.output = 0.5 * det_atan2(fdiv(2.0 * m11, m00), fdiv(m20, m00) - fdiv(m02, m00))
 
     @staticmethod
-    def invoke(img: Image) -> float | None:
-        try:
-            return Orientation().preprocess(img)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(img: Image) -> float:
+        return Orientation().preprocess(img)

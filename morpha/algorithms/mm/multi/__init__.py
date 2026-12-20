@@ -1,4 +1,4 @@
-"""The ``morpha.algorithms.mm.multi`` package."""
+"""Morphology of multichannel images under a vector ordering."""
 
 from .MBotHat import MBotHat
 from .MClosing import MClosing

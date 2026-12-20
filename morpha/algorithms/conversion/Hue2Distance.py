@@ -1,8 +1,6 @@
-"""``2 * hueDistance(hue, refHue)`` for every pixel of a mono-channel hue image."""
+"""Circular distance of each hue from a reference hue, scaled to [0, 1]."""
 
 from __future__ import annotations
-
-import traceback
 
 import numpy as np
 
@@ -35,9 +33,5 @@ class Hue2Distance(Algorithm):
         self.output.setDoubleArray(2.0 * np.where(a <= 0.5, a, 1.0 - a))
 
     @staticmethod
-    def invoke(image: Image, refHue: float) -> Image | None:
-        try:
-            return Hue2Distance().preprocess(image, refHue)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, refHue: float) -> Image:
+        return Hue2Distance().preprocess(image, refHue)

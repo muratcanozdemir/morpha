@@ -1,15 +1,9 @@
-"""Global threshold through the double view: a pixel is ``True`` when
-``pixel >= threshold`` (compared via ``Tools.cmpr`` for the epsilon-aware
-equality case).
-"""
+"""``True`` where a pixel is at least the threshold."""
 
 from __future__ import annotations
 
-import traceback
-
 from ...Algorithm import Algorithm
 from ...BooleanImage import BooleanImage
-from ...GlobalException import GlobalException
 from ...Image import Image
 
 
@@ -34,9 +28,5 @@ class Threshold(Algorithm):
         self.output.setBooleanArray((pixels - self.threshold) >= -1.0e-8)
 
     @staticmethod
-    def invoke(image: Image, threshold: float) -> BooleanImage | None:
-        try:
-            return Threshold().preprocess(image, threshold)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, threshold: float) -> BooleanImage:
+        return Threshold().preprocess(image, threshold)

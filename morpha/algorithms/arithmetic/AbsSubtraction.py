@@ -1,14 +1,6 @@
-"""Elementwise ``|a - b|`` over two same-dimensioned images, computed and stored
-through the double view so it works uniformly across all four pixel types.
-``inf - inf`` (opposite-signed infinities) legitimately produces NaN, same
-as the scalar version; NumPy's ``invalid value encountered in subtract``
-warning for that case is suppressed rather than left to trip this project's
-``filterwarnings = error::RuntimeWarning``.
-"""
+"""Pixelwise ``|a - b|``."""
 
 from __future__ import annotations
-
-import traceback
 
 import numpy as np
 
@@ -38,9 +30,5 @@ class AbsSubtraction(Algorithm):
             self.output.setDoubleArray(np.abs(p1 - p2))
 
     @staticmethod
-    def invoke(image1: Image, image2: Image) -> Image | None:
-        try:
-            return AbsSubtraction().preprocess(image1, image2)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image1: Image, image2: Image) -> Image:
+        return AbsSubtraction().preprocess(image1, image2)

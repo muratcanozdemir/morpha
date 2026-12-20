@@ -1,10 +1,3 @@
-"""What this pins is the exact pixel mask of every factory, the BOX flag that selects the
-separable fast path in dilation/erosion, and the ``getCoords()`` ordering the morphology
-operators iterate.
-
-That is measured, not assumed. The rounding mode is covered by test_core_golden instead.
-"""
-
 from __future__ import annotations
 
 from pathlib import Path
@@ -23,8 +16,7 @@ def describe(se: FlatSE) -> tuple[str, str, str, str, str]:
         for x in range(se.getXDim())
     )
     coords = ";".join(f"{p.x},{p.y}" for p in se.getCoords())
-    return (str(se.getXDim()), str(se.getYDim()), "-",
-            str(se.BOX).lower(), mask, coords)
+    return (str(se.getXDim()), str(se.getYDim()), "-", str(se.BOX).lower(), mask, coords)
 
 
 def generate() -> list[tuple]:
@@ -75,8 +67,17 @@ def generate() -> list[tuple]:
     for r in [1, 3, 5]:
         se = FlatSE.centerlessCircle(r)
         lc = se.getListCoords()
-        rows.append((f"centerlessCircle({r}).listCoords", "0", "0", "-", "false",
-                     str(len(lc)), ";".join(f"{p.x},{p.y}" for p in lc)))
+        rows.append(
+            (
+                f"centerlessCircle({r}).listCoords",
+                "0",
+                "0",
+                "-",
+                "false",
+                str(len(lc)),
+                ";".join(f"{p.x},{p.y}" for p in lc),
+            )
+        )
 
     return rows
 
@@ -108,6 +109,7 @@ def test_se_matches_golden():
 
     assert not failures, (
         f"{len(failures)} of {len(golden)} structuring elements differ from the "
-        f"golden file:\n  " + "\n  ".join(failures[:30])
+        f"golden file:\n  "
+        + "\n  ".join(failures[:30])
         + (f"\n  ... and {len(failures) - 30} more" if len(failures) > 30 else "")
     )

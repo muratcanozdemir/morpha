@@ -1,14 +1,9 @@
-"""Convolve with the classic 4-neighbour Laplacian kernel ``[[0,-1,0],[-1,4,-1],[0,-1,0]]``,
-optionally contrast-stretched.
-"""
+"""4-neighbour Laplacian."""
 
 from __future__ import annotations
 
-import traceback
-
 from ..._numerics import Point
 from ...Algorithm import Algorithm
-from ...GlobalException import GlobalException
 from ...Image import Image
 from ...util.se import NonFlatSE
 from ..histogram.ContrastStretch import ContrastStretch
@@ -34,9 +29,5 @@ class Laplacian(Algorithm):
             self.output = ContrastStretch.invoke(self.output)
 
     @staticmethod
-    def invoke(image: Image, normalized: bool) -> Image | None:
-        try:
-            return Laplacian().preprocess(image, normalized)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, normalized: bool) -> Image:
+        return Laplacian().preprocess(image, normalized)

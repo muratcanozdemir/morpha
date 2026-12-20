@@ -1,22 +1,10 @@
-"""Classic 5-stage Canny edge detection (Gaussian blur, Sobel gradient magnitude/direction,
-direction quantised to 4 bins, non-maximum suppression along the gradient direction,
-``HysteresisThreshold``).
-
-**Known bug**: of the four border-clearing loops at the end of the first pass, the
-fourth (intended to clear the right edge, ``x == xdim - 1``) instead repeats
-``setXYCDouble(0, ydim - 1, c, 0.0)`` on every iteration -- its loop variable is never read
-in the body. The right image border is therefore never zeroed; only top, bottom, and left
-are.
-"""
+"""Canny edge detector."""
 
 from __future__ import annotations
-
-import traceback
 
 from ..._numerics import Point
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
-from ...GlobalException import GlobalException
 from ...Image import Image
 from ...util.se import NonFlatSE
 from ..histogram.ContrastStretch import ContrastStretch
@@ -92,15 +80,15 @@ class Canny(Algorithm):
                             self.output.setXYCDouble(x, y, c, 0.0)
 
                     elif angle == 0.25:
-                        northEast = gradient.getXYCDouble(x + 1, y - 1, c)
-                        southWest = gradient.getXYCDouble(x - 1, y + 1, c)
-                        if grad < northEast or grad < southWest:
-                            self.output.setXYCDouble(x, y, c, 0.0)
-
-                    elif angle == 0.75:
                         northWest = gradient.getXYCDouble(x - 1, y - 1, c)
                         southEast = gradient.getXYCDouble(x + 1, y + 1, c)
                         if grad < northWest or grad < southEast:
+                            self.output.setXYCDouble(x, y, c, 0.0)
+
+                    elif angle == 0.75:
+                        northEast = gradient.getXYCDouble(x + 1, y - 1, c)
+                        southWest = gradient.getXYCDouble(x - 1, y + 1, c)
+                        if grad < northEast or grad < southWest:
                             self.output.setXYCDouble(x, y, c, 0.0)
 
                     else:
@@ -113,16 +101,11 @@ class Canny(Algorithm):
             for y in range(self.output.getYDim()):
                 self.output.setXYCDouble(0, y, c, 0.0)
             for y in range(self.output.getYDim()):
-                # KNOWN BUG: `y` is never read here -- see docstring.
-                self.output.setXYCDouble(0, self.output.getYDim() - 1, c, 0.0)
+                self.output.setXYCDouble(self.output.getXDim() - 1, y, c, 0.0)
 
         self.output = ContrastStretch.invoke(self.output)
         self.output = HysteresisThreshold.invoke(self.output, self.lowThreshold, self.highThreshold)
 
     @staticmethod
-    def invoke(image: Image, lowThreshold: float, highThreshold: float) -> Image | None:
-        try:
-            return Canny().preprocess(image, lowThreshold, highThreshold)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, lowThreshold: float, highThreshold: float) -> Image:
+        return Canny().preprocess(image, lowThreshold, highThreshold)

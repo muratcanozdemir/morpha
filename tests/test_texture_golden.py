@@ -1,7 +1,3 @@
-"""Not covered here: ``SpatialLineGranulometry`` with ``valuation=MOMENT`` (4). Exercised
-directly below instead of through the golden file.
-"""
-
 from __future__ import annotations
 
 import math
@@ -9,8 +5,8 @@ import struct
 from pathlib import Path
 
 import pytest
-
 from _platform import libm_ulp
+
 from morpha import ByteImage
 from morpha.algorithms.mm.gray.connected.attribute.Area import Area
 from morpha.algorithms.texture import (
@@ -176,9 +172,7 @@ def test_texture_matches_golden():
 
     check_vector("MorphologicalCovarianceFFT(gray)", MorphologicalCovarianceFFT.invoke(gray, 2))
 
-    check_vector(
-        "MultiCircleFFTCovariance(gray)", MultiCircleFFTCovariance.invoke(gray, 2, 2, 3)
-    )
+    check_vector("MultiCircleFFTCovariance(gray)", MultiCircleFFTCovariance.invoke(gray, 2, 2, 3))
     check_vector(
         "MultiCircleFFTGranulometry(gray)", MultiCircleFFTGranulometry.invoke(gray, 2, 2, 3)
     )
@@ -234,11 +228,9 @@ def test_texture_matches_golden():
         SpatialMorphologicalCovarianceFFT.invoke(gray, 2, 2, 0),
     )
 
-    assert not failures, (
-        f"{len(failures)} golden checks failed:\n  " + "\n  ".join(failures[:40])
-    )
+    assert not failures, f"{len(failures)} golden checks failed:\n  " + "\n  ".join(failures[:40])
 
 
-def test_spatial_line_granulometry_moment_is_always_broken():
+def test_spatial_line_granulometry_moment_valuation():
     gray = make_gray()
-    assert SpatialLineGranulometry.invoke(gray, 2, 4, 2, 0) is None
+    assert len(SpatialLineGranulometry.invoke(gray, 2, 4, 2, 0)) == 4

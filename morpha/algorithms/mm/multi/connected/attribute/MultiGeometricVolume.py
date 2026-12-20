@@ -1,6 +1,4 @@
-"""Passes zones whose per-channel value range, multiplied across channels, reaches
-``threshold``.
-"""
+"""Product of the per-channel value ranges at least ``threshold``."""
 
 from __future__ import annotations
 
@@ -18,9 +16,7 @@ class MultiGeometricVolume(MultiAttribute):
         maximum = [0] * img.getCDim()
 
         volume = 1
-        n = pixels.getHead()
-        while n is not None:
-            p = n.getDatum()
+        for p in pixels:
             pixel = img.getVXYByte(p.x, p.y)
 
             for c in range(len(maximum)):
@@ -28,7 +24,6 @@ class MultiGeometricVolume(MultiAttribute):
                     minimum[c] = pixel[c]
                 if pixel[c] > maximum[c]:
                     maximum[c] = pixel[c]
-            n = n.getNext()
 
         for c in range(len(distances)):
             distances[c] = maximum[c] - minimum[c]

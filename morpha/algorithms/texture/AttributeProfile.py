@@ -1,18 +1,8 @@
-"""A max-tree attribute-filter profile. For each ``Attribute`` predicate in ``criteria``,
-applies ``GMaxTreeNonIncrAttrOpening``/``GMaxTreeNonIncrAttrClosing`` to each channel
-independently and records a per-channel valuation of the result, normalised by the valuation
-of the unfiltered input.
-
-``output`` layout: ``[channel][opening per criterion (len(criteria)) ++
-closing per criterion]``, flattened -- index ``c * len(criteria) * 2 + i``
-for openings, ``c * len(criteria) * 2 + len(criteria) + i`` for closings.
-"""
+"""Ratios of a valuation after max-tree attribute openings and closings."""
 
 from __future__ import annotations
 
-import traceback
-
-from ..._numerics import jdiv
+from ..._numerics import fdiv
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -53,13 +43,14 @@ class AttributeProfile(Algorithm):
         for i in range(n):
             for c in range(cdim):
                 tmp = GMaxTreeNonIncrAttrOpening.invoke(self.input.getChannel(c), self.criteria[i])
-                self.output[c * n * 2 + i] = jdiv(self._valuation(tmp, 0), originalValues[c])
+                self.output[c * n * 2 + i] = fdiv(self._valuation(tmp, 0), originalValues[c])
 
             for c in range(cdim):
                 tmp = GMaxTreeNonIncrAttrClosing.invoke(self.input.getChannel(c), self.criteria[i])
-                self.output[c * n * 2 + n + i] = jdiv(self._valuation(tmp, 0), originalValues[c])
+                self.output[c * n * 2 + n + i] = fdiv(self._valuation(tmp, 0), originalValues[c])
 
     def _valuation(self, img: Image, channel: int) -> float:
+        img, channel = img.getChannel(channel), 0
         if self.valuation == VOLUME:
             return Tools.volume(img, channel)
         if self.valuation == VARIANCE:
@@ -71,9 +62,5 @@ class AttributeProfile(Algorithm):
     @staticmethod
     def invoke(
         image: Image, criteria: list[Attribute], valuation: int | None = None
-    ) -> list[float] | None:
-        try:
-            return AttributeProfile().preprocess(image, criteria, valuation)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    ) -> list[float]:
+        return AttributeProfile().preprocess(image, criteria, valuation)

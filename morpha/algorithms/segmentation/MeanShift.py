@@ -1,54 +1,14 @@
-"""Colour-space mean- shift clustering (RGB, quantised to bytes) via random restarts, merging
-newly-converged clusters into existing ones that are close enough.
-
-**Not golden-tested, ever**.
-
-**Known bug**, the same shape as the already-documented ``util.Tools.VAddC``/``VSub``
-defect: ``vectorDifference`` allocates a fresh zero array ``fark``, then computes into
-``p1`` *in place* (``p1[i] -= p2[i]``) instead of into ``fark``, and returns the untouched
-(all-zero) ``fark``. Since ``0.0 < band/2.0`` is true for any positive bandwidth, this means
-the merge check effectively always succeeds against the *first* existing cluster checked,
-and ``mean`` gets corrupted (silently overwritten with ``mean - tmpMean``) as a side effect
-of merely checking.
-"""
+"""Mean-shift clustering of RGB colours with a flat kernel."""
 
 from __future__ import annotations
 
-import random
-import sys
-import traceback
-
 import numpy as np
 
-from ..._numerics import Point, idiv, jint, jround
+from ..._numerics import round_half_up_arr
 from ...Algorithm import Algorithm
 from ...ByteImage import ByteImage
 from ...GlobalException import GlobalException
 from ...Image import Image
-from ...util.Tools import Tools
-
-
-def _colorIndex(v: float) -> int:
-    k = jint(jround(v * 255.0))
-    if k < 0 or k > 255:
-        raise IndexError(f"color component {v} out of [0,1] range")
-    return k
-
-
-class _VectorPixel:
-    def __init__(self, vector: list[float], x: int, y: int):
-        self.x = x
-        self.y = y
-        self.vector = vector
-
-    def getVector(self) -> list[float]:
-        return list(self.vector)
-
-    def getX(self) -> int:
-        return self.x
-
-    def getY(self) -> int:
-        return self.y
 
 
 class MeanShift(Algorithm):
@@ -61,189 +21,44 @@ class MeanShift(Algorithm):
         self.outputFields = "output"
 
     def execute(self) -> None:
-        xdim = self.input.getXDim()
-        ydim = self.input.getYDim()
-
-        size = xdim * ydim
-
-        bandwidth = self.band * self.band
-
-        esik = 0.001 * bandwidth
-
-        pixels: list[_VectorPixel] = []
-
-        flags = np.zeros((256, 256, 256), dtype=np.uint8)
-        flags2 = np.zeros((256, 256, 256), dtype=np.uint8)
-
-        renkler = np.zeros((256, 256, 256), dtype=np.int64)
-
-        points: list[list[Point] | None] = [None] * size
-
-        renkSyc = 1
-        for x in range(xdim):
-            for y in range(ydim):
-                p = self.input.getVXYDouble(x, y)
-                i0, i1, i2 = _colorIndex(p[0]), _colorIndex(p[1]), _colorIndex(p[2])
-                if renkler[i0, i1, i2] == 0:
-                    d = [Point(x, y)]
-                    points[renkSyc] = d
-                    renkler[i0, i1, i2] = renkSyc
-                    renkSyc += 1
-                    pixels.append(_VectorPixel(list(p), x, y))
-                else:
-                    index = renkler[i0, i1, i2]
-                    points[index].append(Point(x, y))
-
-        size = len(pixels)
-        print(f"Renk sayisi {size}", file=sys.stderr)
-
-        clusters: list[list[_VectorPixel]] = []
-        means: list[list[float]] = []
-
-        islenmisler = 0
-        while islenmisler < size:
-            tmpIndex = -1
-            for _ in range(10):
-                tmp = jint(np.floor(random.random() * size))
-
-                coord = pixels[tmp].getVector()
-                if flags[_colorIndex(coord[0]), _colorIndex(coord[1]), _colorIndex(coord[2])] == 0:
-                    tmpIndex = tmp
+        if self.input.getCDim() != 3:
+            raise GlobalException("Sorry, only color images are accepted !")
+        if self.band <= 0.0:
+            raise GlobalException("The bandwidth must be positive")
+        xdim, ydim = self.input.getXDim(), self.input.getYDim()
+        pixels = self.input.getByteArray().reshape(xdim * ydim, 3)
+        bytes_, inverse, counts = np.unique(pixels, axis=0, return_inverse=True, return_counts=True)
+        colors = bytes_ / 255.0
+        assigned = np.full(len(colors), -1)
+        modes: list[np.ndarray] = []
+        # Most frequent colours first, so that the result does not depend on chance.
+        for start in np.argsort(-counts, kind="stable"):
+            if assigned[start] >= 0:
+                continue
+            mean = colors[start]
+            visited = np.zeros(len(colors), dtype=bool)
+            visited[start] = True
+            for _ in range(300):
+                window = np.sqrt((np.square(colors - mean)).sum(axis=1)) <= self.band
+                if not window.any():
                     break
-
-            if tmpIndex == -1:
-                for i in range(size):
-                    coord = pixels[i].getVector()
-                    if (
-                        flags[_colorIndex(coord[0]), _colorIndex(coord[1]), _colorIndex(coord[2])]
-                        == 0
-                    ):
-                        tmpIndex = i
-                        break
-
-            if tmpIndex == -1:
-                print(f"Uyari : {islenmisler} {size}", file=sys.stderr)
-                break
-
-            mean = pixels[tmpIndex].getVector()
-
-            cluster: list[_VectorPixel] = []
-            while True:
-                eskiMean = mean
-                mean = [0.0, 0.0, 0.0]
-
-                syc = 0
-                for i in range(size):
-                    if Tools.euclideanDistance(eskiMean, pixels[i].vector) < bandwidth:
-                        mean[0] += pixels[i].vector[0]
-                        mean[1] += pixels[i].vector[1]
-                        mean[2] += pixels[i].vector[2]
-
-                        syc += 1
-
-                        coord = pixels[i].getVector()
-                        c0, c1, c2 = _colorIndex(coord[0]), _colorIndex(coord[1]), _colorIndex(coord[2])
-                        if flags2[c0, c1, c2] == 0 and flags[c0, c1, c2] == 0:
-                            cluster.append(pixels[i])
-                            flags2[c0, c1, c2] = 1
-
-                mean[0] /= syc
-                mean[1] /= syc
-                mean[2] /= syc
-                if not Tools.euclideanDistance(mean, eskiMean) >= esik:
+                visited |= window
+                shifted = np.average(colors[window], axis=0, weights=counts[window])
+                moved = float(np.sqrt((np.square(shifted - mean)).sum()))
+                mean = shifted
+                if moved < 1e-3 * self.band:
                     break
-
-            mergeWith = -1
-            tmpSize = len(clusters)
-            for i in range(tmpSize):
-                tmpMean = means[i]
-                if Tools.EuclideanNorm(self._vectorDifference(mean, tmpMean)) < self.band / 2.0:
-                    mergeWith = i
+            for label, mode in enumerate(modes):
+                if float(np.sqrt((np.square(mean - mode)).sum())) < self.band / 2.0:
                     break
-
-            tmpSize = len(cluster)
-            for i in range(tmpSize):
-                vp = cluster[i]
-                coord = vp.getVector()
-                flags2[_colorIndex(coord[0]), _colorIndex(coord[1]), _colorIndex(coord[2])] = 0
-
-            if mergeWith > -1:
-                mergedMean = means[mergeWith]
-
-                means[mergeWith] = self._vectorAverage(mean, mergedMean)
-
-                tmpSize = len(cluster)
-
-                mergedCluster = clusters[mergeWith]
-                for i in range(tmpSize):
-                    p = cluster[i]
-                    coord = p.getVector()
-                    if flags[_colorIndex(coord[0]), _colorIndex(coord[1]), _colorIndex(coord[2])] == 0:
-                        mergedCluster.append(p)
-                        islenmisler += 1
             else:
-                means.append(mean)
-                clusters.append(cluster)
-                islenmisler += len(cluster)
-
-            for i in range(tmpSize):
-                vp = cluster[i]
-                coord = vp.getVector()
-                flags[_colorIndex(coord[0]), _colorIndex(coord[1]), _colorIndex(coord[2])] = 1
-
-            print(
-                f"{islenmisler} {size} percent classified : "
-                f"{idiv(100 * islenmisler, size)}% + cluster sayisi {len(clusters)}",
-                file=sys.stderr,
-            )
-        print(
-            "Siniflandirma tamamlandi sira goruntulemede.."
-            "eskiden cok uzun suruyodu..simdiki gencler cok sansli peeeh",
-            file=sys.stderr,
-        )
-
+                label = len(modes)
+                modes.append(mean)
+            assigned[visited & (assigned < 0)] = label
         self.output = ByteImage(xdim, ydim, 3)
-        size = len(clusters)
-
-        syc2 = 0
-        for i in range(size):
-            cluster = clusters[i]
-
-            renk = means[i]
-            for j in range(len(cluster)):
-                p = cluster[j]
-
-                d = p.vector
-
-                index = renkler[_colorIndex(d[0]), _colorIndex(d[1]), _colorIndex(d[2])]
-                for k in range(len(points[index])):
-                    pixel = points[index][k]
-                    self.output.setVXYDouble(pixel.x, pixel.y, renk)
-                    syc2 += 1
-        print(f"siniflandirilan piksel sayisi {syc2}", file=sys.stderr)
-
-    def _vectorDifference(self, p1: list[float], p2: list[float]) -> list[float] | None:
-        if len(p1) != len(p2):
-            print("Incompatible vector lengths", file=sys.stderr)
-            return None
-        fark = [0.0] * len(p1)
-        for i in range(len(p1)):
-            p1[i] -= p2[i]
-        return fark
-
-    def _vectorAverage(self, p1: list[float], p2: list[float]) -> list[float] | None:
-        if len(p1) != len(p2):
-            print("Incompatible vector lengths", file=sys.stderr)
-            return None
-        ort = [0.0] * len(p1)
-        for i in range(len(p1)):
-            ort[i] = (p1[i] + p2[i]) / 2.0
-        return ort
+        palette = round_half_up_arr(np.array(modes) * 255.0)
+        self.output.setByteArray(palette[assigned[inverse.reshape(-1)]].reshape(-1))
 
     @staticmethod
-    def invoke(image: Image, band: float) -> Image | None:
-        try:
-            return MeanShift().preprocess(image, band)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, band: float) -> Image:
+        return MeanShift().preprocess(image, band)

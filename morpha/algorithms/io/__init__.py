@@ -1,4 +1,4 @@
-"""The ``morpha.algorithms.io`` package."""
+"""Image readers."""
 
 from .LoadFLO import LoadFLO
 from .LoadRAW import LoadRAW

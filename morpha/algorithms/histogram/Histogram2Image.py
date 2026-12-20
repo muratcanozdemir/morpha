@@ -1,14 +1,9 @@
-"""Renders a flat ``cdim * 256`` histogram (as produced by ``Histogram``) as a 256x256 bar
-chart per channel, ``False`` pixels forming the bars against a ``True`` background.
-"""
+"""Draw a histogram as a bar chart (bars are ``False`` pixels)."""
 
 from __future__ import annotations
 
-import traceback
-
 from ...Algorithm import Algorithm
 from ...BooleanImage import BooleanImage
-from ...GlobalException import GlobalException
 from ...Image import Image
 
 
@@ -33,7 +28,7 @@ class Histogram2Image(Algorithm):
                     maximum = self.histo[c * 256 + i]
 
             if maximum == 0.0:
-                return
+                continue
 
             for x in range(self.output.getXDim()):
                 p = height * self.histo[c * 256 + x] / maximum
@@ -43,9 +38,5 @@ class Histogram2Image(Algorithm):
                     y += 1
 
     @staticmethod
-    def invoke(histo: list[float]) -> Image | None:
-        try:
-            return Histogram2Image().preprocess(histo)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(histo: list[float]) -> Image:
+        return Histogram2Image().preprocess(histo)

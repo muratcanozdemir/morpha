@@ -1,4 +1,4 @@
-"""The ``morpha.algorithms.mm.multi.geo`` package."""
+"""Geodesic morphology under a vector ordering."""
 
 from .MClosingByReconstruction import MClosingByReconstruction
 from .MClosingByReconstructionClassic import MClosingByReconstructionClassic

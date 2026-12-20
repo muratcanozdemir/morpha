@@ -1,14 +1,8 @@
-"""Identical to ``FloatingCovariance`` except each step uses ``GFloatingOpening`` (erosion then
-dilation) instead of a bare erosion -- the opening-based covariance curve is smoother and
-less sensitive to single-pixel noise than the plain erosion-based one.
-"""
+"""Volume ratio of openings by circles of increasing radius."""
 
 from __future__ import annotations
 
-import traceback
-
 from .....Algorithm import Algorithm
-from .....GlobalException import GlobalException
 from .....Image import Image
 from .....util.se import FloatingFlatSE
 from .....util.Tools import Tools
@@ -42,9 +36,5 @@ class FloatingOpeningBasedCovariance(Algorithm):
                 self.output[c * self.len + i - 1] = Tools.volume(tmp, c) / originalVolumes[c]
 
     @staticmethod
-    def invoke(image: Image, length: int, step: int) -> list[float] | None:
-        try:
-            return FloatingOpeningBasedCovariance().preprocess(image, length, step)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, length: int, step: int) -> list[float]:
+        return FloatingOpeningBasedCovariance().preprocess(image, length, step)

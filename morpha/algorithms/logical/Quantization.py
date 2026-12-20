@@ -1,11 +1,6 @@
-"""Masks off the low bits of each pixel's byte view, keeping only the top ``bit`` bits
-(``bit=8`` leaves every bit; ``bit=1`` keeps only the sign/high bit). The mask table is
-negative two's-complement literals (``-128 == 0xFFFFFF80``, etc.).
-"""
+"""Keep the top ``bit`` bits of every byte."""
 
 from __future__ import annotations
-
-import traceback
 
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
@@ -31,9 +26,5 @@ class Quantization(Algorithm):
         self.output.setByteArray(self.input.getByteArray() & _MASK[self.bit - 1])
 
     @staticmethod
-    def invoke(img: Image, bit: int) -> Image | None:
-        try:
-            return Quantization().preprocess(img, bit)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(img: Image, bit: int) -> Image:
+        return Quantization().preprocess(img, bit)

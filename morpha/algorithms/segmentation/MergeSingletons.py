@@ -1,14 +1,6 @@
-"""Relabels every pixel whose label differs from all of its 8-neighbours (a "singleton", same
-test as ``NumberOfSingletons``) to its colour-nearest neighbour's label.
-
-Reads/writes ``this.output`` throughout (a copy of ``labels``, mutated in place as it goes),
-so a pixel processed later in scan order can see an already-relabelled neighbour from
-earlier in the same pass -- not a snapshot-then-apply.
-"""
+"""Merge one-pixel regions into the neighbour of closest colour."""
 
 from __future__ import annotations
-
-import traceback
 
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
@@ -62,9 +54,5 @@ class MergeSingletons(Algorithm):
                     self.output.setXYInt(x, y, newLabel)
 
     @staticmethod
-    def invoke(labels: Image, original: Image) -> Image | None:
-        try:
-            return MergeSingletons().preprocess(labels, original)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(labels: Image, original: Image) -> Image:
+        return MergeSingletons().preprocess(labels, original)

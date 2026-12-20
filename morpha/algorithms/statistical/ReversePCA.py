@@ -1,18 +1,11 @@
-"""Reconstructs an image from a PCA-style (eigenvectors, mean) decomposition, ``V @ pixels +
-mean``.
-
-Matrix multiplication goes through ``_matrix.times`` rather than
-``numpy.matmul``/``@`` -- see that module's docstring for why.
-"""
+"""Reconstruct an image from its principal components, eigenvectors and mean."""
 
 from __future__ import annotations
 
-import traceback
+import numpy as np
 
 from ...Algorithm import Algorithm
-from ...GlobalException import GlobalException
 from ...Image import Image
-from . import _matrix
 
 
 class ReversePCA(Algorithm):
@@ -26,38 +19,15 @@ class ReversePCA(Algorithm):
         self.outputFields = "output"
 
     def execute(self) -> None:
-        cDim = self.input.getCDim()
-        xDim = self.input.getXDim()
-        yDim = self.input.getYDim()
-
-        size = xDim * yDim
-
+        cdim, xdim, ydim = self.input.getCDim(), self.input.getXDim(), self.input.getYDim()
+        scores = self.input.getDoubleArray().reshape(xdim * ydim, cdim)
+        vectors = np.asarray(self.eigenvectors)
+        pixels = np.asarray(self.mean) + sum(
+            scores[:, k, None] * vectors[:, k] for k in range(vectors.shape[1])
+        )
         self.output = self.input.newInstance(False)
-
-        pixels = [[0.0] * size for _ in range(cDim)]
-        for c in range(cDim):
-            for x in range(xDim):
-                for y in range(yDim):
-                    pixels[c][y * xDim + x] = self.input.getXYCDouble(x, y, c)
-
-        E = pixels
-        V = self.eigenvectors
-
-        M = _matrix.times(V, E)
-
-        sonuc = M
-        for c in range(cDim):
-            for x in range(xDim):
-                for y in range(yDim):
-                    d = sonuc[c][y * xDim + x]
-                    self.output.setXYCDouble(x, y, c, d + self.mean[c])
+        self.output.setDoubleArray(pixels.reshape(-1))
 
     @staticmethod
-    def invoke(
-        input: Image, eigenvectors: list[list[float]], mean: list[float]
-    ) -> Image | None:
-        try:
-            return ReversePCA().preprocess(input, eigenvectors, mean)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(input: Image, eigenvectors: list[list[float]], mean: list[float]) -> Image:
+        return ReversePCA().preprocess(input, eigenvectors, mean)

@@ -1,4 +1,4 @@
-"""The ``morpha.algorithms.mm.gray.adaptive`` package."""
+"""Morphology with one structuring element per pixel."""
 
 from .AClosing import AClosing
 from .ADilation import ADilation

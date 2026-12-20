@@ -1,10 +1,6 @@
-"""ITU-R BT.601 luma weighting of a 3-channel RGB image into a single-channel
-``DoubleImage``.
-"""
+"""ITU-R BT.601 luma."""
 
 from __future__ import annotations
-
-import traceback
 
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
@@ -39,9 +35,5 @@ class RGB2Gray(Algorithm):
         return 0.299 * r + 0.587 * g + 0.114 * b
 
     @staticmethod
-    def invoke(image: Image) -> Image | None:
-        try:
-            return RGB2Gray().preprocess(image)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image) -> Image:
+        return RGB2Gray().preprocess(image)

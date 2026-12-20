@@ -1,18 +1,14 @@
-"""The vectorial analogue of ``mm.gray.connected.maxtree.Node``. ``level`` here is not a raw
-pixel value but a rank index into ``MultivariateMaxTree``'s sorted-unique-vectors table --
-see that module's docstring.
-"""
+"""A node; ``pixels`` holds only the pixels of its own flat component."""
 
 from __future__ import annotations
 
-from .MyList import MyList
-
 
 class MaxTreeNode:
-    __slots__ = ("children", "level", "parent", "pixels")
+    __slots__ = ("level", "value", "parent", "children", "pixels")
 
-    def __init__(self, val: int):
-        self.level = val
+    def __init__(self, level: int, value=None):
+        self.level = level
+        self.value = value
         self.parent: MaxTreeNode | None = None
-        self.children: MyList = MyList()
-        self.pixels: MyList = MyList()
+        self.children: list[MaxTreeNode] = []
+        self.pixels: list = []

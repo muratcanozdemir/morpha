@@ -1,12 +1,9 @@
-"""``log10(1 + pixel)`` through the double view, on a deep copy of the input."""
+"""``log10(1 + pixel)``."""
 
 from __future__ import annotations
 
-import traceback
-
-from ..._numerics import jlog10_arr
+from ..._numerics import det_log10_arr
 from ...Algorithm import Algorithm
-from ...GlobalException import GlobalException
 from ...Image import Image
 
 
@@ -20,12 +17,8 @@ class Log(Algorithm):
 
     def execute(self) -> None:
         self.output = self.input.newInstance(True)
-        self.output.setDoubleArray(jlog10_arr(1.0 + self.output.getDoubleArray()))
+        self.output.setDoubleArray(det_log10_arr(1.0 + self.output.getDoubleArray()))
 
     @staticmethod
-    def invoke(image: Image) -> Image | None:
-        try:
-            return Log().preprocess(image)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image) -> Image:
+        return Log().preprocess(image)

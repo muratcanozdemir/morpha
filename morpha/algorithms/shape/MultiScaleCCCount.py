@@ -1,10 +1,6 @@
-"""Connected-component count under progressively larger morphological openings (a granulometry-
-style multi-scale shape signature).
-"""
+"""Number of components after successively larger openings."""
 
 from __future__ import annotations
-
-import traceback
 
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
@@ -43,9 +39,5 @@ class MultiScaleCCCount(Algorithm):
         return len(CCs)
 
     @staticmethod
-    def invoke(img: Image, length: int, step: int, startSize: int) -> list[float] | None:
-        try:
-            return MultiScaleCCCount().preprocess(img, length, step, startSize)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(img: Image, length: int, step: int, startSize: int) -> list[float]:
+        return MultiScaleCCCount().preprocess(img, length, step, startSize)

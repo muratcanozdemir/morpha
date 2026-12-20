@@ -1,14 +1,7 @@
-"""8-connectivity BFS flood fill over a ``BooleanImage``, keeping only the largest connected
-component of ``True`` pixels.
-
-``LinkedList.add``/``removeFirst`` is a plain FIFO queue here (unlike
-``mm/multi/connected/maxtree.MyList``, no node-level behaviour is exploited). If the input
-has no ``True`` pixels at all, ``CCs`` is empty and indexing it with ``index=0`` raises.
-"""
+"""Keep the largest 8-connected component."""
 
 from __future__ import annotations
 
-import traceback
 from collections import deque
 
 from ..._numerics import Point
@@ -87,6 +80,8 @@ class KeepLargestCC(Algorithm):
                         for t in list2:
                             self.temp.setXYBoolean(t.x, t.y, False)
 
+        if not CCs:
+            return
         maxSize = 0
         index = 0
         for i in range(len(CCs)):
@@ -100,9 +95,5 @@ class KeepLargestCC(Algorithm):
             self.output.setXYBoolean(p.x, p.y, True)
 
     @staticmethod
-    def invoke(image: Image) -> Image | None:
-        try:
-            return KeepLargestCC().preprocess(image)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image) -> Image:
+        return KeepLargestCC().preprocess(image)

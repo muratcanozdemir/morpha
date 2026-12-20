@@ -1,11 +1,8 @@
-"""Repeated geodesic erosion until the fixpoint."""
+"""Geodesic erosion repeated until stable."""
 
 from __future__ import annotations
 
-import traceback
-
 from .....Algorithm import Algorithm
-from .....GlobalException import GlobalException
 from .....Image import Image
 from .....util.se import FlatSE
 from ....arithmetic.Equal import Equal
@@ -31,9 +28,5 @@ class GReconstructionByErosion(Algorithm):
                 break
 
     @staticmethod
-    def invoke(image: Image, se: FlatSE, mask: Image) -> Image | None:
-        try:
-            return GReconstructionByErosion().preprocess(image, se, mask)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, se: FlatSE, mask: Image) -> Image:
+        return GReconstructionByErosion().preprocess(image, se, mask)

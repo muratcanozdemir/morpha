@@ -1,12 +1,6 @@
-"""A thin wrapper that converts a hue channel to a per-pixel byte distance from a reference hue
-(``conversion.Hue2Distance``) and runs the plain byte-difference ``flatzones.gray.GrayQFZ``
-on that, rather than doing circular quasi-flat-zone growth directly on the hue channel the
-way ``AngularQFZ``/``AngularQFZ2``/``AngularQFZ5``/``AngularQFZ6`` do.
-"""
+"""Grey-level quasi-flat zones of the distance to a reference hue."""
 
 from __future__ import annotations
-
-import traceback
 
 from ....Algorithm import Algorithm
 from ....GlobalException import GlobalException
@@ -38,9 +32,5 @@ class LabelBasedAngularQFZ(Algorithm):
         self.output = GrayQFZ.invoke(dist, self.alpha, self.omega)
 
     @staticmethod
-    def invoke(img: Image, alpha: int, omega: int, refHue: float) -> Image | None:
-        try:
-            return LabelBasedAngularQFZ().preprocess(img, alpha, omega, refHue)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(img: Image, alpha: int, omega: int, refHue: float) -> Image:
+        return LabelBasedAngularQFZ().preprocess(img, alpha, omega, refHue)

@@ -7,12 +7,9 @@ an out-of-bounds neighbour is treated: ``True`` (the default via the 2-arg
 
 from __future__ import annotations
 
-import traceback
-
 import numpy as np
 
 from ....Algorithm import Algorithm
-from ....GlobalException import GlobalException
 from ....Image import Image
 from ....util.se import FlatSE
 
@@ -55,14 +52,6 @@ class BErosion(Algorithm):
         self.output.setBooleanArray(result.reshape(-1))
 
     def _vectorizedMin(self, imgBool: np.ndarray, coords) -> np.ndarray:
-        """Vectorized equivalent of the per-pixel ``_getMin`` scan below:
-        AND is commutative/associative (the scalar loop's early ``return
-        False`` doesn't change the *result*), so reducing over SE offsets
-        in any order is equivalent. Per offset, in-bounds positions must
-        pass with the shifted image's actual value; out-of-bounds positions
-        must pass with ``self.flag``'s fixed truth value -- filling the
-        whole array with ``flag`` first and then overwriting the in-bounds
-        region reproduces both halves of the scalar branch in one array."""
         imgBool = imgBool.reshape(self.ydim, self.xdim, self.cdim)
         result = np.ones((self.ydim, self.xdim, self.cdim), dtype=bool)
 
@@ -81,23 +70,7 @@ class BErosion(Algorithm):
 
         return result
 
-    def _getMin(self, img: Image, x: int, y: int, c: int, coords) -> bool:
-        for p in coords:
-            _x = x - p.x
-            _y = y - p.y
-            if _x < 0 or _y < 0 or _x >= self.xdim or _y >= self.ydim:
-                if not self.flag:
-                    return False
-            else:
-                if not img.getXYCBoolean(_x, _y, c):
-                    return False
-        return True
-
     # ------------------------------------------------------------------
     @staticmethod
-    def invoke(image: Image, se: FlatSE, flag: bool = True) -> Image | None:
-        try:
-            return BErosion().preprocess(image, se, flag)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, se: FlatSE, flag: bool = True) -> Image:
+        return BErosion().preprocess(image, se, flag)

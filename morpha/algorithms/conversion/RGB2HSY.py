@@ -1,13 +1,12 @@
-"""SRGB to a hue/saturation/ luma colour space (hue as an angle normalised to [0, 1))."""
+"""RGB to HSY: hue as a fraction of a turn, saturation ``max - min``, BT.601 luma."""
 
 from __future__ import annotations
 
 import math
-import traceback
 
 import numpy as np
 
-from ..._numerics import jacos, jacos_arr, jdiv, jdiv_arr
+from ..._numerics import det_acos, det_acos_arr, fdiv, fdiv_arr
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
 from ...GlobalException import GlobalException
@@ -33,14 +32,6 @@ class RGB2HSY(Algorithm):
 
         self.output = DoubleImage(self.input, False)
 
-        # Elementwise per-pixel formula -- vectorizes losslessly. The three
-        # hue branches (C == 0; C != 0 and C2 <= 0; C != 0 and C2 > 0) are
-        # mutually exclusive and exhaustive, so np.select with first-match
-        # priority reproduces the if/elif chain exactly. jdiv_arr/jacos_arr
-        # are NaN/zero-divisor-safe, so it's fine that np.select evaluates
-        # every branch's array eagerly even where it won't be selected (the
-        # C == 0 pixels feed jdiv_arr(0, 0) -> NaN into the unused branches,
-        # discarded by the selection).
         rgb = self.input.getDoubleArray().reshape(ydim, xdim, cdim)
         r, g, b = rgb[:, :, 0], rgb[:, :, 1], rgb[:, :, 2]
 
@@ -50,10 +41,10 @@ class RGB2HSY(Algorithm):
         C2 = -math.sqrt(3.0) / 2.0 * g + math.sqrt(3.0) / 2.0 * b
         C = np.sqrt(C1 * C1 + C2 * C2)
 
-        ratio = jdiv_arr(C1, C)
+        ratio = fdiv_arr(C1, C)
         hue = np.select(
             [C == 0.0, C2 <= 0.0, C2 > 0.0],
-            [0.0, jacos_arr(ratio), TWO_PI - jacos_arr(ratio)],
+            [0.0, det_acos_arr(ratio), TWO_PI - det_acos_arr(ratio)],
         )
         hue = hue / TWO_PI
 
@@ -76,9 +67,9 @@ class RGB2HSY(Algorithm):
         if C <= 0.0 and C >= 0.0:
             hsy[0] = 0.0
         elif C != 0.0 and C2 <= 0.0:
-            hsy[0] = jacos(jdiv(C1, C))
+            hsy[0] = det_acos(fdiv(C1, C))
         elif C != 0.0 and C2 > 0.0:
-            hsy[0] = TWO_PI - jacos(jdiv(C1, C))
+            hsy[0] = TWO_PI - det_acos(fdiv(C1, C))
 
         hsy[1] = max(r, max(g, b)) - min(r, min(g, b))
 
@@ -87,9 +78,5 @@ class RGB2HSY(Algorithm):
         return hsy
 
     @staticmethod
-    def invoke(image: Image) -> Image | None:
-        try:
-            return RGB2HSY().preprocess(image)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image) -> Image:
+        return RGB2HSY().preprocess(image)

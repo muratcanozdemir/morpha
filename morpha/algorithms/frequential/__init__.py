@@ -1,4 +1,4 @@
-"""The ``morpha.algorithms.frequential`` package."""
+"""Fourier transforms (orthonormal scaling)."""
 
 from .DFT2D import DFT2D
 from .FFT import FFT

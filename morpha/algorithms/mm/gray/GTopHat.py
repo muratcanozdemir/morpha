@@ -1,11 +1,8 @@
-"""|input - opening|."""
+"""``|input - opening|``."""
 
 from __future__ import annotations
 
-import traceback
-
 from ....Algorithm import Algorithm
-from ....GlobalException import GlobalException
 from ....Image import Image
 from ....util.se import FlatSE
 from ...arithmetic.AbsSubtraction import AbsSubtraction
@@ -25,9 +22,5 @@ class GTopHat(Algorithm):
         self.output = AbsSubtraction.invoke(self.input, GOpening.invoke(self.input, self.se))
 
     @staticmethod
-    def invoke(image: Image, se: FlatSE) -> Image | None:
-        try:
-            return GTopHat().preprocess(image, se)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, se: FlatSE) -> Image:
+        return GTopHat().preprocess(image, se)

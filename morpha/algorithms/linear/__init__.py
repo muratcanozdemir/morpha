@@ -1,4 +1,4 @@
-"""The ``morpha.algorithms.linear`` package."""
+"""Linear filters and edge detectors."""
 
 from .Canny import Canny
 from .Convolution import Convolution

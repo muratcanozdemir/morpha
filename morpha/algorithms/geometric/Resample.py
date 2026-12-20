@@ -1,15 +1,10 @@
-"""Resize by independent X/Y ratios, via one of nearest-neighbour, bilinear, or bicubic
-(Catmull-Rom style, per-axis two-pass) interpolation, clamping the bicubic result back into
-``[0, 1]`` (the only method whose overshoot can leave that range).
-"""
+"""Resize with nearest-neighbour, bilinear or cubic interpolation."""
 
 from __future__ import annotations
 
-import traceback
-
 import numpy as np
 
-from ..._numerics import jint, jint_arr
+from ..._numerics import trunc_int32, trunc_int32_arr
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -40,27 +35,11 @@ class Resample(Algorithm):
         xdim = self.input.getXDim()
         ydim = self.input.getYDim()
 
-        newXdim = jint(xdim * self.ratioX)
-        newYdim = jint(ydim * self.ratioY)
+        newXdim = trunc_int32(xdim * self.ratioX)
+        newYdim = trunc_int32(ydim * self.ratioY)
 
         self.output = self.input.newInstance(newXdim, newYdim, cdim)
 
-        # Same shape as Rotation: the output-pixel grid is built once via
-        # broadcasting (matching the output's own [y][x][c] storage order),
-        # the source-sample coordinate is one elementwise formula per
-        # method, and every method's neighbourhood gather is a fixed,
-        # non-cross-pixel-dependent tap pattern -- nearest is a 1-tap
-        # gather, bilinear a 4-tap blend, bicubic a 4x4-tap two-pass
-        # (x-direction cubic blend per row, then a y-direction cubic blend
-        # across the four row results) Catmull-Rom-style blend. None of the
-        # three methods bounds-check their sample coordinate (the scalar
-        # loop doesn't either -- ``newXdim``/``newYdim`` are derived from
-        # ``ratioX``/``ratioY`` precisely so every sample stays in range),
-        # so the gather is unconditional, same as the scalar accessor calls
-        # it replaces. The final ``[0, 1]`` clamp is applied unconditionally
-        # to every method's result, exactly as the scalar loop's
-        # unconditional ``max(min(p, 1.0), 0.0)`` does (a no-op for
-        # already-in-range nearest/bilinear results).
         X = np.arange(newXdim, dtype=np.float64)[None, :]
         Y = np.arange(newYdim, dtype=np.float64)[:, None]
         X = np.broadcast_to(X, (newYdim, newXdim))
@@ -72,13 +51,13 @@ class Resample(Algorithm):
         img = self.input.getDoubleArray().reshape(ydim, xdim, cdim)
 
         if self.method == 0:
-            sx = jint_arr(srcX)
-            sy = jint_arr(srcY)
+            sx = trunc_int32_arr(srcX)
+            sy = trunc_int32_arr(srcY)
             result = img[sy, sx, :]
 
         elif self.method == 1:
-            left = jint_arr(np.floor(srcX))
-            k = jint_arr(np.floor(srcY))
+            left = trunc_int32_arr(np.floor(srcX))
+            k = trunc_int32_arr(np.floor(srcY))
 
             a = srcX - left
             b = srcY - k
@@ -103,8 +82,8 @@ class Resample(Algorithm):
             )
 
         else:
-            left = jint_arr(np.floor(srcX))
-            k = jint_arr(np.floor(srcY))
+            left = trunc_int32_arr(np.floor(srcX))
+            k = trunc_int32_arr(np.floor(srcY))
             dx = srcX - left
             dy = srcY - k
             dx2 = dx * dx
@@ -160,9 +139,5 @@ class Resample(Algorithm):
         self.output.setDoubleArray(result.reshape(-1))
 
     @staticmethod
-    def invoke(image: Image, ratioX: float, ratioY: float, method: int) -> Image | None:
-        try:
-            return Resample().preprocess(image, ratioX, ratioY, method)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(image: Image, ratioX: float, ratioY: float, method: int) -> Image:
+        return Resample().preprocess(image, ratioX, ratioY, method)

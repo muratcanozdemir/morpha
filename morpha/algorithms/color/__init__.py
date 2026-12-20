@@ -1,4 +1,4 @@
-"""The ``morpha.algorithms.color`` package."""
+"""Colour descriptors."""
 
 from .AutoCorrelogramHSY733 import AutoCorrelogramHSY733
 from .BIC import BIC

@@ -1,8 +1,6 @@
-"""Counts pixels whose label differs from every one of their (up to 8) neighbours."""
+"""Count one-pixel regions."""
 
 from __future__ import annotations
-
-import traceback
 
 import numpy as np
 
@@ -32,9 +30,5 @@ class NumberOfSingletons(Algorithm):
         self.output = int(np.count_nonzero(isSingleArray(self.labels)))
 
     @staticmethod
-    def invoke(labels: Image) -> int | None:
-        try:
-            return NumberOfSingletons().preprocess(labels)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(labels: Image) -> int:
+        return NumberOfSingletons().preprocess(labels)

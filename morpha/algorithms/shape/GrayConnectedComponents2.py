@@ -1,14 +1,6 @@
-"""Identical component-extraction logic to ``GrayConnectedComponents`` (same ``temp``/``temp2``
-flood fill grouping pixels by equal ``getXYInt`` label), but reports the result as a
-per-pixel lookup table instead of a flat list of components: ``output[x][y]`` is the
-(shared) list of every ``Point`` in that pixel's component. Sized ``[xdim][ydim]``, ``None``
-where never written -- though every pixel is visited exactly once by ``execute()``, so no
-cell is left ``None`` in practice.
-"""
+"""8-connected regions of equal value, indexed by pixel."""
 
 from __future__ import annotations
-
-import traceback
 
 from ..._numerics import Point
 from ...Algorithm import Algorithm
@@ -93,9 +85,5 @@ class GrayConnectedComponents2(Algorithm):
         return pixels
 
     @staticmethod
-    def invoke(img: Image) -> list[list[list[Point] | None]] | None:
-        try:
-            return GrayConnectedComponents2().preprocess(img)
-        except GlobalException:
-            traceback.print_exc()
-        return None
+    def invoke(img: Image) -> list[list[list[Point] | None]]:
+        return GrayConnectedComponents2().preprocess(img)

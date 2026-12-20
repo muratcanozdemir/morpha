@@ -84,10 +84,6 @@ def test_color_matches_golden():
     check_vector("ColorStructureRGB64(rgb)", ColorStructureRGB64.invoke(rgb))
 
     hsy733 = make_hsy733()
-    check_vector(
-        "AutoCorrelogramHSY733(hsy733)", AutoCorrelogramHSY733.invoke(hsy733)
-    )
+    check_vector("AutoCorrelogramHSY733(hsy733)", AutoCorrelogramHSY733.invoke(hsy733))
 
-    assert not failures, (
-        f"{len(failures)} golden checks failed:\n  " + "\n  ".join(failures[:40])
-    )
+    assert not failures, f"{len(failures)} golden checks failed:\n  " + "\n  ".join(failures[:40])
