@@ -1,4 +1,9 @@
-"""Ratios of a valuation after area openings and closings of increasing size."""
+"""Ratios of a valuation after area openings and closings of increasing size.
+
+References:
+
+- Breen and Jones (1996), https://doi.org/10.1006/cviu.1996.0066
+"""
 
 from __future__ import annotations
 

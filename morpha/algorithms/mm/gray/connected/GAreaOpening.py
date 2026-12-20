@@ -1,4 +1,9 @@
-"""Area opening by threshold decomposition."""
+"""Area opening by threshold decomposition.
+
+References:
+
+- Vincent (1994), https://doi.org/10.1007/978-3-662-03039-4_13
+"""
 
 from __future__ import annotations
 

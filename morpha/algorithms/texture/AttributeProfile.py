@@ -1,4 +1,9 @@
-"""Ratios of a valuation after max-tree attribute openings and closings."""
+"""Ratios of a valuation after max-tree attribute openings and closings.
+
+References:
+
+- Dalla Mura, Benediktsson, Waske and Bruzzone (2010), https://doi.org/10.1109/TGRS.2010.2048116
+"""
 
 from __future__ import annotations
 

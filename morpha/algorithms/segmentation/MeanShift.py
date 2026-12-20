@@ -1,4 +1,9 @@
-"""Mean-shift clustering of RGB colours with a flat kernel."""
+"""Mean-shift clustering of RGB colours with a flat kernel.
+
+References:
+
+- Comaniciu and Meer (2002), https://doi.org/10.1109/34.1000236
+"""
 
 from __future__ import annotations
 

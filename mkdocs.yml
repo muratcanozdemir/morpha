@@ -54,6 +54,7 @@ nav:
       - shape: api/shape.md
       - statistical: api/statistical.md
       - texture: api/texture.md
+  - References: references.md
   - Release history: changelog.md
 
 markdown_extensions:

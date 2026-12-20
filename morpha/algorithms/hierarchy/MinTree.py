@@ -1,3 +1,8 @@
+"""References:
+
+- Salembier, Oliveras and Garrido (1998), https://doi.org/10.1109/83.663500
+"""
+
 from __future__ import annotations
 
 from ...Algorithm import Algorithm

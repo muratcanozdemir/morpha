@@ -1,4 +1,9 @@
-"""Grey-level path opening by threshold decomposition."""
+"""Grey-level path opening by threshold decomposition.
+
+References:
+
+- Heijmans, Buckley and Talbot (2005), https://doi.org/10.1007/s10851-005-4885-3
+"""
 
 from __future__ import annotations
 

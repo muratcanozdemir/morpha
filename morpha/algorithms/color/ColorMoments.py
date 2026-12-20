@@ -1,4 +1,9 @@
-"""27 generalised colour moments ``sum(x^p y^q R^a G^b B^c)``, normalised by the pixel count."""
+"""27 generalised colour moments ``sum(x^p y^q R^a G^b B^c)``, normalised by the pixel count.
+
+References:
+
+- Mindru, Tuytelaars, Van Gool and Moons (2004), https://doi.org/10.1016/j.cviu.2003.10.011
+"""
 
 from __future__ import annotations
 

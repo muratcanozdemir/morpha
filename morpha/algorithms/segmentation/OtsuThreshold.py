@@ -1,4 +1,9 @@
-"""Threshold at Otsu's level."""
+"""Threshold at Otsu's level.
+
+References:
+
+- Otsu (1979), https://doi.org/10.1109/TSMC.1979.4310076
+"""
 
 from __future__ import annotations
 

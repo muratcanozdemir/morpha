@@ -1,5 +1,9 @@
 """Twenty invariants of generalised colour moments, built to tolerate changes of viewpoint and
 illumination.
+
+References:
+
+- Mindru, Tuytelaars, Van Gool and Moons (2004), https://doi.org/10.1016/j.cviu.2003.10.011
 """
 
 from __future__ import annotations

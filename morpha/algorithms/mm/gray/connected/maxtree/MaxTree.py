@@ -1,4 +1,9 @@
-"""Max-tree construction by flooding (Salembier, Oliveras and Garrido)."""
+"""Max-tree construction by flooding (Salembier, Oliveras and Garrido).
+
+References:
+
+- Salembier, Oliveras and Garrido (1998), https://doi.org/10.1109/83.663500
+"""
 
 from __future__ import annotations
 

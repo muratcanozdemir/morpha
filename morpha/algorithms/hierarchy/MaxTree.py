@@ -1,3 +1,9 @@
+"""References:
+
+- Salembier, Oliveras and Garrido (1998), https://doi.org/10.1109/83.663500
+- Najman and Couprie (2006), https://doi.org/10.1109/TIP.2006.877518
+"""
+
 from __future__ import annotations
 
 import numpy as np

@@ -1,4 +1,9 @@
-"""(angle, distance) Hough accumulator over morphological-gradient edge pixels."""
+"""(angle, distance) Hough accumulator over morphological-gradient edge pixels.
+
+References:
+
+- Duda and Hart (1972), https://doi.org/10.1145/361237.361242
+"""
 
 from __future__ import annotations
 

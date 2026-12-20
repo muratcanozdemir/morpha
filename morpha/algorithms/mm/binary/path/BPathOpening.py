@@ -4,6 +4,10 @@ Each step of a path goes to one of the three neighbours ahead in that orientatio
 
 With ``up(p)`` the longest path reaching a foreground pixel from behind and ``down(p)`` from
 ahead, the longest path through it has ``up(p) + 1 + down(p)`` pixels.
+
+References:
+
+- Heijmans, Buckley and Talbot (2005), https://doi.org/10.1007/s10851-005-4885-3
 """
 
 from __future__ import annotations

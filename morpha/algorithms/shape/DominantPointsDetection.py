@@ -1,4 +1,10 @@
-"""Dominant contour points by Ramer-Douglas-Peucker simplification."""
+"""Dominant contour points by Ramer-Douglas-Peucker simplification.
+
+References:
+
+- Ramer (1972), https://doi.org/10.1016/S0146-664X(72)80017-0
+- Douglas and Peucker (1973), https://doi.org/10.3138/FM57-6770-U75U-7727
+"""
 
 from __future__ import annotations
 

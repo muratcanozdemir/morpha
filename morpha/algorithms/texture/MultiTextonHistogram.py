@@ -1,4 +1,9 @@
-"""Multi-texton histogram (Liu et al., 2010)."""
+"""Multi-texton histogram (Liu et al., 2010).
+
+References:
+
+- Liu, Zhang, Hou and Li (2010), https://doi.org/10.1016/j.patcog.2010.02.012
+"""
 
 from __future__ import annotations
 

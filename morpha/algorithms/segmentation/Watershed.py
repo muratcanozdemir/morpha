@@ -1,4 +1,9 @@
-"""Vincent-Soille immersion watershed; watershed lines are labelled 0."""
+"""Vincent-Soille immersion watershed; watershed lines are labelled 0.
+
+References:
+
+- Vincent and Soille (1991), https://doi.org/10.1109/34.87344
+"""
 
 from __future__ import annotations
 

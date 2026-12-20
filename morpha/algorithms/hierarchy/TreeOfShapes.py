@@ -1,5 +1,10 @@
 """Quasi-linear construction of Geraud, Carlinet, Crozet and Najman (2013): interpolate on a
 grid twice as fine, order the points from the border inwards, then merge in reverse order.
+
+References:
+
+- Monasse and Guichard (2000), https://doi.org/10.1109/83.841532
+- Geraud, Carlinet, Crozet and Najman (2013), https://doi.org/10.1007/978-3-642-38294-9_9
 """
 
 from __future__ import annotations

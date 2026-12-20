@@ -1,4 +1,9 @@
-"""Ratios of a valuation after openings and closings with disks of increasing radius."""
+"""Ratios of a valuation after openings and closings with disks of increasing radius.
+
+References:
+
+- Maragos (1989), https://doi.org/10.1109/34.192465
+"""
 
 from __future__ import annotations
 

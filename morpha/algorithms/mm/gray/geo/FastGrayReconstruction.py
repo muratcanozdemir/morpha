@@ -1,5 +1,9 @@
 """Hybrid grey-level reconstruction (Vincent, 1993). ``inverse`` selects reconstruction by
 erosion instead of by dilation.
+
+References:
+
+- Vincent (1993), https://doi.org/10.1109/83.217222
 """
 
 from __future__ import annotations

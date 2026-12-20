@@ -1,4 +1,9 @@
-"""Colour autocorrelogram of a quantised HSY image at distances 1, 3, 5 and 7."""
+"""Colour autocorrelogram of a quantised HSY image at distances 1, 3, 5 and 7.
+
+References:
+
+- Huang, Kumar, Mitra, Zhu and Zabih (1997), https://doi.org/10.1109/CVPR.1997.609412
+"""
 
 from __future__ import annotations
 
