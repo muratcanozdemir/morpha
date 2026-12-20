@@ -18,15 +18,20 @@ from .Threshold import Threshold
 class OtsuThreshold(Algorithm):
     def __init__(self):
         super().__init__()
+        self.levels = 256
         self.output: BooleanImage | None = None
         self.input: Image | None = None
         self.inputFields = "input"
         self.outputFields = "output"
 
     def execute(self) -> None:
-        threshold = Otsu.invoke(self.input) * DoubleImage.byteToDouble
+        level = Otsu.invoke(self.input, self.levels)
+        step = DoubleImage.byteToDouble if self.levels == 256 else 1.0 / (self.levels - 1)
+        threshold = level * step
         self.output = Threshold.invoke(self.input, threshold)
 
     @staticmethod
-    def invoke(image: Image) -> BooleanImage:
-        return OtsuThreshold().preprocess(image)
+    def invoke(image: Image, levels: int = 256) -> BooleanImage:
+        algorithm = OtsuThreshold()
+        algorithm.levels = levels
+        return algorithm.preprocess(image)

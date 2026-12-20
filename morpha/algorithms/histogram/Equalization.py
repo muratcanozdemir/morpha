@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._validate import grayLevels
 from ...Algorithm import Algorithm
 from ...Image import Image
 from .Histogram import Histogram
@@ -12,6 +13,7 @@ from .Histogram import Histogram
 class Equalization(Algorithm):
     def __init__(self):
         super().__init__()
+        self.levels = 256
         self.output: Image | None = None
         self.inputImage: Image | None = None
         self.inputFields = "inputImage"
@@ -24,15 +26,17 @@ class Equalization(Algorithm):
         ydim = self.inputImage.getYDim()
         cdim = self.output.getCDim()
 
-        histo = Histogram.invoke(self.inputImage, True)
-        pixels = self.inputImage.getByteArray().reshape(ydim, xdim, cdim)
+        histo = Histogram.invoke(self.inputImage, True, self.levels)
+        pixels = grayLevels(self.inputImage, self.levels).reshape(ydim, xdim, cdim)
         out = np.empty((ydim, xdim, cdim), dtype=np.float64)
         for c in range(cdim):
-            table = np.cumsum(np.asarray(histo[c * 256 : c * 256 + 256], dtype=np.float64))
+            table = np.cumsum(np.asarray(histo[c * self.levels : (c + 1) * self.levels], dtype=np.float64))
             out[:, :, c] = table[pixels[:, :, c]]
 
         self.output.setDoubleArray(out.reshape(-1))
 
     @staticmethod
-    def invoke(image: Image) -> Image:
-        return Equalization().preprocess(image)
+    def invoke(image: Image, levels: int = 256) -> Image:
+        algorithm = Equalization()
+        algorithm.levels = levels
+        return algorithm.preprocess(image)

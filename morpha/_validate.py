@@ -7,6 +7,7 @@ import numpy as np
 from .GlobalException import GlobalException
 from .Image import Image
 from .IntegerImage import IntegerImage
+from ._numerics import round_half_up_arr
 
 
 def requireLabels(img: Image) -> None:
@@ -23,6 +24,24 @@ def requireByteRange(img: Image) -> None:
     values = img.getByteArray()
     if values.size and (values.min() < 0 or values.max() > 255):
         raise GlobalException("Pixel values are outside the byte range ([0, 1] for a DoubleImage)")
+
+
+def grayLevels(img: Image, levels: int) -> np.ndarray:
+    """The pixels as integers from 0 to ``levels - 1``, flat.
+
+    256 levels are the byte view. Other numbers of levels divide [0, 1] evenly, so that
+    ``levels=65536`` keeps every value of 16-bit data.
+    """
+    if not 2 <= levels <= 65536:
+        raise GlobalException(f"levels must be from 2 to 65536, got {levels}")
+    if levels == 256:
+        requireByteRange(img)
+        return img.getByteArray()
+    requireNoNaN(img)
+    values = round_half_up_arr((levels - 1) * img.getDoubleArray())
+    if values.size and (values.min() < 0 or values.max() >= levels):
+        raise GlobalException("Pixel values are outside [0, 1]")
+    return values
 
 
 def requireNoNaN(*images: Image) -> None:

@@ -10,17 +10,38 @@ from __future__ import annotations
 import numpy as np
 
 from ..... import _accel
+from ....._validate import grayLevels
 from .....Algorithm import Algorithm
 from .....Image import Image
+from ....hierarchy.MaxTree import MaxTree
 from ....segmentation.Threshold import Threshold
 from ...binary.attribute.BAreaOpening import BAreaOpening
 
 _BYTE_TO_DOUBLE = 0.00392156862745098
 
 
+def areaFilter(image: Image, area: int, levels: int, closing: bool) -> Image:
+    """Area opening or closing on ``levels`` levels, through each channel's max-tree."""
+    shape = (image.getYDim(), image.getXDim(), image.getCDim())
+    values = grayLevels(image, levels).reshape(shape)
+    if closing:
+        values = levels - 1 - values
+    out = np.zeros(shape, dtype=np.int64)  # stays 0 where the whole image is too small
+    if area <= shape[0] * shape[1]:
+        for c in range(shape[2]):
+            tree = MaxTree.invoke(values[:, :, c].astype(np.int32))
+            out[:, :, c] = tree.reconstruct(tree.area() >= area).to_numpy()
+    if closing:
+        out = levels - 1 - out
+    output = image.newInstance(False)
+    output.setDoubleArray(out.reshape(-1) / (levels - 1))
+    return output
+
+
 class GAreaOpening(Algorithm):
     def __init__(self):
         super().__init__()
+        self.levels = 256
         self.input: Image | None = None
         self.area: int | None = None
         self.output: Image | None = None
@@ -28,6 +49,9 @@ class GAreaOpening(Algorithm):
         self.outputFields = "output"
 
     def execute(self) -> None:
+        if self.levels != 256:
+            self.output = areaFilter(self.input, self.area, self.levels, closing=False)
+            return
         self.output = self.input.newInstance(False)
         cdim = self.output.getCDim()
         out = np.zeros(self.output.size(), dtype=np.int64).reshape(-1, cdim)
@@ -55,5 +79,7 @@ class GAreaOpening(Algorithm):
         return np.frombuffer(result, dtype=np.uint8)
 
     @staticmethod
-    def invoke(image: Image, area: int) -> Image:
-        return GAreaOpening().preprocess(image, area)
+    def invoke(image: Image, area: int, levels: int = 256) -> Image:
+        algorithm = GAreaOpening()
+        algorithm.levels = levels
+        return algorithm.preprocess(image, area)

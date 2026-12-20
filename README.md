@@ -90,7 +90,9 @@ print(GDilation.invoke(pixels, FlatSE.square(3)).sum())  # 1800
 <!-- --8<-- [end:arrays] -->
 
 The dtype is read as by `from_numpy`: pass 16-bit intensities as floats, such as
-`array / 65535`.
+`array / 65535`. Histograms, Otsu, equalization and area openings and closings
+work on 256 grey levels unless given `levels=65536`; the component trees of
+`morpha.algorithms.hierarchy` always use the values as they are.
 
 ## Component trees
 

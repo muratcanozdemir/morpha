@@ -1,10 +1,11 @@
-"""Per-channel 256-bin histogram, returned channel after channel."""
+"""Per-channel histogram, returned channel after channel: 256 bins by default, one per byte
+value, or ``levels`` bins over [0, 1]."""
 
 from __future__ import annotations
 
 import numpy as np
 
-from ..._validate import requireByteRange
+from ..._validate import grayLevels
 from ...Algorithm import Algorithm
 from ...Image import Image
 
@@ -12,6 +13,7 @@ from ...Image import Image
 class Histogram(Algorithm):
     def __init__(self):
         super().__init__()
+        self.levels = 256
         self.output: list[float] | None = None
         self.inputImage: Image | None = None
         self.normalized: bool | None = None
@@ -19,15 +21,14 @@ class Histogram(Algorithm):
         self.outputFields = "output"
 
     def execute(self) -> None:
-        requireByteRange(self.inputImage)
         xdim = self.inputImage.getXDim()
         ydim = self.inputImage.getYDim()
         cdim = self.inputImage.getCDim()
 
-        pixels = self.inputImage.getByteArray().reshape(ydim, xdim, cdim)
-        counts = np.empty((cdim, 256), dtype=np.float64)
+        pixels = grayLevels(self.inputImage, self.levels).reshape(ydim, xdim, cdim)
+        counts = np.empty((cdim, self.levels), dtype=np.float64)
         for c in range(cdim):
-            counts[c] = np.bincount(pixels[:, :, c].ravel(), minlength=256)
+            counts[c] = np.bincount(pixels[:, :, c].ravel(), minlength=self.levels)
 
         if self.normalized:
             counts /= xdim * ydim
@@ -35,5 +36,7 @@ class Histogram(Algorithm):
         self.output = counts.reshape(-1).tolist()
 
     @staticmethod
-    def invoke(image: Image, normalized: bool) -> list[float]:
-        return Histogram().preprocess(image, normalized)
+    def invoke(image: Image, normalized: bool, levels: int = 256) -> list[float]:
+        algorithm = Histogram()
+        algorithm.levels = levels
+        return algorithm.preprocess(image, normalized)

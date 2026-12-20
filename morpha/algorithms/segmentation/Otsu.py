@@ -7,6 +7,8 @@ References:
 
 from __future__ import annotations
 
+import numpy as np
+
 from ...Algorithm import Algorithm
 from ...Image import Image
 from ..histogram.Histogram import Histogram
@@ -15,40 +17,29 @@ from ..histogram.Histogram import Histogram
 class Otsu(Algorithm):
     def __init__(self):
         super().__init__()
+        self.levels = 256
         self.output: int | None = None
         self.input: Image | None = None
         self.inputFields = "input"
         self.outputFields = "output"
 
     def execute(self) -> None:
-        variances = [0.0] * 255
+        histo = Histogram.invoke(self.input, False, self.levels)
+        counts = np.asarray(histo[: self.levels])  # the first channel
+        below = np.cumsum(counts)[:-1]
+        belowSum = np.cumsum(counts * np.arange(self.levels))
+        total, above = belowSum[-1], counts.sum() - below
+        belowSum = belowSum[:-1]
 
-        histo = Histogram.invoke(self.input, False)
-        for i in range(1, 256):
-            n1 = 0.0
-            n2 = 0.0
-
-            mean1 = 0.0
-            mean2 = 0.0
-            for j in range(i):
-                n1 += histo[j]
-                mean1 += histo[j] * j
-            for j in range(i, 256):
-                n2 += histo[j]
-                mean2 += histo[j] * j
-
-            if n1 != 0.0 and n2 != 0.0:
-                mean1 /= n1
-                mean2 /= n2
-
-                variances[i - 1] = n1 * n2 * (mean1 - mean2) * (mean1 - mean2)
-
-        maximum = 0
-        for i in range(1, len(variances)):
-            if variances[i] > variances[maximum]:
-                maximum = i
-        self.output = maximum + 1
+        # Between-class variance when the classes split before each level from 1 up.
+        both = (below != 0) & (above != 0)
+        difference = np.zeros(self.levels - 1)
+        difference[both] = belowSum[both] / below[both] - (total - belowSum[both]) / above[both]
+        variances = below * above * difference * difference
+        self.output = int(np.argmax(variances)) + 1
 
     @staticmethod
-    def invoke(input: Image) -> int:
-        return Otsu().preprocess(input)
+    def invoke(input: Image, levels: int = 256) -> int:
+        algorithm = Otsu()
+        algorithm.levels = levels
+        return algorithm.preprocess(input)
