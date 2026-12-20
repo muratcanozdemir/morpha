@@ -30,7 +30,7 @@ class FFT(Algorithm):
 
     def execute(self) -> None:
         if self.input.getCDim() != 1:
-            raise GlobalException("Mono-channel images only!")
+            raise GlobalException("Only single-channel images are supported")
         if self.outputType not in (REAL, REAL_IMAG, MAG, MAG_PHASE):
             raise GlobalException("Invalid output type")
         pixels = self.input.getDoubleArray().reshape(self.input.getYDim(), self.input.getXDim())

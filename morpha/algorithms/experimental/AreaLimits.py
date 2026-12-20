@@ -25,7 +25,7 @@ class AreaLimits(Algorithm):
         self.ydim = self.input.getYDim()
         cdim = self.input.getCDim()
         if cdim != 1:
-            raise GlobalException("For now only grayscale images...")
+            raise GlobalException("Only grayscale images are supported")
 
         self.output = self.input.newInstance(True)
 

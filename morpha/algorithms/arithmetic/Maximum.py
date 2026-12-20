@@ -21,7 +21,7 @@ class Maximum(Algorithm):
 
     def execute(self) -> None:
         if not self.input1.hasSameDimensionsAs(self.input2):
-            raise GlobalException("Arguments must be of same dimensions!")
+            raise GlobalException("The arguments must have the same dimensions")
 
         if isinstance(self.input1, DoubleImage) or isinstance(self.input2, DoubleImage):
             self.output = DoubleImage(self.input1, False)

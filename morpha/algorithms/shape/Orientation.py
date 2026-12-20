@@ -20,7 +20,7 @@ class Orientation(Algorithm):
 
     def execute(self) -> None:
         if self.input.getCDim() != 1:
-            raise GlobalException("Sorry, only grayscale images for now...")
+            raise GlobalException("Only grayscale images are supported")
 
         m00 = CentralMoment.invoke(self.input, 0, 0)[0]
         m11 = CentralMoment.invoke(self.input, 1, 1)[0]

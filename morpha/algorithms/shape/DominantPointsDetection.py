@@ -33,7 +33,7 @@ class DominantPointsDetection(Algorithm):
 
     def execute(self) -> None:
         if self.input.getCDim() != 1:
-            raise GlobalException("Sorry, only mono-channel images for now...")
+            raise GlobalException("Only single-channel images are supported")
         mask = BOpening.invoke(Threshold.invoke(self.input, 0.00392156862745098), FlatSE.square(3))
         contour = boundary(mask)
         if len(contour) < 3:

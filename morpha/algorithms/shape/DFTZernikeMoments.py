@@ -22,7 +22,7 @@ class DFTZernikeMoments(Algorithm):
 
     def execute(self) -> None:
         if self.input.getCDim() != 1:
-            raise GlobalException("Sorry, only grayscale images for now...")
+            raise GlobalException("Only grayscale images are supported")
         spectrum = ContrastStretch.invoke(FFT.invoke(self.input, True, 2)[0])
         self.output = ZernikeMoments.invoke(spectrum)
 

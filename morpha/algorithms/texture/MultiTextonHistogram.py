@@ -30,7 +30,7 @@ class MultiTextonHistogram(Algorithm):
 
     def execute(self) -> None:
         if self.input.getCDim() != 3:
-            raise GlobalException("Only color data please")
+            raise GlobalException("Only color images are supported")
 
         width = self.input.getXDim()
         height = self.input.getYDim()

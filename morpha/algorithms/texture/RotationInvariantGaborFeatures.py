@@ -31,7 +31,7 @@ class RotationInvariantGaborFeatures(Algorithm):
 
     def execute(self) -> None:
         if self.input.getCDim() != 1:
-            raise GlobalException("Only grayscale data please...")
+            raise GlobalException("Only grayscale images are supported")
         if self.scales < 1:
             raise GlobalException("Invalid scale count")
 

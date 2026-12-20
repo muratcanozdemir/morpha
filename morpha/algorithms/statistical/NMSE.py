@@ -22,7 +22,7 @@ class NMSE(Algorithm):
 
     def execute(self) -> None:
         if not self.original.hasSameDimensionsAs(self.filtered):
-            raise GlobalException("Arguments must be of same dimensions!")
+            raise GlobalException("The arguments must have the same dimensions")
         original = self.original.getDoubleArray()
         error = original - self.filtered.getDoubleArray()
         # Sequential sums: a BLAS dot product differs in the last bit between CPUs.

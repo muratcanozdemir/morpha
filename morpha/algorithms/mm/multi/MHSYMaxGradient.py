@@ -33,7 +33,7 @@ class MHSYMaxGradient(Algorithm):
         self.xdim = self.input.getXDim()
         self.ydim = self.input.getYDim()
         if self.input.getCDim() < 3:
-            raise GlobalException("Sorry, only HSY color images...")
+            raise GlobalException("Only HSY color images are supported")
 
         self.output = ByteImage(self.xdim, self.ydim, 1)
 

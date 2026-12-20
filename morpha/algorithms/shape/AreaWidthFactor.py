@@ -22,7 +22,7 @@ class AreaWidthFactor(Algorithm):
 
     def execute(self) -> None:
         if self.input.getCDim() != 1:
-            raise GlobalException("Sorry, only grayscale images for now...")
+            raise GlobalException("Only grayscale images are supported")
         area = Tools.volume(self.input, 0)
         self.output = [fdiv(Tools.volume(band, 0), area) for band in bands(self.input, self.slides)]
 

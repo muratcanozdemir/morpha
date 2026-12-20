@@ -21,7 +21,7 @@ class CentroidContourDistance(Algorithm):
 
     def execute(self) -> None:
         if self.input.getCDim() != 1:
-            raise GlobalException("Sorry, only grayscale images for now...")
+            raise GlobalException("Only grayscale images are supported")
         distances = centroidDistances(self.input, boundary(self.input))
         if not distances.size or self.length < 1:
             raise GlobalException("Empty shape or non-positive length")

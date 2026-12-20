@@ -27,7 +27,7 @@ class ConvexHull(Algorithm):
 
     def execute(self) -> None:
         if self.input.getCDim() != 1:
-            raise GlobalException("Only mono-channel images for now...")
+            raise GlobalException("Only single-channel images are supported")
         self.output = BooleanImage(self.input, False)
         border = BInternGradient.invoke(self.input, FlatSE.square(3), False)
         mask = border.getBooleanArray().reshape(self.input.getYDim(), self.input.getXDim())

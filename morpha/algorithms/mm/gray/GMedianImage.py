@@ -24,7 +24,7 @@ class GMedianImage(Algorithm):
 
     def execute(self) -> None:
         if not self.input1.hasSameDimensionsAs(self.input2):
-            raise GlobalException("The arguments must be of the same dimensions!")
+            raise GlobalException("The arguments must have the same dimensions")
 
         z = Minimum.invoke(self.input1, self.input2)
         w = Maximum.invoke(self.input1, self.input2)

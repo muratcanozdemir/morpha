@@ -21,7 +21,7 @@ class Equal(Algorithm):
 
     def execute(self) -> None:
         if not self.input1.hasSameDimensionsAs(self.input2):
-            raise GlobalException("Arguments must be of same dimensions!")
+            raise GlobalException("The arguments must have the same dimensions")
 
         p1 = self.input1.getDoubleArray()
         p2 = self.input2.getDoubleArray()

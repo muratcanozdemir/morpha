@@ -44,7 +44,7 @@ class MaxTree(Algorithm):
     def execute(self) -> None:
         requireByteRange(self.input)
         if self.input.getCDim() != 1:
-            raise GlobalException("Only grayscale images for now")
+            raise GlobalException("Only grayscale images are supported")
         self.xdim = self.input.getXDim()
         self.ydim = self.input.getYDim()
 

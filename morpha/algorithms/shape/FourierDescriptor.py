@@ -22,7 +22,7 @@ class FourierDescriptor(Algorithm):
 
     def execute(self) -> None:
         if self.input.getCDim() != 1:
-            raise GlobalException("Sorry, only grayscale images for now...")
+            raise GlobalException("Only grayscale images are supported")
         requireAtLeast("coeffs", self.coeffs, 0)
         distances = centroidDistances(self.input, boundary(self.input))
         spectrum = np.abs(np.fft.fft(distances, norm="ortho")) if distances.size else distances

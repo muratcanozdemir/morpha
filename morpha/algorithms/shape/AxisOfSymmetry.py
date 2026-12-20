@@ -21,7 +21,7 @@ class AxisOfSymmetry(Algorithm):
 
     def execute(self) -> None:
         if self.input.getCDim() != 1:
-            raise GlobalException("Sorry, only mono-channel images for now.")
+            raise GlobalException("Only single-channel images are supported")
         xdim, ydim = self.input.getXDim(), self.input.getYDim()
         mask = self.input.getBooleanArray().reshape(ydim, xdim)
         ys, xs = np.nonzero(mask)

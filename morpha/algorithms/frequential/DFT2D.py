@@ -23,7 +23,7 @@ class DFT2D(Algorithm):
 
     def execute(self) -> None:
         if self.input.getCDim() > 1:
-            raise GlobalException("Mono-channel images only!")
+            raise GlobalException("Only single-channel images are supported")
         spectrum = np.fft.fft2(
             self.input.getDoubleArray().reshape(self.input.getYDim(), self.input.getXDim()),
             norm="ortho",

@@ -21,7 +21,7 @@ class ContrastRatio(Algorithm):
 
     def execute(self) -> None:
         if self.input.getCDim() != 1:
-            raise GlobalException("Sorry, only monochannel images for now...")
+            raise GlobalException("Only single-channel images are supported")
         if self.mask is not None:
             requireSameDimensions(self.input, self.mask)
         values = self.input.getDoubleArray()

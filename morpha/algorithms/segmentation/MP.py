@@ -24,7 +24,7 @@ class MP(Algorithm):
 
     def execute(self) -> None:
         if not self.map.hasSameDimensionsAs(self.reference):
-            raise GlobalException("Arguments must be of same dimensions!")
+            raise GlobalException("The arguments must have the same dimensions")
         requireLabels(self.reference)
         zones = labelFlatZones(self.map).reshape(-1)
         _, reference = np.unique(self.reference.getIntArray(), return_inverse=True)

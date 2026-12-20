@@ -22,7 +22,7 @@ class DominantPointsCharacterization(Algorithm):
 
     def execute(self) -> None:
         if self.input.getCDim() != 1:
-            raise GlobalException("Sorry, only mono-channel images for now...")
+            raise GlobalException("Only single-channel images are supported")
 
         requireAtLeast("bins", self.bins, 1)
         domPoints = DominantPointsDetection.invoke(self.input, 20.0)

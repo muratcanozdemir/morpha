@@ -44,7 +44,7 @@ class HorizontalMorphologicalCovariance(Algorithm):
         size = 2 * self.len
         self.output = [0.0] * size
         if self.input.getCDim() != 1:
-            raise GlobalException("Only grayscale please")
+            raise GlobalException("Only grayscale images are supported")
 
         originalValue = self._valuation(self.input)
         for i in range(1, self.len + 1):

@@ -32,7 +32,7 @@ class AErosion(Algorithm):
         self.ydim = self.output.getYDim()
         self.cdim = self.output.getCDim()
         if self.cdim != 1:
-            raise GlobalException("Only grayscale for now, sorry")
+            raise GlobalException("Only grayscale images are supported")
 
         self._executeGeneral()
 

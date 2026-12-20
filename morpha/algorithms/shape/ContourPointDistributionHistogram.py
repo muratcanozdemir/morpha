@@ -21,7 +21,7 @@ class ContourPointDistributionHistogram(Algorithm):
 
     def execute(self) -> None:
         if self.input.getCDim() != 1:
-            raise GlobalException("Sorry, only monochannel images for now...")
+            raise GlobalException("Only single-channel images are supported")
         distances = centroidDistances(self.input, boundary(self.input))
         self.output = [0.0] * self.slides
         if not distances.size:

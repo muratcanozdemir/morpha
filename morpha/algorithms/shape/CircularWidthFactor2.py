@@ -22,7 +22,7 @@ class CircularWidthFactor2(Algorithm):
 
     def execute(self) -> None:
         if self.input.getCDim() != 1:
-            raise GlobalException("Sorry, only grayscale images for now...")
+            raise GlobalException("Only grayscale images are supported")
         xdim, ydim = self.input.getXDim(), self.input.getYDim()
         centroid = ImageCentroid.invoke(self.input)
         radius = min(centroid.x, xdim - 1 - centroid.x, centroid.y, ydim - 1 - centroid.y)

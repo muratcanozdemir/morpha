@@ -24,7 +24,7 @@ class CCBasedAreaProfile(Algorithm):
 
     def execute(self) -> None:
         if self.input.getCDim() != 1:
-            raise GlobalException("Only Grayscale Images for now...")
+            raise GlobalException("Only grayscale images are supported")
 
         requireAtLeast("size", self.size, 1)
         self.output = [0.0] * self.size

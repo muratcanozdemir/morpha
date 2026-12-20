@@ -21,7 +21,7 @@ class FPFT(Algorithm):
 
     def execute(self) -> None:
         if self.input.getCDim() != 1:
-            raise GlobalException("Sorry, only grayscale images for now...")
+            raise GlobalException("Only grayscale images are supported")
         if self.input.getXDim() * self.input.getYDim() < 2:
             raise GlobalException("The image is too small for a polar Fourier transform")
         magnitude = FFT.invoke(self.input, True, 2)[0]

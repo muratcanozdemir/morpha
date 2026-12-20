@@ -46,7 +46,7 @@ class RotationInvariantMorphologicalCovariance(Algorithm):
         size = self.len * 2
         self.output = [0.0] * size
         if cdim != 1:
-            raise GlobalException("Sorry, only grayscale images for now...")
+            raise GlobalException("Only grayscale images are supported")
 
         originalValue = self._valuation(self.input)
         for i in range(1, self.len + 1):

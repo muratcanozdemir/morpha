@@ -20,7 +20,7 @@ class BasicShapeStatistics(Algorithm):
 
     def execute(self) -> None:
         if self.input.getCDim() != 1:
-            raise GlobalException("Sorry, only grayscale images for now...")
+            raise GlobalException("Only grayscale images are supported")
         distances = np.sort(centroidDistances(self.input, boundary(self.input)))
         if not distances.size:
             raise GlobalException("Empty shape")

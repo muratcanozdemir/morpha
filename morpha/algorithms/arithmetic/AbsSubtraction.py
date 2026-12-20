@@ -21,7 +21,7 @@ class AbsSubtraction(Algorithm):
 
     def execute(self) -> None:
         if not self.inputImage1.hasSameDimensionsAs(self.inputImage2):
-            raise GlobalException("Arguments must be of same dimensions!")
+            raise GlobalException("The arguments must have the same dimensions")
 
         if isinstance(self.inputImage1, DoubleImage) or isinstance(self.inputImage2, DoubleImage):
             self.output = DoubleImage(self.inputImage1, False)

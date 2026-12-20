@@ -20,7 +20,7 @@ class RegionalMomentsOfInertia(Algorithm):
 
     def execute(self) -> None:
         if self.input.getCDim() != 1:
-            raise GlobalException("Sorry, only grayscale images for now...")
+            raise GlobalException("Only grayscale images are supported")
         self.output = [
             MeanDistanceToCentroid.invoke(band) if not band.isEmpty(0) else 0.0
             for band in bands(self.input, self.slides)

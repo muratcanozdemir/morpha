@@ -33,7 +33,7 @@ class ZernikeMoment(Algorithm):
 
     def execute(self) -> None:
         if self.input.getCDim() != 1:
-            raise GlobalException("Only grayscale images please!")
+            raise GlobalException("Only grayscale images are supported")
         if (self.n - abs(self.m)) % 2 != 0 or abs(self.m) > self.n:
             raise GlobalException("Invalid n, m values!")
         self.m = abs(self.m)

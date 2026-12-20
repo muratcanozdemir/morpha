@@ -25,7 +25,7 @@ class Angles(Algorithm):
     def execute(self) -> None:
         cdim = self.input.getCDim()
         if cdim != 1:
-            raise GlobalException("Sorry, only mono-channel images for now...")
+            raise GlobalException("Only single-channel images are supported")
 
         if not self.input.getBooleanArray().any():
             raise GlobalException("Empty shape: the image has no foreground")

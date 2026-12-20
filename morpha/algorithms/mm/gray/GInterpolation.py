@@ -23,7 +23,7 @@ class GInterpolation(Algorithm):
 
     def execute(self) -> None:
         if not self.input1.hasSameDimensionsAs(self.input2):
-            raise GlobalException("The arguments must be of the same dimensions!")
+            raise GlobalException("The arguments must have the same dimensions")
 
         if self.length < 0:
             raise GlobalException("Invalid sequence length!")

@@ -25,7 +25,7 @@ class InvariantMoment(Algorithm):
 
     def execute(self) -> None:
         if self.order < 1 or self.order > 8:
-            raise GlobalException("The order must be \\in [1,8] !")
+            raise GlobalException("The order must be in [1, 8]")
         cdim = self.input.getCDim()
 
         self.output = [0.0] * cdim
@@ -120,7 +120,7 @@ class InvariantMoment(Algorithm):
                 ) - (n20[c] - n02[c]) * (n30[c] + n12[c]) * (n03[c] + n21[c])
 
         else:
-            raise GlobalException("Never supposed to be here!")
+            raise GlobalException("Unreachable order")
 
     @staticmethod
     def invoke(input: Image, order: int) -> list[float]:

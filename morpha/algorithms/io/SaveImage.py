@@ -48,7 +48,7 @@ class SaveImage(Algorithm):
             if channels > 4:
                 raise GlobalException("8-bit files hold at most four channels")
         elif channels != 1:
-            raise GlobalException("only a ByteImage can be saved with several channels")
+            raise GlobalException("Only a ByteImage can be saved with several channels")
         elif isinstance(image, IntegerImage):
             fits = array.min() >= 0 and array.max() <= 65535
             if suffix not in (".png", *_TIFF) or not (fits or suffix in _TIFF):

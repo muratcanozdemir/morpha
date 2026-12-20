@@ -25,7 +25,7 @@ class EdgeBackForeRatioHistogram(Algorithm):
 
     def execute(self) -> None:
         if self.input.getCDim() != 1:
-            raise GlobalException("Sorry, only grayscale images for now...")
+            raise GlobalException("Only grayscale images are supported")
         requireAtLeast("bins", self.bins, 1)
         xdim = self.input.getXDim()
         ydim = self.input.getYDim()

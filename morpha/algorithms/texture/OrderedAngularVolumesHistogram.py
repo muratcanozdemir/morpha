@@ -26,7 +26,7 @@ class OrderedAngularVolumesHistogram(Algorithm):
     def execute(self) -> None:
         cdim = self.input.getCDim()
         if cdim != 1:
-            raise GlobalException("Sorry, only grayscale for now")
+            raise GlobalException("Only grayscale images are supported")
 
         self.output = [0.0] * self.howManyAngles
 
