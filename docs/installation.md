@@ -2,25 +2,19 @@
 
 Morpha needs Python 3.12+ and NumPy 2.0+.
 
-!!! warning "Not on PyPI"
-    The `morpha` project on PyPI is an unrelated tool. Do not `pip install morpha`.
+```sh
+pip install morpha
+```
 
-Install from GitHub. This compiles the extension, so it needs a
+Wheels cover Linux (x86_64, aarch64), macOS (arm64, x86_64) and Windows (x64),
+and need no Rust. Elsewhere, or to install the unreleased `main`, you need a
 [Rust toolchain](https://rustup.rs/):
 
 ```sh
 pip install "morpha @ git+https://github.com/muratcanozdemir/morpha"
 ```
 
-## From a release
-
-When a `v*` [release](https://github.com/muratcanozdemir/morpha/releases) exists, it carries an sdist and
-wheels for Linux (x86_64, aarch64), macOS (arm64, x86_64) and Windows (x64).
-Installing a wheel needs no Rust:
-
-```sh
-pip install morpha-<version>-cp312-abi3-<platform>.whl
-```
+Each [release](https://github.com/muratcanozdemir/morpha/releases) also carries the same sdist and wheels.
 
 ## Environment variables
 

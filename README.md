@@ -9,15 +9,17 @@ colour, shape, texture and statistics, with a few hot loops in Rust.
 
 Requires Python 3.12+ and NumPy 2.0+.
 
-The `morpha` project on PyPI is an unrelated tool, so do not `pip install morpha`.
-Install from GitHub, which needs a [Rust toolchain](https://rustup.rs/):
+```sh
+pip install morpha
+```
+
+Wheels cover Linux (x86_64, aarch64), macOS (arm64, x86_64) and Windows (x64),
+and need no Rust. Elsewhere, or to install the unreleased `main`, you need a
+[Rust toolchain](https://rustup.rs/):
 
 ```sh
 pip install "morpha @ git+https://github.com/muratcanozdemir/morpha"
 ```
-
-Each [release](https://github.com/muratcanozdemir/morpha/releases) also carries an sdist and wheels for Linux
-(x86_64, aarch64), macOS (arm64, x86_64) and Windows (x64).
 
 ## Quick start
 
@@ -76,7 +78,7 @@ fixed: a mismatch means the code changed behaviour.
 [release-please](https://github.com/googleapis/release-please) manages versions
 from [conventional commit](https://www.conventionalcommits.org/) messages on
 `main`. Merging its release PR tags `vX.Y.Z`, then builds, tests and attaches
-the wheels and sdist.
+the wheels and sdist to the GitHub release and publishes them to PyPI.
 
 ## Layout
 
@@ -89,5 +91,5 @@ docs/       documentation site
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Notices for code compiled into the extension are in
-[`THIRD_PARTY_NOTICES`](THIRD_PARTY_NOTICES).
+MIT, see [LICENSE](https://github.com/muratcanozdemir/morpha/blob/main/LICENSE). Notices for code compiled into the extension are in
+[`THIRD_PARTY_NOTICES`](https://github.com/muratcanozdemir/morpha/blob/main/THIRD_PARTY_NOTICES).

@@ -9,9 +9,10 @@ name: release-please
 # Merging that PR makes release-please tag vX.Y.Z and create the
 # GitHub release; the dist job then builds and re-verifies the platform
 # wheels and the sdist (python-wheels.yml, the same workflow python-ci
-# runs), and publish attaches them with checksums.
+# runs), publish attaches them to the release with checksums, and pypi
+# uploads them to PyPI with trusted publishing (no API token).
 #
-# workflow_dispatch with a tag re-runs only the publish job for an existing
+# workflow_dispatch with a tag re-runs the build and publish jobs for an existing
 # release (e.g. if publishing failed after the tag was created).
 
 on:
@@ -104,3 +105,27 @@ jobs:
 
       - name: Attach assets to the release
         run: gh release upload "$TAG" dist/*.whl dist/*.tar.gz dist/SHA256SUMS --clobber
+
+  # Trusted publishing: PyPI must list this repository, this workflow file
+  # (release-please.yml) and the `pypi` environment as a publisher for morpha.
+  pypi:
+    needs: [dist, publish]
+    if: always() && needs.publish.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    environment:
+      name: pypi
+      url: https://pypi.org/project/morpha/
+    steps:
+      # The same artifacts publish attached; nothing is rebuilt here.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: morpha-*
+          merge-multiple: true
+          path: dist
+
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          # Lets a re-run finish a partly completed upload.
+          skip-existing: true
