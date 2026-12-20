@@ -74,6 +74,32 @@ print(img.getXDim(), img.getYDim(), np.array_equal(img.to_numpy(), pixels))  # 4
 ```
 <!-- --8<-- [end:io] -->
 
+## Component trees
+
+`morpha.algorithms.hierarchy` builds max-trees, min-trees, trees of shapes,
+alpha- and omega-trees and hierarchical watersheds as one `ComponentTree`, with
+attributes to filter on and cuts to label.
+
+<!-- --8<-- [start:trees] -->
+```python
+import numpy as np
+from morpha import from_numpy
+from morpha.algorithms.hierarchy import AlphaTree, TreeOfShapes
+
+pixels = np.zeros((20, 20), dtype=np.uint8)
+pixels[2:12, 2:12] = 200  # a large square ...
+pixels[5:7, 5:7] = 0  # ... with a small hole
+pixels[15:17, 15:17] = 90  # and a small square
+image = from_numpy(pixels)
+
+tree = TreeOfShapes.invoke(image)  # bright and dark shapes alike
+large = tree.reconstruct(tree.area() >= 20).to_numpy()  # drop the small ones
+labels = AlphaTree.invoke(image).cut(0).to_numpy()  # flat zones
+
+print(large[5, 5], large[15, 15], labels.max() + 1)  # 200 0 4
+```
+<!-- --8<-- [end:trees] -->
+
 ## Develop
 
 Needs [uv](https://docs.astral.sh/uv/) and a Rust toolchain.
@@ -89,7 +115,7 @@ python3 scripts/gen_api_docs.py && uv run --group docs zensical serve
 `MORPHA_PURE_PYTHON=1` runs without the Rust extension;
 `MORPHA_REQUIRE_NATIVE=1` fails if it cannot be loaded.
 
-`tests/test_ground_truth_skimage.py` and `tests/test_ground_truth_higra.py`
+`tests/test_ground_truth_*.py`
 compare results with scikit-image, SciPy and Higra (skipped where these are not
 installed; `MORPHA_REQUIRE_GROUND_TRUTH=1` fails instead), and
 `tests/test_correctness.py` checks algorithms against their definitions. The
