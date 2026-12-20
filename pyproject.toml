@@ -9,7 +9,7 @@ name = "morpha"
 # Managed by release-please (release-please-config.json at the repo root):
 # its release PRs bump this, uv.lock's matching entry, and CHANGELOG.md
 # together. Don't edit by hand.
-version = "0.1.3"
+version = "0.2.0"
 description = "Image processing and mathematical morphology"
 readme = "README.md"
 requires-python = ">=3.12"
