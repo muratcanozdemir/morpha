@@ -53,6 +53,9 @@ class IntegerImage(Image):
     def newInstanceDims(self, xdim: int, ydim: int, cdim: int) -> Image:
         return IntegerImage(xdim, ydim, cdim)
 
+    def _values(self) -> np.ndarray:
+        return self._pixels.copy()
+
     # ------------------------------------------------------------------
     def fillDouble(self, p: float) -> None:
         self._pixels[:] = trunc_int32((p - 0.5) * 4294967295.0)

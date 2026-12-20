@@ -33,6 +33,9 @@ class BooleanImage(Image):
     def newInstanceDims(self, xdim: int, ydim: int, cdim: int) -> Image:
         return BooleanImage(xdim, ydim, cdim)
 
+    def _values(self) -> np.ndarray:
+        return self.getBooleanArray().copy()
+
     # ------------------------------------------------------------------
     def fillDouble(self, p: float) -> None:
         self._pixels[:] = p > 0.0

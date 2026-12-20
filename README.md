@@ -48,6 +48,32 @@ print(mask.getXYBoolean(8, 8), mask.getXYBoolean(16, 16))  # True False
 ```
 <!-- --8<-- [end:quickstart] -->
 
+## NumPy and image files
+
+`morpha.from_numpy` takes a `(height, width)` or `(height, width, channels)`
+array, and `to_numpy()` or `np.asarray` gives one back; both copy. Reading and
+writing PNG, JPEG, TIFF and other files needs Pillow:
+
+```sh
+pip install "morpha[io]"
+```
+
+<!-- --8<-- [start:io] -->
+```python
+import numpy as np
+from morpha import from_numpy
+from morpha.algorithms.io import LoadImage, SaveImage
+
+pixels = np.zeros((32, 48), dtype=np.uint8)  # 32 rows, 48 columns
+pixels[8:24, 8:40] = 200
+
+SaveImage.invoke(from_numpy(pixels), "square.png")
+img = LoadImage.invoke("square.png")  # ByteImage
+
+print(img.getXDim(), img.getYDim(), np.array_equal(img.to_numpy(), pixels))  # 48 32 True
+```
+<!-- --8<-- [end:io] -->
+
 ## Develop
 
 Needs [uv](https://docs.astral.sh/uv/) and a Rust toolchain.
