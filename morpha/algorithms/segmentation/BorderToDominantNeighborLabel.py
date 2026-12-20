@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._validate import requireLabels
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -21,6 +22,7 @@ class BorderToDominantNeighborLabel(Algorithm):
         xDim, yDim = self.labelImage.getXDim(), self.labelImage.getYDim()
         if self.labelImage.getCDim() != 1:
             raise GlobalException("The label image must be in grayscale...")
+        requireLabels(self.labelImage)
         self.outputImage = self.labelImage.newInstance(True)
         labels = self.labelImage.getIntArray().reshape(yDim, xDim)
         result = labels.copy()

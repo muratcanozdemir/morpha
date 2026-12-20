@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._validate import requireLabels
 from ...Image import Image
 
 
@@ -31,6 +32,7 @@ def isSingle(x: int, y: int, xdim: int, ydim: int, img: Image) -> bool:
 
 def isSingleArray(img: Image) -> np.ndarray:
     xdim, ydim = img.getXDim(), img.getYDim()
+    requireLabels(img)
     labels = img.getIntArray().reshape(ydim, xdim)
     hasSame = np.zeros((ydim, xdim), dtype=bool)
     for dy in (-1, 0, 1):
@@ -50,6 +52,7 @@ def isSingleArray(img: Image) -> np.ndarray:
 def labelFlatZones(img: Image) -> np.ndarray:
     """Label the 8-connected regions of equal value, from 0, as a ``[y][x]`` array."""
     xdim, ydim = img.getXDim(), img.getYDim()
+    requireLabels(img)
     values = img.getIntArray().reshape(ydim, xdim)
     zones = np.full((ydim, xdim), -1, dtype=np.int64)
     count = 0

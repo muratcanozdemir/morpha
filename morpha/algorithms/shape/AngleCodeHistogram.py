@@ -29,7 +29,10 @@ class AngleCodeHistogram(Algorithm):
         keys = points[::step]
         self.output = [0.0] * self.bins
         for i in range(len(keys)):
-            angle = Tools.getAngleABC(keys[i], keys[(i + 1) % len(keys)], keys[(i + 2) % len(keys)])
+            a, b, c = (keys[(i + k) % len(keys)] for k in range(3))
+            if (b.x, b.y) in ((a.x, a.y), (c.x, c.y)):
+                raise GlobalException("The contour is too short to measure angles on")
+            angle = Tools.getAngleABC(a, b, c)
             self.output[int((angle + 180) / 361.0 * self.bins)] += 1.0
         self.output = [v / max(len(keys), 1) for v in self.output]
 

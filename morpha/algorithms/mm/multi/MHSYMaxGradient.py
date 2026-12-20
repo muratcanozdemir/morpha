@@ -9,6 +9,7 @@ import numpy as np
 from ...._numerics import det_exp_arr
 from ....Algorithm import Algorithm
 from ....ByteImage import ByteImage
+from ....GlobalException import GlobalException
 from ....Image import Image
 from ....util.se import FlatSE
 from ..gray.GInternGradient import GInternGradient
@@ -31,6 +32,8 @@ class MHSYMaxGradient(Algorithm):
     def execute(self) -> None:
         self.xdim = self.input.getXDim()
         self.ydim = self.input.getYDim()
+        if self.input.getCDim() < 3:
+            raise GlobalException("Sorry, only HSY color images...")
 
         self.output = ByteImage(self.xdim, self.ydim, 1)
 

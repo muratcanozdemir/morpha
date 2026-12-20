@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from .....GlobalException import GlobalException
 from .....Algorithm import Algorithm
 from .....Image import Image
 from .....util.se import FloatingFlatSE
@@ -27,6 +28,8 @@ class FloatingCovariance(Algorithm):
         originalVolumes = [0.0] * cdim
         for c in range(cdim):
             originalVolumes[c] = Tools.volume(self.input, c)
+            if originalVolumes[c] == 0:
+                raise GlobalException("Empty shape: a channel has no foreground")
 
         for i in range(1, self.len + 1):
             se = FloatingFlatSE.circle((i - 1) * self.step + 1, ((i - 1) * self.step + 1) * 8)

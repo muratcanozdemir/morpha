@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._validate import requireQuantisedHSY
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -26,6 +27,7 @@ class HSY744Histogram(Algorithm):
             raise GlobalException("Where is my color input image ?")
 
         pixels = self.inputImage.getByteArray().reshape(ydim, xdim, cdim)
+        requireQuantisedHSY(pixels, (7, 4, 4), "NonUniformHSY744")
         hue = pixels[:, :, 0]
         sat = pixels[:, :, 1]
         lum = pixels[:, :, 2]

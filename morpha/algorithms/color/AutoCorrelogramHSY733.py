@@ -9,7 +9,9 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._validate import requireQuantisedHSY
 from ...Algorithm import Algorithm
+from ...GlobalException import GlobalException
 from ...Image import Image
 from ...util.se import FlatSE
 
@@ -25,10 +27,13 @@ class AutoCorrelogramHSY733(Algorithm):
     def execute(self) -> None:
         distances = [1, 3, 5, 7]
 
+        if self.input.getCDim() != 3:
+            raise GlobalException("Sorry, only color images for now...")
         xdim = self.input.getXDim()
         ydim = self.input.getYDim()
 
         pixels = self.input.getByteArray().reshape(ydim, xdim, 3)
+        requireQuantisedHSY(pixels, (7, 3, 3), "NonUniformHSY733")
         p0 = pixels[:, :, 0]
         p1 = pixels[:, :, 1]
         p2 = pixels[:, :, 2]

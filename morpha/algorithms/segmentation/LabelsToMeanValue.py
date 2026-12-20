@@ -5,6 +5,7 @@ from __future__ import annotations
 import numpy as np
 
 from ..._numerics import fdiv_arr
+from ..._validate import requireLabels
 from ...Algorithm import Algorithm
 from ...Image import Image
 
@@ -19,6 +20,7 @@ class LabelsToMeanValue(Algorithm):
         self.outputFields = "outputImage"
 
     def execute(self) -> None:
+        requireLabels(self.labelImage)
         self.outputImage = self.baseImage.newInstance(False)
 
         xDim = self.outputImage.getXDim()

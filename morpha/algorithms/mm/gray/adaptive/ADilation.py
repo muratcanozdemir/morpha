@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ....._validate import requireSEGrid
 from ....._numerics import DOUBLE_MAX_VALUE
 from .....Algorithm import Algorithm
 from .....GlobalException import GlobalException
@@ -24,6 +25,7 @@ class ADilation(Algorithm):
         self.cdim = 0
 
     def execute(self) -> None:
+        requireSEGrid(self.se, self.input)
         self.output = self.input.newInstance(False)
 
         self.xdim = self.output.getXDim()
