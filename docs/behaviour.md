@@ -20,3 +20,5 @@
 - The vectorial reconstructions, `MLambdaLeveling` and `PCA` raise on NaN.
 - Some normalised features are NaN when there is nothing to normalise by, such
   as for an all-black image.
+- Watershed, flat zones and component labelling are 8-connected by default;
+  pass `connectivity=4` to join only pixels that share an edge.

@@ -14,6 +14,7 @@ from .._constrained import hue_zones
 class AngularQFZ(Algorithm):
     def __init__(self):
         super().__init__()
+        self.connectivity = 8
         self.input: Image | None = None
         self.alpha: float | None = None
         self.omega: float | None = None
@@ -28,10 +29,12 @@ class AngularQFZ(Algorithm):
             raise GlobalException("Arguments out of range.")
         xdim, ydim = self.input.getXDim(), self.input.getYDim()
         hues = self.input.getDoubleArray().reshape(ydim, xdim)
-        labels, _ = hue_zones(hues, self.alpha, self.omega)
+        labels, _ = hue_zones(hues, self.alpha, self.omega, self.connectivity)
         self.output = IntegerImage(xdim, ydim, 1)
         self.output.setIntArray(labels.ravel())
 
     @staticmethod
-    def invoke(img: Image, alpha: float, omega: float) -> Image:
-        return AngularQFZ().preprocess(img, alpha, omega)
+    def invoke(img: Image, alpha: float, omega: float, connectivity: int = 8) -> Image:
+        algorithm = AngularQFZ()
+        algorithm.connectivity = connectivity
+        return algorithm.preprocess(img, alpha, omega)

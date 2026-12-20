@@ -2,17 +2,18 @@
 
 from __future__ import annotations
 
+from ..._validate import neighbourhood
 from ..._numerics import Point
 from ...Algorithm import Algorithm
 from ...BooleanImage import BooleanImage
 from ...GlobalException import GlobalException
 from ...Image import Image
-from ...util.Tools import Tools
 
 
 class GrayConnectedComponents(Algorithm):
     def __init__(self):
         super().__init__()
+        self.connectivity = 8
         self.output: list[list[Point]] | None = None
         self.input: Image | None = None
         self.xdim = 0
@@ -25,6 +26,7 @@ class GrayConnectedComponents(Algorithm):
         self.outputFields = "output"
 
     def execute(self) -> None:
+        neighbourhood(self.connectivity)
         cdim = self.input.getCDim()
         if cdim != 1:
             raise GlobalException("Sorry, only mono-channel images for now...")
@@ -65,7 +67,7 @@ class GrayConnectedComponents(Algorithm):
 
             self._temp2.setXYBoolean(x, y, True)
 
-            for n in Tools.N:
+            for n in neighbourhood(self.connectivity):
                 _x = x + n.x
                 _y = y + n.y
                 if _x >= 0 and _x < self.xdim and _y >= 0 and _y < self.ydim:
@@ -84,5 +86,7 @@ class GrayConnectedComponents(Algorithm):
         return pixels
 
     @staticmethod
-    def invoke(img: Image) -> list[list[Point]]:
-        return GrayConnectedComponents().preprocess(img)
+    def invoke(img: Image, connectivity: int = 8) -> list[list[Point]]:
+        algorithm = GrayConnectedComponents()
+        algorithm.connectivity = connectivity
+        return algorithm.preprocess(img)

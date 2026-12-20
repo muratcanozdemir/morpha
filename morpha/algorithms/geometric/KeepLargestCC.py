@@ -4,30 +4,27 @@ from __future__ import annotations
 
 from collections import deque
 
+from ..._validate import neighbourhood
 from ..._numerics import Point
 from ...Algorithm import Algorithm
 from ...BooleanImage import BooleanImage
 from ...GlobalException import GlobalException
 from ...Image import Image
 
-_N = [
-    Point(1, 0), Point(0, 1), Point(-1, 0), Point(0, -1),
-    Point(1, 1), Point(-1, -1), Point(-1, 1), Point(1, -1),
-]  # fmt: skip
-
 
 class KeepLargestCC(Algorithm):
     def __init__(self):
         super().__init__()
+        self.connectivity = 8
         self.output: Image | None = None
         self.input: Image | None = None
         self.temp: Image | None = None
         self.fifo: deque | None = None
-        self.N = _N
         self.inputFields = "input"
         self.outputFields = "output"
 
     def execute(self) -> None:
+        neighbourhood(self.connectivity)
         cdim = self.input.getCDim()
         xdim = self.input.getXDim()
         ydim = self.input.getYDim()
@@ -65,9 +62,9 @@ class KeepLargestCC(Algorithm):
                             mask.setXYBoolean(p.x, p.y, True)
                             newCC.append(p)
 
-                            for i in range(len(self.N)):
-                                _x = p.x + self.N[i].x
-                                _y = p.y + self.N[i].y
+                            for n in neighbourhood(self.connectivity):
+                                _x = p.x + n.x
+                                _y = p.y + n.y
                                 if _x >= 0 and _x < xdim and _y >= 0 and _y < ydim:
                                     if self.input.getXYBoolean(_x, _y):
                                         if not self.temp.getXYBoolean(_x, _y):
@@ -95,5 +92,7 @@ class KeepLargestCC(Algorithm):
             self.output.setXYBoolean(p.x, p.y, True)
 
     @staticmethod
-    def invoke(image: Image) -> Image:
-        return KeepLargestCC().preprocess(image)
+    def invoke(image: Image, connectivity: int = 8) -> Image:
+        algorithm = KeepLargestCC()
+        algorithm.connectivity = connectivity
+        return algorithm.preprocess(image)

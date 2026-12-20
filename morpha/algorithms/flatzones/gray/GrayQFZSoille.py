@@ -8,5 +8,7 @@ from .GrayQFZ import GrayQFZ
 
 class GrayQFZSoille(GrayQFZ):
     @staticmethod
-    def invoke(img: Image, alpha, omega) -> Image:
-        return GrayQFZSoille().preprocess(img, alpha, omega)
+    def invoke(img: Image, alpha, omega, connectivity: int = 8) -> Image:
+        algorithm = GrayQFZSoille()
+        algorithm.connectivity = connectivity
+        return algorithm.preprocess(img, alpha, omega)

@@ -8,5 +8,7 @@ from .ColorQFZRGBMarginal import ColorQFZRGBMarginal
 
 class ColorQFZSoille(ColorQFZRGBMarginal):
     @staticmethod
-    def invoke(img: Image, alpha, omega) -> Image:
-        return ColorQFZSoille().preprocess(img, alpha, omega)
+    def invoke(img: Image, alpha, omega, connectivity: int = 8) -> Image:
+        algorithm = ColorQFZSoille()
+        algorithm.connectivity = connectivity
+        return algorithm.preprocess(img, alpha, omega)

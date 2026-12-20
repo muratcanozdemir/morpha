@@ -12,7 +12,7 @@ from collections import deque
 import numpy as np
 
 from ... import _accel
-from ..._validate import requireByteRange
+from ..._validate import neighbourhood, requireByteRange
 from ..._numerics import Point
 from ...Algorithm import Algorithm
 from ...Image import Image
@@ -27,6 +27,7 @@ INQUEUE = -1
 class Watershed(Algorithm):
     def __init__(self):
         super().__init__()
+        self.connectivity = 8
         self.input: Image | None = None
         self.output: Image | None = None
         self.xDim = 0
@@ -40,6 +41,7 @@ class Watershed(Algorithm):
         self.xDim = self.input.getXDim()
         self.yDim = self.input.getYDim()
         self.cDim = self.input.getCDim()
+        neighbourhood(self.connectivity)
 
         self.output = IntegerImage(self.xDim, self.yDim, self.cDim)
         self.output.fill(INIT)
@@ -47,7 +49,9 @@ class Watershed(Algorithm):
         for c in range(self.cDim):
             if native is not None:
                 levels = self.input.getByteArray()[c :: self.cDim].astype(np.uint8)
-                result = native.watershed_channel(levels.tobytes(), self.xDim, self.yDim, 8)
+                result = native.watershed_channel(
+                    levels.tobytes(), self.xDim, self.yDim, self.connectivity
+                )
                 self.output.getPixels()[c :: self.cDim] = np.frombuffer(result, dtype="<i4")
                 continue
 
@@ -78,7 +82,13 @@ class Watershed(Algorithm):
 
                     for j in range(yq - 1, yq + 2):
                         for k in range(x - 1, x + 2):
-                            if k >= 0 and k < self.xDim and j >= 0 and j < self.yDim:
+                            if (
+                                k >= 0
+                                and k < self.xDim
+                                and j >= 0
+                                and j < self.yDim
+                                and self._adjacent(k - x, j - yq)
+                            ):
                                 if (j != yq or k != x) and self.output.getXYCInt(k, j, c) > 0:
                                     if self.output.getXYCInt(x, yq, c) == INQUEUE or (
                                         self.output.getXYCInt(x, yq, c) == WSHED and flag
@@ -127,10 +137,15 @@ class Watershed(Algorithm):
                                         and m >= 0
                                         and m < self.yDim
                                         and (k != x or m != y)
+                                        and self._adjacent(k - x, m - y)
                                         and self.output.getXYCInt(k, m, c) == MASK
                                     ):
                                         fifo.append(Point(k, m))
                                         self.output.setXYCInt(k, m, c, currentLabel)
+
+    def _adjacent(self, dx: int, dy: int) -> bool:
+        """Whether an offset within the 3x3 window is in the neighbourhood."""
+        return self.connectivity == 8 or dx == 0 or dy == 0
 
     def _calculateInputPixelDistro(self, c: int) -> list[list[Point]]:
         distro: list[list[Point]] = [[] for _ in range(256)]
@@ -142,11 +157,19 @@ class Watershed(Algorithm):
     def _areThereLabelledNeighbours(self, x: int, y: int, c: int) -> bool:
         for j in range(y - 1, y + 2):
             for i in range(x - 1, x + 2):
-                if i >= 0 and i < self.xDim and j >= 0 and j < self.yDim:
+                if (
+                    i >= 0
+                    and i < self.xDim
+                    and j >= 0
+                    and j < self.yDim
+                    and self._adjacent(i - x, j - y)
+                ):
                     if (i != x or j != y) and self.output.getXYCInt(i, j, c) >= 0:
                         return True
         return False
 
     @staticmethod
-    def invoke(input: Image) -> Image:
-        return Watershed().preprocess(input)
+    def invoke(input: Image, connectivity: int = 8) -> Image:
+        algorithm = Watershed()
+        algorithm.connectivity = connectivity
+        return algorithm.preprocess(input)

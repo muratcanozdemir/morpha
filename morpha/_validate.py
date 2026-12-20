@@ -57,6 +57,15 @@ def requireSameDimensions(img: Image, other: Image) -> None:
         raise GlobalException("The arguments must be of the same dimensions!")
 
 
+def neighbourhood(connectivity: int) -> list:
+    """The offsets to the 4 or 8 neighbours of a pixel."""
+    from .util.Tools import Tools
+
+    if connectivity not in (4, 8):
+        raise GlobalException(f"connectivity must be 4 or 8, got {connectivity}")
+    return Tools.N[:connectivity]
+
+
 def requireAtLeast(name: str, value: int, minimum: int) -> None:
     """Raise unless ``value >= minimum``."""
     if value < minimum:
