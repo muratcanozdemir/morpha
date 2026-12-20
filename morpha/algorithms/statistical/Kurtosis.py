@@ -23,7 +23,7 @@ class Kurtosis(Algorithm):
     def execute(self) -> None:
         cdim = self.input.getCDim()
         if cdim != 1:
-            raise GlobalException("Sorry, only grayscale images for now...")
+            raise GlobalException("Only grayscale images are supported")
 
         mean = Mean.invoke(self.input)
 

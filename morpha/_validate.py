@@ -73,7 +73,7 @@ def requireSEGrid(se: object, img: Image) -> None:
 def requireSameDimensions(img: Image, other: Image) -> None:
     """Raise unless both images have the same width, height and number of channels."""
     if not img.hasSameDimensionsAs(other):
-        raise GlobalException("The arguments must be of the same dimensions!")
+        raise GlobalException("The arguments must have the same dimensions")
 
 
 def neighbourhood(connectivity: int) -> list:

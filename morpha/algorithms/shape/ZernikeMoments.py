@@ -27,7 +27,7 @@ class ZernikeMoments(Algorithm):
 
     def execute(self) -> None:
         if self.input.getCDim() != 1:
-            raise GlobalException("Sorry, only grayscale images for now...")
+            raise GlobalException("Only grayscale images are supported")
         self.output = [ZernikeMoment.invoke(self.input, n, m) for n, m in ORDERS]
 
     @staticmethod

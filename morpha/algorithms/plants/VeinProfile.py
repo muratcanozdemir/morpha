@@ -32,7 +32,7 @@ class VeinProfile(Algorithm):
 
     def execute(self) -> None:
         if self.input.getCDim() != 1:
-            raise GlobalException("Sorry, only mono-channel images for now...")
+            raise GlobalException("Only single-channel images are supported")
 
         mask = Threshold.invoke(self.input, 0.00392156862745098)
 

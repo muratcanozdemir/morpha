@@ -27,7 +27,7 @@ class Dispersion(Algorithm):
         xdim = self.input.getXDim()
         ydim = self.input.getYDim()
         if cdim != 1:
-            raise GlobalException("Sorry, only grayscale images for now...")
+            raise GlobalException("Only grayscale images are supported")
 
         self.input = KeepLargestCC.invoke(self.input)
         self.input = BFillHole.invoke(self.input)

@@ -22,7 +22,7 @@ class VarianceOfDistanceToCentroid(Algorithm):
 
     def execute(self) -> None:
         if self.input.getCDim() != 1:
-            raise GlobalException("Sorry, only grayscale images for now...")
+            raise GlobalException("Only grayscale images are supported")
         ydim = self.input.getYDim()
         xdim = self.input.getXDim()
 

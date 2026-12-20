@@ -19,7 +19,7 @@ class WidthFactor(Algorithm):
 
     def execute(self) -> None:
         if self.input.getCDim() != 1:
-            raise GlobalException("Sorry, only grayscale images for now...")
+            raise GlobalException("Only grayscale images are supported")
         _, _, left, right = booleanBBox(self.input)
         self.output = []
         for band in bands(self.input, self.slides):

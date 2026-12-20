@@ -20,7 +20,7 @@ class Normalize(Algorithm):
 
     def execute(self) -> None:
         if self.input.getCDim() != 1:
-            raise GlobalException("Sorry, only grayscale images for now...")
+            raise GlobalException("Only grayscale images are supported")
         self.output = DoubleImage(self.input, True)
         values = self.input.getDoubleArray()
         deviation = float(values.std())

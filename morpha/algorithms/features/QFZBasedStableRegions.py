@@ -33,7 +33,7 @@ class QFZBasedStableRegions(Algorithm):
         self.xdim = self.input.getXDim()
         self.ydim = self.input.getYDim()
         if self.cdim != 1:
-            raise GlobalException("Sorry, only grayscale images for now...")
+            raise GlobalException("Only grayscale images are supported")
 
         scales = [
             GrayQFZSoille.invoke(self.input, i * 10, i * 10) for i in range(1, _SCALE_COUNT + 1)

@@ -25,7 +25,7 @@ class RGB64Histogram(Algorithm):
         ydim = self.inputImage.getYDim()
         cdim = self.inputImage.getCDim()
         if cdim != 3:
-            raise GlobalException("Only color images please !")
+            raise GlobalException("Only color images are supported")
 
         pixels = self.inputImage.getByteArray().reshape(ydim, xdim, cdim)
         r = pixels[:, :, 0] // 64

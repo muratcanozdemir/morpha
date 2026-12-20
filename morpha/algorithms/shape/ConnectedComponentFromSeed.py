@@ -29,7 +29,7 @@ class ConnectedComponentFromSeed(Algorithm):
     def execute(self) -> None:
         neighbourhood(self.connectivity)
         if self.input.getCDim() != 1:
-            raise GlobalException("Sorry, only mono-channel images for now...")
+            raise GlobalException("Only single-channel images are supported")
         self.xdim = self.input.getXDim()
         self.ydim = self.input.getYDim()
         if not (0 <= self.seed.x < self.xdim and 0 <= self.seed.y < self.ydim):

@@ -28,7 +28,7 @@ class AutoCorrelogramHSY733(Algorithm):
         distances = [1, 3, 5, 7]
 
         if self.input.getCDim() != 3:
-            raise GlobalException("Sorry, only color images for now...")
+            raise GlobalException("Only color images are supported")
         xdim = self.input.getXDim()
         ydim = self.input.getYDim()
 

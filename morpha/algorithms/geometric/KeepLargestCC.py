@@ -29,7 +29,7 @@ class KeepLargestCC(Algorithm):
         xdim = self.input.getXDim()
         ydim = self.input.getYDim()
         if cdim != 1:
-            raise GlobalException("Only mono-channel images for now...")
+            raise GlobalException("Only single-channel images are supported")
 
         self.output = BooleanImage(self.input, False)
         self.output.fill(False)

@@ -24,7 +24,7 @@ class AngularQFZ(Algorithm):
 
     def execute(self) -> None:
         if self.input.getCDim() != 1:
-            raise GlobalException("Only mono-channel angular images")
+            raise GlobalException("Only single-channel images are supported")
         if not (0.0 <= self.alpha <= 1.0 and 0.0 <= self.omega <= 1.0):
             raise GlobalException("Arguments out of range.")
         xdim, ydim = self.input.getXDim(), self.input.getYDim()

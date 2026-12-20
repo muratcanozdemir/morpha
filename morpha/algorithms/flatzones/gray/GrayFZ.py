@@ -32,7 +32,7 @@ class GrayFZ(Algorithm):
         self.ydim = self.input.getYDim()
 
         if self.input.getCDim() != 1:
-            raise GlobalException("This implementation is only for grayscale images.")
+            raise GlobalException("Only grayscale images are supported")
 
         self.output = IntegerImage(self.xdim, self.ydim, 1)
         self.output.fill(0)

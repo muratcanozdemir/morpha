@@ -11,7 +11,7 @@ from ...Image import Image
 def pixel_array(image: Image, mono: bool) -> np.ndarray:
     """``(height, width[, channels])`` pixel values."""
     if mono and image.getCDim() != 1:
-        raise GlobalException("Mono-channel images only!")
+        raise GlobalException("Only single-channel images are supported")
     values = image.to_numpy()
     if values.size == 0:
         raise GlobalException("Empty image")

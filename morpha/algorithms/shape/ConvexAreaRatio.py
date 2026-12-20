@@ -22,7 +22,7 @@ class ConvexAreaRatio(Algorithm):
 
     def execute(self) -> None:
         if self.input.getCDim() != 1:
-            raise GlobalException("Sorry, only grayscale images for now...")
+            raise GlobalException("Only grayscale images are supported")
         area = float(np.count_nonzero(self.input.getBooleanArray()))
         hull = float(np.count_nonzero(ConvexHull.invoke(self.input, True).getBooleanArray()))
         self.output = fdiv(hull - area, hull)

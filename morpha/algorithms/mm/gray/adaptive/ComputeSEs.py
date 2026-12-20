@@ -46,7 +46,7 @@ class ComputeSEs(Algorithm):
         self._tmpImg.fill(0)
 
         if self.cdim != 1:
-            raise GlobalException("Cannot handle non grayscale images yet...")
+            raise GlobalException("Only grayscale images are supported")
 
         self.output = [[None] * self.ydim for _ in range(self.xdim)]
         if self._executeNative():

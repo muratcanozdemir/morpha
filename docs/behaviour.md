@@ -20,7 +20,7 @@
 - `ConvexHull` draws the hull edges as digital lines, so it may include pixels
   that touch the exact hull from outside.
 - `DistanceTransform`, `FeatureTransform` and other byte-valued distances
-  saturate at 255.
+  saturate at 255; `EuclideanDistanceTransform` returns exact, uncapped doubles.
 - Erosion ignores samples outside the image. The morphological covariances
   (`MorphologicalCovariance`, its FFT and spatial forms and `FloatingCovariance`)
   count them as background, so that a covariance ratio is at most 1.

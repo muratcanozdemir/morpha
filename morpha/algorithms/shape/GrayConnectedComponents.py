@@ -29,7 +29,7 @@ class GrayConnectedComponents(Algorithm):
         neighbourhood(self.connectivity)
         cdim = self.input.getCDim()
         if cdim != 1:
-            raise GlobalException("Sorry, only mono-channel images for now...")
+            raise GlobalException("Only single-channel images are supported")
         self.xdim = self.input.getXDim()
         self.ydim = self.input.getYDim()
 

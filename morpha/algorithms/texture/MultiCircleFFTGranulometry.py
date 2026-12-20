@@ -31,7 +31,7 @@ class MultiCircleFFTGranulometry(Algorithm):
         size = self.len * self.howManyCircles * 2
         self.output = [0.0] * size
         if cdim != 1:
-            raise GlobalException("Sorry, only grayscale for now")
+            raise GlobalException("Only grayscale images are supported")
 
         originalValues = [0.0] * self.howManyCircles
 

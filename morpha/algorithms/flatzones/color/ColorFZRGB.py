@@ -31,7 +31,7 @@ class ColorFZRGB(Algorithm):
         self.xdim = self.input.getXDim()
         self.ydim = self.input.getYDim()
         if self.input.getCDim() != 3:
-            raise GlobalException("This implementation is only for color images")
+            raise GlobalException("Only color images are supported")
 
         self.output = IntegerImage(self.xdim, self.ydim, 1)
         self.output.fill(0)

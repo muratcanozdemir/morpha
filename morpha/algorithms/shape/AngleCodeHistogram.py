@@ -23,7 +23,7 @@ class AngleCodeHistogram(Algorithm):
 
     def execute(self) -> None:
         if self.input.getCDim() != 1:
-            raise GlobalException("Sorry, only mono-channel images for now...")
+            raise GlobalException("Only single-channel images are supported")
         requireAtLeast("bins", self.bins, 1)
         points = [Point(x, y) for x, y in boundary(self.input)]
         wanted = int(self.fractionOfPerimeter * len(points))

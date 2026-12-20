@@ -22,7 +22,7 @@ class ColorQFZRGBMarginal(Algorithm):
 
     def execute(self) -> None:
         if self.input.getCDim() != 3:
-            raise GlobalException("Only color images")
+            raise GlobalException("Only color images are supported")
         if not (0 <= self.alpha <= 255 and 0 <= self.omega <= 255):
             raise GlobalException("Arguments out of range.")
         xdim, ydim = self.input.getXDim(), self.input.getYDim()

@@ -27,7 +27,7 @@ class MeanShift(Algorithm):
 
     def execute(self) -> None:
         if self.input.getCDim() != 3:
-            raise GlobalException("Sorry, only color images are accepted !")
+            raise GlobalException("Only color images are supported")
         if self.band <= 0.0:
             raise GlobalException("The bandwidth must be positive")
         xdim, ydim = self.input.getXDim(), self.input.getYDim()

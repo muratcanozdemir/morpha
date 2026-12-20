@@ -40,7 +40,7 @@ class Seg2Image(Algorithm):
 
                 self.output.fill(0)
 
-                cnt = 0
+                covered = [False] * (width * height)
                 for line in file:
                     line = line.rstrip("\n").rstrip("\r")
                     tags = line.split()
@@ -57,14 +57,14 @@ class Seg2Image(Algorithm):
 
                     for x in range(col1, col2 + 1):
                         self.output.setXYInt(x, row, segmentId)
-                        cnt += 1
+                        covered[x + width * row] = True
 
-                if cnt != width * height:
-                    raise GlobalException("Missing pixel value(s)!")
+                if not all(covered):
+                    raise GlobalException("The runs do not cover every pixel")
         except GlobalException:
             raise
         except Exception as e:
-            raise GlobalException("Something wrong has happened...") from e
+            raise GlobalException("Malformed segmentation file") from e
 
     @staticmethod
     def invoke(path: str) -> Image:

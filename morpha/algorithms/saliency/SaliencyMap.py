@@ -32,7 +32,7 @@ class SaliencyMap(Algorithm):
 
     def execute(self) -> None:
         if self.input.getCDim() != 3:
-            raise GlobalException("Sorry, only color images are accepted !")
+            raise GlobalException("Only color images are supported")
         xdim, ydim = self.input.getXDim(), self.input.getYDim()
         lab = XYZ2LAB.scaleToByte(XYZ2LAB.invoke(RGB2XYZ.invoke(self.input)))
         pixels = lab.getDoubleArray().reshape(ydim, xdim, 3)

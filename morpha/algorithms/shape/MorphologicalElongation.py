@@ -26,7 +26,7 @@ class MorphologicalElongation(Algorithm):
     def execute(self) -> None:
         cdim = self.input.getCDim()
         if cdim != 1:
-            raise GlobalException("Sorry, only grayscale images for now...")
+            raise GlobalException("Only grayscale images are supported")
 
         tmp = self.input.newInstance(True)
 

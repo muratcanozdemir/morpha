@@ -25,7 +25,7 @@ class ImageCentroid(Algorithm):
         ydim = self.input.getYDim()
 
         if cdim != 1:
-            raise GlobalException("Sorry, only mono-channel for now...")
+            raise GlobalException("Only single-channel images are supported")
 
         img = self.input.getDoubleArray().reshape(ydim, xdim).T  # [x][y]
         xIdx = np.arange(xdim, dtype=np.float64)[:, None]

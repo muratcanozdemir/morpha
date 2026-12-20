@@ -24,7 +24,7 @@ class MultiScaleCCCount(Algorithm):
 
     def execute(self) -> None:
         if self.input.getCDim() != 1:
-            raise GlobalException("Sorry, only mono-channel images for now...")
+            raise GlobalException("Only single-channel images are supported")
 
         requireAtLeast("length", self.length, 1)
         self.output = [0.0] * self.length
