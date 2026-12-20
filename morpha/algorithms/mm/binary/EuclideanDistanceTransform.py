@@ -36,29 +36,38 @@ class EuclideanDistanceTransform(Algorithm):
     def _squaredDistance(mask: np.ndarray) -> np.ndarray:
         # A frame of false pixels stands for the outside, and keeps every distance finite.
         padded = np.pad(mask, 1, constant_values=False)
-        ydim, xdim = padded.shape
-        # Distance to the nearest false pixel in the same column, by two sweeps over the rows.
-        column = np.where(padded, ydim + xdim, 0).astype(np.int64)
-        for y in range(1, ydim):
-            column[y] = np.minimum(column[y], column[y - 1] + 1)
-        for y in range(ydim - 2, -1, -1):
-            column[y] = np.minimum(column[y], column[y + 1] + 1)
-        # Along each row, the nearest false pixel is the best of the column distances at
-        # horizontal offset d, plus d. A larger offset than the best distance so far cannot
-        # help, so the loop stops there.
-        # int32 holds every squared distance of an image up to 32767 pixels on a side.
-        dtype = np.int32 if max(ydim, xdim) < 32768 else np.int64
-        best = (column * column).astype(dtype)
-        squared = best.copy()
-        candidate = np.empty_like(best)
-        d = 1
-        while d < xdim and d * d < best.max():
-            np.add(squared, d * d, out=candidate)
-            np.minimum(best[:, d:], candidate[:, :-d], out=best[:, d:])
-            np.minimum(best[:, :-d], candidate[:, d:], out=best[:, :-d])
-            d += 1
-        return best[1:-1, 1:-1].astype(np.float64)
+        return _squaredDistanceToSources(~padded)[1:-1, 1:-1]
 
     @staticmethod
     def invoke(image: Image) -> Image:
         return EuclideanDistanceTransform().preprocess(image)
+
+
+def _squaredDistanceToSources(sources: np.ndarray) -> np.ndarray:
+    """Squared distance from every pixel to the nearest ``True`` pixel of ``sources``.
+
+    At least one pixel must be a source; the result is ``float64``.
+    """
+    ydim, xdim = sources.shape
+    far = ydim + xdim
+    # Distance to the nearest source in the same column, by two sweeps over the rows.
+    column = np.where(sources, 0, far).astype(np.int64)
+    for y in range(1, ydim):
+        column[y] = np.minimum(column[y], column[y - 1] + 1)
+    for y in range(ydim - 2, -1, -1):
+        column[y] = np.minimum(column[y], column[y + 1] + 1)
+    # Along each row, the nearest source is the best of the column distances at
+    # horizontal offset d, plus d. A larger offset than the best distance so far cannot
+    # help, so the loop stops there.
+    # int32 holds every squared distance while (ydim + xdim) ** 2 < 2 ** 31.
+    dtype = np.int32 if far < 46341 else np.int64
+    best = (column * column).astype(dtype)
+    squared = best.copy()
+    candidate = np.empty_like(best)
+    d = 1
+    while d < xdim and d * d < best.max():
+        np.add(squared, d * d, out=candidate)
+        np.minimum(best[:, d:], candidate[:, :-d], out=best[:, d:])
+        np.minimum(best[:, :-d], candidate[:, d:], out=best[:, :-d])
+        d += 1
+    return best.astype(np.float64)

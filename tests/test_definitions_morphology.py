@@ -366,6 +366,35 @@ def test_euclidean_distance_transform_channels_and_empty():
     assert not doubles(binary.EuclideanDistanceTransform.invoke(mask_image(~np.ones_like(M)))).any()
 
 
+def test_signed_euclidean_distance_transform():
+    result = doubles(binary.SignedEuclideanDistanceTransform.invoke(mask_image(M)))
+    padded = np.pad(M, 1)
+    background = np.argwhere(~padded)
+    foreground = np.argwhere(M) + 1
+    expected = np.zeros(M.shape)
+    for y, x in np.ndindex(M.shape):
+        if M[y, x]:
+            expected[y, x] = np.sqrt(((background - (y + 1, x + 1)) ** 2).sum(axis=1).min())
+        else:
+            expected[y, x] = -np.sqrt(((foreground - (y + 1, x + 1)) ** 2).sum(axis=1).min())
+    np.testing.assert_allclose(result, expected, rtol=0, atol=1e-12)
+    assert (np.sign(result) == np.where(M, 1, -1)).all()
+
+
+def test_signed_euclidean_distance_transform_channels_and_empty():
+    both = np.stack([M, ~M], axis=-1)
+    img = BooleanImage(both.shape[1], both.shape[0], 2)
+    img.setBooleanArray(both.reshape(-1))
+    out = doubles(binary.SignedEuclideanDistanceTransform.invoke(img))
+    for c, mask in enumerate((M, ~M)):
+        np.testing.assert_array_equal(
+            out[:, :, c],
+            doubles(binary.SignedEuclideanDistanceTransform.invoke(mask_image(mask))),
+        )
+    with pytest.raises(GlobalException):
+        binary.SignedEuclideanDistanceTransform.invoke(mask_image(np.zeros_like(M)))
+
+
 def test_adaptive_operators():
     ses = adaptive.ComputeSEs.invoke(byte(F), 3)
     eroded = pixels(adaptive.AErosion.invoke(byte(F), ses))
