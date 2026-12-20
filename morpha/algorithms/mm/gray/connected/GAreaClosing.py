@@ -10,12 +10,13 @@ from __future__ import annotations
 from .....Algorithm import Algorithm
 from .....Image import Image
 from ....point.Inversion import Inversion
-from .GAreaOpening import GAreaOpening
+from .GAreaOpening import GAreaOpening, areaFilter
 
 
 class GAreaClosing(Algorithm):
     def __init__(self):
         super().__init__()
+        self.levels = 256
         self.input: Image | None = None
         self.area: int | None = None
         self.output: Image | None = None
@@ -23,8 +24,13 @@ class GAreaClosing(Algorithm):
         self.outputFields = "output"
 
     def execute(self) -> None:
+        if self.levels != 256:
+            self.output = areaFilter(self.input, self.area, self.levels, closing=True)
+            return
         self.output = Inversion.invoke(GAreaOpening.invoke(Inversion.invoke(self.input), self.area))
 
     @staticmethod
-    def invoke(image: Image, area: int) -> Image:
-        return GAreaClosing().preprocess(image, area)
+    def invoke(image: Image, area: int, levels: int = 256) -> Image:
+        algorithm = GAreaClosing()
+        algorithm.levels = levels
+        return algorithm.preprocess(image, area)
