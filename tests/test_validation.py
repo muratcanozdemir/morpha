@@ -231,3 +231,7 @@ def test_seg_file_with_blank_lines(tmp_path):
     path = tmp_path / "file.seg"
     path.write_text("width 2\nheight 1\ndata\n3 0 0 1\n\n")
     assert Seg2Image.invoke(str(path)).to_numpy().tolist() == [[3, 3]]
+
+
+def test_histogram_to_image_takes_an_array():
+    assert Histogram2Image.invoke(np.ones(256)).getXDim() == 256

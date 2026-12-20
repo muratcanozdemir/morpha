@@ -17,7 +17,7 @@ class Histogram2Image(Algorithm):
         self.outputFields = "output"
 
     def execute(self) -> None:
-        if not self.histo or len(self.histo) % 256:
+        if len(self.histo) == 0 or len(self.histo) % 256:
             raise GlobalException("Expected 256 bins per channel")
         cdim = len(self.histo) // 256
         height = 256
