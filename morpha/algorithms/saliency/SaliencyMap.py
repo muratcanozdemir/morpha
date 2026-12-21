@@ -17,7 +17,7 @@ from ...GlobalException import GlobalException
 from ...Image import Image
 from ..conversion.RGB2XYZ import RGB2XYZ
 from ..conversion.XYZ2LAB import XYZ2LAB
-from ..flatzones.color.ColorQFZSoille import ColorQFZSoille
+from ..flatzones.color.ColorQFZRGBMarginal import ColorQFZRGBMarginal
 
 
 class SaliencyMap(Algorithm):
@@ -53,7 +53,7 @@ class SaliencyMap(Algorithm):
         saliency = (total // len(sizes)).reshape(-1)
         # Average the saliency over each quasi-flat zone of the input.
         regions = (
-            ColorQFZSoille.invoke(self.input, self.alpha, self.alpha).getIntArray().reshape(-1)
+            ColorQFZRGBMarginal.invoke(self.input, self.alpha, self.alpha).getIntArray().reshape(-1)
         )
         _, regions = np.unique(regions, return_inverse=True)
         regions = regions.reshape(-1)

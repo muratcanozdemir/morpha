@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+
 from ..._numerics import Point
 from ..._validate import requireAtLeast
 from ...Algorithm import Algorithm
@@ -26,6 +28,8 @@ class AngleCodeHistogram(Algorithm):
             raise GlobalException("Only single-channel images are supported")
         requireAtLeast("bins", self.bins, 1)
         points = [Point(x, y) for x, y in boundary(self.input)]
+        if not math.isfinite(self.fractionOfPerimeter):
+            raise GlobalException("fractionOfPerimeter must be a finite number")
         wanted = int(self.fractionOfPerimeter * len(points))
         step = max(len(points) // wanted, 1) if wanted > 0 else len(points) + 1
         keys = points[::step]

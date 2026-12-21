@@ -55,7 +55,7 @@ Issues = "https://github.com/muratcanozdemir/morpha/issues"
 Changelog = "https://github.com/muratcanozdemir/morpha/blob/main/CHANGELOG.md"
 
 # Development-only tooling (PEP 735 dependency groups): not part of the
-# published package's metadata, unlike the old `[test]`/`[lint]` extras.
+# published package's metadata.
 # `uv sync` installs the `dev` group by default.
 [dependency-groups]
 test = [
@@ -64,7 +64,9 @@ test = [
     # Reference implementations for tests/test_ground_truth_*.py, which are
     # skipped where these have no wheels.
     "higra>=0.6.13; python_version < '3.15' and (platform_machine == 'x86_64' or platform_machine == 'AMD64' or platform_machine == 'arm64')",
+    "mahotas>=1.4.18; python_version < '3.15' and (platform_machine == 'x86_64' or platform_machine == 'AMD64' or platform_machine == 'arm64')",
     "pillow>=11; python_version < '3.15'",
+    "scikit-learn>=1.8; python_version < '3.15'",
     "scikit-image>=0.26; python_version < '3.15'",
     "scipy>=1.16; python_version < '3.15'",
 ]

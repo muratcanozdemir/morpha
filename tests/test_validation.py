@@ -23,7 +23,6 @@ from morpha.algorithms.mm.gray.connected.maxtree import MaxTree
 from morpha.algorithms.mm.multi.geo import MReconstructionByDilation
 from morpha.algorithms.segmentation import LabelsToMeanValue, OtsuThreshold, Seg2Image, Watershed
 from morpha.algorithms.linear.Gabor import Gabor
-from morpha.algorithms.linear.RotationInvariantGabor import RotationInvariantGabor
 from morpha.algorithms.mm.gray.GLambdaLeveling import GLambdaLeveling
 from morpha.algorithms.mm.gray.geo.FastGrayReconstruction import FastGrayReconstruction
 from morpha.algorithms.mm.multi.MLambdaLeveling import MLambdaLeveling
@@ -36,8 +35,10 @@ from morpha.algorithms.shape.AngleCodeHistogram import AngleCodeHistogram
 from morpha.algorithms.shape.EdgeBackForeRatioHistogram import EdgeBackForeRatioHistogram
 from morpha.algorithms.shape.FourierDescriptor import FourierDescriptor
 from morpha.algorithms.shape.MultiScaleCCCount import MultiScaleCCCount
+from morpha.algorithms.geometric.Rotation import Rotation
 from morpha.algorithms.statistical.ContrastRatio import ContrastRatio
 from morpha.algorithms.texture.CCBasedAreaProfile import CCBasedAreaProfile
+from morpha.algorithms.texture.OrientationHistogram import OrientationHistogram
 from morpha.algorithms.texture.ExtendedMorphologicalCovariance import (
     ExtendedMorphologicalCovariance,
 )
@@ -137,7 +138,6 @@ def test_second_image_must_have_the_same_dimensions(other):
         lambda i: ExtendedMorphologicalCovariance.invoke(i, 0),
         lambda i: Gabor.invoke(i, 0.0, [0.0], 0.0, 0.5, 1.0, 3, 3),
         lambda i: Gabor.invoke(i, 1.0, [0.0], 0.0, 0.5, 0.0, 3, 3),
-        lambda i: RotationInvariantGabor.invoke(i, 1.0, [0.0], 0.0, 0.5, 1.0, 0, 3),
         lambda i: i.getChannel(1),
         lambda i: i.getChannel(-1),
         lambda i: BorderToDominantNeighborLabel.invoke(i),
@@ -247,3 +247,22 @@ def test_seg_file_with_blank_lines(tmp_path):
 
 def test_histogram_to_image_takes_an_array():
     assert Histogram2Image.invoke(np.ones(256)).getXDim() == 256
+
+
+def test_non_finite_arguments_and_pixels_raise():
+    mask = ByteImage(9, 9)
+    mask.fill(255)
+    holed = DoubleImage(5, 5)
+    holed.fill(np.nan)
+    for call in (
+        lambda: Rotation.invoke(mask, float("nan"), Rotation.NEAREST_NEIGHBOR),
+        lambda: AngleCodeHistogram.invoke(mask, 4, float("nan")),
+        lambda: OrientationHistogram.invoke(holed, 4, 3),
+    ):
+        with pytest.raises(GlobalException):
+            call()
+
+
+def test_thresholding_a_colour_image_needs_one_channel_at_a_time():
+    with pytest.raises(GlobalException, match="single-channel"):
+        OtsuThreshold.invoke(from_numpy(np.zeros((3, 3, 3), np.uint8)))

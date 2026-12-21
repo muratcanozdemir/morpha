@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 from morpha import GlobalException, from_numpy
-from morpha.algorithms.flatzones.gray.GrayQFZSoille import GrayQFZSoille
+from morpha.algorithms.flatzones.gray.GrayQFZ import GrayQFZ
 from morpha.algorithms.hierarchy import (
     AlphaTree,
     ComponentTree,
@@ -103,7 +103,7 @@ def test_tree_of_shapes_is_self_dual():
 def test_omega_cut_matches_constrained_quasi_flat_zones(omega):
     f = random_image(6)
     ours = OmegaTree.invoke(from_numpy(f)).cut(omega).to_numpy()
-    theirs = GrayQFZSoille.invoke(from_numpy(f), omega, omega).to_numpy()
+    theirs = GrayQFZ.invoke(from_numpy(f), omega, omega).to_numpy()
     pairs = set(zip(ours.ravel().tolist(), theirs.ravel().tolist()))
     assert len(pairs) == len(np.unique(ours)) == len(np.unique(theirs))
 

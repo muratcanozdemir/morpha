@@ -38,6 +38,9 @@
 - Erosion ignores samples outside the image. The morphological covariances
   (`MorphologicalCovariance`, its FFT and spatial forms and `FloatingCovariance`)
   count them as background, so that a covariance ratio is at most 1.
+- `Resample` keeps the values of a `DoubleImage`. Bicubic overshoot is clipped to
+  [0, 1], or to the input's range where that reaches further.
+- `ToPolar` takes the nearest pixel.
 - Label images are single-channel `IntegerImage`s. `Watershed` and
   `MarkerBasedWatershed` label each channel of their input separately.
 - Histograms, max-tree filters and `Watershed` read pixels as bytes, so a

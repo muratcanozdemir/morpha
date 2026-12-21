@@ -21,7 +21,7 @@ class BorderToDominantNeighborLabel(Algorithm):
     def execute(self) -> None:
         xDim, yDim = self.labelImage.getXDim(), self.labelImage.getYDim()
         if self.labelImage.getCDim() != 1:
-            raise GlobalException("The label image must be in grayscale...")
+            raise GlobalException("Only single-channel label images are supported")
         requireLabels(self.labelImage)
         if not hasattr(self.labelImage, "setIntArray"):
             kind = type(self.labelImage).__name__

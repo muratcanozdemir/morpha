@@ -6,7 +6,6 @@ from .Gabor import Gabor
 from .Laplacian import Laplacian
 from .MeanFilter import MeanFilter
 from .Prewitt import Prewitt
-from .RotationInvariantGabor import RotationInvariantGabor
 from .Sobel import Sobel
 
 __all__ = [
@@ -16,6 +15,5 @@ __all__ = [
     "Laplacian",
     "MeanFilter",
     "Prewitt",
-    "RotationInvariantGabor",
     "Sobel",
 ]

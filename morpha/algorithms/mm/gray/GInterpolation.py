@@ -26,7 +26,7 @@ class GInterpolation(Algorithm):
             raise GlobalException("The arguments must have the same dimensions")
 
         if self.length < 0:
-            raise GlobalException("Invalid sequence length!")
+            raise GlobalException("The sequence length must not be negative")
 
         length = 2 * trunc_int32(det_pow(2.0, self.length)) + 1
 

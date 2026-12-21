@@ -24,7 +24,7 @@ class HSY733Histogram(Algorithm):
         ydim = self.inputImage.getYDim()
         cdim = self.inputImage.getCDim()
         if cdim != 3:
-            raise GlobalException("Where is my color input image ?")
+            raise GlobalException("Only color images are supported")
 
         pixels = self.inputImage.getByteArray().reshape(ydim, xdim, cdim)
         requireQuantisedHSY(pixels, (7, 3, 3), "NonUniformHSY733")

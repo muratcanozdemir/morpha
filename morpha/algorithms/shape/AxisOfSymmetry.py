@@ -14,7 +14,7 @@ from ...util.Tools import Tools
 class AxisOfSymmetry(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: Image | None = None
+        self.output: float | None = None
         self.input: Image | None = None
         self.inputFields = "input"
         self.outputFields = "output"
@@ -44,5 +44,5 @@ class AxisOfSymmetry(Algorithm):
         self.output = best
 
     @staticmethod
-    def invoke(img: Image) -> Image:
+    def invoke(img: Image) -> float:
         return AxisOfSymmetry().preprocess(img)

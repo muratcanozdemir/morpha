@@ -23,7 +23,7 @@ class SpatialMoment(Algorithm):
 
     def execute(self) -> None:
         if self.momentX + self.momentY < 2:
-            raise GlobalException("The sum of momentX and momentY must be >= 2 !")
+            raise GlobalException("momentX + momentY must be at least 2")
         cdim = self.input.getCDim()
 
         self.output = [0.0] * cdim

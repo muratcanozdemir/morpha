@@ -35,8 +35,9 @@ class Resample(Algorithm):
         xdim = self.input.getXDim()
         ydim = self.input.getYDim()
 
-        newXdim = trunc_int32(xdim * self.ratioX)
-        newYdim = trunc_int32(ydim * self.ratioY)
+        # Rounding noise is snapped before truncating: 100 * 0.29 is not quite 29.
+        newXdim = trunc_int32(round(xdim * self.ratioX, 9))
+        newYdim = trunc_int32(round(ydim * self.ratioY, 9))
 
         if newXdim < 1 or newYdim < 1:
             raise GlobalException("The ratios leave an empty image")
@@ -54,8 +55,8 @@ class Resample(Algorithm):
         img = self.input.getDoubleArray().reshape(ydim, xdim, cdim)
 
         if self.method == 0:
-            sx = trunc_int32_arr(srcX)
-            sy = trunc_int32_arr(srcY)
+            sx = trunc_int32_arr(np.round(srcX, 9))
+            sy = trunc_int32_arr(np.round(srcY, 9))
             result = img[sy, sx, :]
 
         elif self.method == 1:
@@ -137,8 +138,14 @@ class Resample(Algorithm):
             a2 = 0.5 * d0 + 0.5 * d2
             a3 = -0.1666666666666667 * d0 - 0.5 * d2 + 0.1666666666666667 * d3
             result = a0 + a1 * dyB + a2 * dy2B + a3 * dy3B
+            # Cubics overshoot: stay within [0, 1], or within the input's range where
+            # that reaches further.
+            result = np.clip(
+                result,
+                np.fmin.reduce(img, axis=None, initial=0.0),
+                np.fmax.reduce(img, axis=None, initial=1.0),
+            )
 
-        result = np.clip(result, 0.0, 1.0)
         self.output.setDoubleArray(result.reshape(-1))
 
     @staticmethod

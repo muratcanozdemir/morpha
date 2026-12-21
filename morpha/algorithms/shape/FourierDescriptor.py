@@ -26,8 +26,9 @@ class FourierDescriptor(Algorithm):
         requireAtLeast("coeffs", self.coeffs, 0)
         distances = centroidDistances(self.input, boundary(self.input))
         spectrum = np.abs(np.fft.fft(distances, norm="ortho")) if distances.size else distances
-        self.output = np.zeros(self.coeffs)
-        self.output[: min(self.coeffs, spectrum.size)] = spectrum[: self.coeffs]
+        padded = np.zeros(self.coeffs)
+        padded[: min(self.coeffs, spectrum.size)] = spectrum[: self.coeffs]
+        self.output = padded.tolist()
 
     @staticmethod
     def invoke(img: Image, coeffs: int) -> list[float]:

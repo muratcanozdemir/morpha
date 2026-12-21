@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._validate import requireNoNaN
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -28,6 +29,7 @@ class OrientationHistogram(Algorithm):
         if self.bins < 1:
             raise GlobalException("Invalid bin value")
 
+        requireNoNaN(self.input)
         self._xdim = self.input.getXDim()
         self._ydim = self.input.getYDim()
 

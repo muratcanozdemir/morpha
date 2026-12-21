@@ -51,8 +51,9 @@ class ToPolar(Algorithm):
         x = np.maximum(x, 0.0)
         y = np.maximum(y, 0.0)
 
-        xi = trunc_int32_arr(x)
-        yi = trunc_int32_arr(y)
+        # The nearest pixel. Rounding noise is snapped first: cos(270 degrees) is not quite 0.
+        xi = trunc_int32_arr(np.floor(np.round(x, 9) + 0.5))
+        yi = trunc_int32_arr(np.floor(np.round(y, 9) + 0.5))
 
         img = self.input.getDoubleArray().reshape(ydim, xdim, cdim)
         gathered = img[yi, xi, :]

@@ -32,6 +32,8 @@ class Rotation(Algorithm):
         cdim, xdim, ydim = self.input.getCDim(), self.input.getXDim(), self.input.getYDim()
         if self.interpolation not in (self.NEAREST_NEIGHBOR, self.BILINEAR):
             raise GlobalException("Unsupported interpolation type")
+        if not math.isfinite(self.theta):
+            raise GlobalException("The angle must be a finite number")
         theta = self.theta * math.pi / 180.0
         cos, sin = det_cos(theta), det_sin(theta)
         # The tolerance keeps rounding noise (cos 90 degrees = 6e-17) from adding a row.

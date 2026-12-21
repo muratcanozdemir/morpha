@@ -28,8 +28,9 @@ class HysteresisThreshold(Algorithm):
         pixels = self.input.getDoubleArray().reshape(ydim, xdim, cdim)
         result = np.zeros_like(pixels)
         for c in range(cdim):
-            weak = pixels[:, :, c] >= low
-            strong = pixels[:, :, c] >= high
+            # The tolerance of ``Threshold``: the byte k reads a hair below k / 255.
+            weak = pixels[:, :, c] - low >= -1.0e-8
+            strong = pixels[:, :, c] - high >= -1.0e-8
             stack = list(zip(*np.nonzero(strong)))
             kept = strong.copy()
             while stack:

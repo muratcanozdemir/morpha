@@ -140,9 +140,9 @@ The tests stand on their own: `tests/test_definitions_*.py` and
 definitions and the laws they must obey, `tests/test_correct_rounding.py` checks
 the elementary functions against high-precision references, and
 `tests/test_every_algorithm.py` runs every algorithm on every kind of image.
-`tests/test_ground_truth_*.py` compare results with scikit-image, SciPy and Higra
-(skipped where these are not installed; `MORPHA_REQUIRE_GROUND_TRUTH=1` fails
-instead).
+`tests/test_ground_truth_*.py` compare results with NumPy, SciPy, scikit-image,
+scikit-learn, Higra, mahotas and Pillow (skipped where these are not installed;
+`MORPHA_REQUIRE_GROUND_TRUTH=1` fails instead).
 
 ## Release
 

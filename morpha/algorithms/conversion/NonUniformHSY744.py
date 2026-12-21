@@ -23,7 +23,7 @@ class NonUniformHSY744(Algorithm):
         xdim = self.input.getXDim()
         ydim = self.input.getYDim()
         if cdim != 3:
-            raise GlobalException("The input image must have 3 channels!")
+            raise GlobalException("Only color images are supported")
 
         self.output = self.input.newInstance(True)
 

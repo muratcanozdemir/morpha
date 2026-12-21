@@ -25,7 +25,6 @@ from .GrayConnectedComponents2 import GrayConnectedComponents2
 from .MeanDistanceToCentroid import MeanDistanceToCentroid
 from .MorphologicalElongation import MorphologicalElongation
 from .MultiScaleCCCount import MultiScaleCCCount
-from .NormalizedWidthFactor import NormalizedWidthFactor
 from .Orientation import Orientation
 from .RegionalMomentsOfInertia import RegionalMomentsOfInertia
 from .RegionalMomentsOfInertia2 import RegionalMomentsOfInertia2
@@ -59,7 +58,6 @@ __all__ = [
     "MeanDistanceToCentroid",
     "MorphologicalElongation",
     "MultiScaleCCCount",
-    "NormalizedWidthFactor",
     "Orientation",
     "RegionalMomentsOfInertia",
     "RegionalMomentsOfInertia2",
