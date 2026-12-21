@@ -1,14 +1,36 @@
-"""``input - reconstruction(input - 1)``: non-zero on regional maxima."""
+"""One grey level (1/255) on the regional maxima, the plateaus with no higher neighbour, and 0
+elsewhere.
+"""
 
 from __future__ import annotations
 
+import numpy as np
+
 from .....Algorithm import Algorithm
+from .....DoubleImage import DoubleImage
 from .....Image import Image
-from ....arithmetic.Subtraction import Subtraction
-from ....arithmetic.SubtractionC import SubtractionC
 from .FastGrayReconstruction import CONNEXITY8, FastGrayReconstruction
 
 _BYTE_TO_DOUBLE = 0.00392156862745098
+
+
+def regionalMaxima(image: Image, values: np.ndarray) -> Image:
+    """An image like ``image`` with 1/255 where ``values`` (its doubles, or their negation)
+    belong to a regional maximum, and 0 elsewhere.
+
+    A reconstruction from the next double below each value regains every pixel that has a
+    path to a higher one, however small the difference.
+    """
+    shape = (image.getXDim(), image.getYDim(), image.getCDim())
+    mask = DoubleImage(*shape)
+    mask.setDoubleArray(values)
+    marker = DoubleImage(*shape)
+    marker.setDoubleArray(np.nextafter(values, -np.inf))
+    rebuilt = FastGrayReconstruction.invoke(marker, mask, CONNEXITY8, False)
+
+    output = image.newInstance(False)
+    output.setDoubleArray(np.where(values > rebuilt.getDoubleArray(), _BYTE_TO_DOUBLE, 0.0))
+    return output
 
 
 class GRegionalMaxima(Algorithm):
@@ -20,11 +42,7 @@ class GRegionalMaxima(Algorithm):
         self.outputFields = "output"
 
     def execute(self) -> None:
-        fMinusOne = SubtractionC.invoke(self.inputImage, _BYTE_TO_DOUBLE)
-
-        fMinusOne = FastGrayReconstruction.invoke(fMinusOne, self.inputImage, CONNEXITY8, False)
-
-        self.output = Subtraction.invoke(self.inputImage, fMinusOne)
+        self.output = regionalMaxima(self.inputImage, self.inputImage.getDoubleArray())
 
     @staticmethod
     def invoke(image: Image) -> Image:

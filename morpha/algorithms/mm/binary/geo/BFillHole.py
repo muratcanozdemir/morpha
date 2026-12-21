@@ -1,10 +1,11 @@
 from __future__ import annotations
 
+import numpy as np
+
 from .....Algorithm import Algorithm
 from .....BooleanImage import BooleanImage
 from .....Image import Image
 from .....util.se import FlatSE
-from ....point.Inversion import Inversion
 from .BReconstructionByDilation import BReconstructionByDilation
 
 
@@ -17,23 +18,18 @@ class BFillHole(Algorithm):
         self.outputFields = "output"
 
     def execute(self) -> None:
-        marker = BooleanImage(self.input, False)
+        ydim, xdim, cdim = self.input.getYDim(), self.input.getXDim(), self.input.getCDim()
+        background = BooleanImage(xdim, ydim, cdim)
+        background.setBooleanArray(~self.input.getBooleanArray())
 
-        xdim = marker.getXDim()
-        ydim = marker.getYDim()
-        cdim = marker.getCDim()
-        for c in range(cdim):
-            for x in range(xdim):
-                for y in range(ydim):
-                    onBorder = x == 0 or y == 0 or x == xdim - 1 or y == ydim - 1
-                    marker.setXYCBoolean(
-                        x, y, c, onBorder and not self.input.getXYCBoolean(x, y, c)
-                    )
+        border = np.ones((ydim, xdim, cdim), dtype=bool)
+        border[1:-1, 1:-1] = False
+        marker = BooleanImage(xdim, ydim, cdim)
+        marker.setBooleanArray(border.reshape(-1) & background.getBooleanArray())
 
-        self.output = BReconstructionByDilation.invoke(
-            marker, FlatSE.cross(3), Inversion.invoke(self.input)
-        )
-        self.output = Inversion.invoke(self.output)
+        outside = BReconstructionByDilation.invoke(marker, FlatSE.cross(3), background)
+        self.output = self.input.newInstance(False)
+        self.output.setBooleanArray(~outside.getBooleanArray())
 
     @staticmethod
     def invoke(image: Image) -> Image:

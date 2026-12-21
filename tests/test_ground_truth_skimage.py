@@ -434,7 +434,7 @@ def test_flip_rotation_centroid():
     mask = blobs()
     centre = ImageCentroid.invoke(mask_image(mask))
     y, x = measure.centroid(mask)
-    assert abs(centre.x - x) <= 1 and abs(centre.y - y) <= 1
+    assert (centre.x, centre.y) == pytest.approx((x, y))
 
 
 def test_convex_hull():

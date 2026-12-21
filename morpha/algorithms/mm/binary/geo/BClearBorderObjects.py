@@ -1,10 +1,11 @@
 from __future__ import annotations
 
+import numpy as np
+
 from .....Algorithm import Algorithm
 from .....BooleanImage import BooleanImage
 from .....Image import Image
 from .....util.se import FlatSE
-from ....arithmetic.Subtraction import Subtraction
 from .BReconstructionByDilation import BReconstructionByDilation
 
 
@@ -17,22 +18,17 @@ class BClearBorderObjects(Algorithm):
         self.outputFields = "output"
 
     def execute(self) -> None:
-        marker = BooleanImage(self.input, False)
+        ydim, xdim, cdim = self.input.getYDim(), self.input.getXDim(), self.input.getCDim()
+        objects = BooleanImage(self.input, True)
 
-        xdim = marker.getXDim()
-        ydim = marker.getYDim()
-        cdim = marker.getCDim()
-        for c in range(cdim):
-            for x in range(xdim):
-                for y in range(ydim):
-                    if x == 0 or y == 0 or x == xdim - 1 or y == ydim - 1:
-                        marker.setXYCBoolean(x, y, c, self.input.getXYCBoolean(x, y, c))
-                    else:
-                        marker.setXYCBoolean(x, y, c, False)
+        border = np.ones((ydim, xdim, cdim), dtype=bool)
+        border[1:-1, 1:-1] = False
+        marker = BooleanImage(xdim, ydim, cdim)
+        marker.setBooleanArray(border.reshape(-1) & objects.getBooleanArray())
 
-        self.output = BReconstructionByDilation.invoke(marker, FlatSE.square(3), self.input)
-
-        self.output = Subtraction.invoke(self.input, self.output)
+        touching = BReconstructionByDilation.invoke(marker, FlatSE.square(3), objects)
+        self.output = self.input.newInstance(False)
+        self.output.setBooleanArray(objects.getBooleanArray() & ~touching.getBooleanArray())
 
     @staticmethod
     def invoke(image: Image) -> Image:

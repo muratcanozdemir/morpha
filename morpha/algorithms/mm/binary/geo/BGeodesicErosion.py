@@ -18,7 +18,10 @@ class BGeodesicErosion(Algorithm):
         self.outputFields = "output"
 
     def execute(self) -> None:
-        self.output = Maximum.invoke(BErosion.invoke(self.input, self.se), self.mask)
+        # The mask is read as binary, like the input: a grey one would leave grey values.
+        mask = self.mask.newInstance(False)
+        mask.setBooleanArray(self.mask.getBooleanArray())
+        self.output = Maximum.invoke(BErosion.invoke(self.input, self.se), mask)
 
     @staticmethod
     def invoke(image: Image, se: FlatSE, mask: Image) -> Image:

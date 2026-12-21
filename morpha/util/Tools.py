@@ -7,6 +7,7 @@ import numpy as np
 
 from .._numerics import (
     Point,
+    Point2D,
     det_acos,
     det_atan2,
     det_cos,
@@ -378,7 +379,6 @@ class Tools:
         if img.getCDim() != 1:
             return None
 
-        cog = Point(0, 0)
         cx = 0.0
         cy = 0.0
 
@@ -390,10 +390,8 @@ class Tools:
                     cx += x * p
                     cy += y * p
 
-        # Volume is 0 for an all-zero image.
-        cog.x = trunc_int32(fdiv(cx, volume))
-        cog.y = trunc_int32(fdiv(cy, volume))
-        return cog
+        # Volume is 0 for an all-zero image: the centre is then NaN.
+        return Point2D(fdiv(cx, volume), fdiv(cy, volume))
 
     # ------------------------------------------------------------------
     @staticmethod

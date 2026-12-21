@@ -1,10 +1,12 @@
-"""Intensity-weighted centroid of a mono-channel image."""
+"""Intensity-weighted centroid of a mono-channel image, as a ``Point2D``: it usually falls
+between pixels.
+"""
 
 from __future__ import annotations
 
 import numpy as np
 
-from ..._numerics import Point, trunc_int32
+from ..._numerics import Point2D
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -14,7 +16,7 @@ from ...util.Tools import Tools
 class ImageCentroid(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: Point | None = None
+        self.output: Point2D | None = None
         self.input: Image | None = None
         self.inputFields = "input"
         self.outputFields = "output"
@@ -41,8 +43,8 @@ class ImageCentroid(Algorithm):
         if volume == 0:
             raise GlobalException("Empty shape: the image has no foreground")
 
-        self.output = Point(trunc_int32(x_c / volume), trunc_int32(y_c / volume))
+        self.output = Point2D(x_c / volume, y_c / volume)
 
     @staticmethod
-    def invoke(image: Image) -> Point:
+    def invoke(image: Image) -> Point2D:
         return ImageCentroid().preprocess(image)

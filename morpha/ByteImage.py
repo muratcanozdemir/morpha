@@ -6,7 +6,15 @@ from __future__ import annotations
 
 import numpy as np
 
-from ._numerics import round_half_up, round_half_up_arr, shl32, shr32, wrap_int8, wrap_int8_arr
+from ._numerics import (
+    byte_to_level,
+    level_to_byte,
+    round_half_up,
+    round_half_up_arr,
+    wrap_int8,
+    wrap_int8_arr,
+    wrap_int32,
+)
 from .Image import Image
 
 
@@ -73,10 +81,10 @@ class ByteImage(Image):
         self._pixels[i] = wrap_int8(p + -128)
 
     def getInt(self, i: int) -> int:
-        return shl32(int(self._pixels[i]), 24)
+        return byte_to_level(self.getByte(i))
 
     def setInt(self, i: int, p: int) -> None:
-        self._pixels[i] = wrap_int8(shr32(p, 24))
+        self._pixels[i] = level_to_byte(wrap_int32(p)) - 128
 
     def getDouble(self, i: int) -> float:
         return 0.00392156862745098 * (int(self._pixels[i]) - -128)

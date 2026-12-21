@@ -14,6 +14,13 @@ LONG_MAX = 2**63 - 1
 DOUBLE_MAX_VALUE = 1.7976931348623157e308
 
 
+def round_offset(a: float) -> int:
+    """Round a finite offset half away from zero, so that opposite offsets round alike. The
+    tolerance absorbs the error of cosines such as ``cos(pi / 3) = 0.5000000000000001``.
+    """
+    return int(math.copysign(math.floor(abs(a) + 0.5 + 1.0e-9), a))
+
+
 def round_half_up(a: float) -> int:
     """Round half toward +infinity."""
     if a != a:  # NaN
@@ -492,6 +499,8 @@ class Point:
 
 
 __all__ = [
+    "byte_to_level",
+    "level_to_byte",
     "DOUBLE_MAX_VALUE",
     "INT_MAX",
     "INT_MIN",
@@ -574,6 +583,20 @@ class Point2D:
 
 # An integer level holds a double: the smallest int32 is 0.0 and the largest 1.0.
 _LEVEL_STEPS = 4294967295.0
+
+# int32 levels per grey level: 255 * 0x01010101 == 2**32 - 1, so byte b and the double b / 255
+# stand for the same int32 level.
+_BYTE_STEP = 0x01010101
+
+
+def byte_to_level(b):
+    """The int32 level of a byte (scalar or int64 array), taken modulo 256."""
+    return (b & 255) * _BYTE_STEP + INT_MIN
+
+
+def level_to_byte(v):
+    """The nearest byte of an int32 level (scalar or int64 array)."""
+    return (v - INT_MIN + _BYTE_STEP // 2) // _BYTE_STEP
 
 
 def level_to_double(v):

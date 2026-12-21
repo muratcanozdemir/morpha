@@ -13,7 +13,7 @@ import math
 import numpy as np
 
 from ..._validate import requireForeground
-from ..._numerics import det_atan2_arr, det_cos_arr, det_pow_arr, det_sin_arr, fdiv, trunc_div
+from ..._numerics import det_atan2_arr, det_cos_arr, det_pow_arr, det_sin_arr, fdiv
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -45,21 +45,19 @@ class ZernikeMoment(Algorithm):
         if self.n < 0 or abs(self.m) > self.n or diff % 2 != 0:
             raise ValueError(f"zer_mom: n = {self.n}, m = {self.m}, n - |m| = {diff}")
 
-        i_0 = float(trunc_div(self.xdim, 2))
-        j_0 = float(trunc_div(self.ydim, 2))
-
-        radius = float(trunc_div(self.xdim, 2))
-        i_scale = math.sqrt(2.0) * radius
-
-        radius = float(trunc_div(self.ydim, 2))
-        j_scale = math.sqrt(2.0) * radius
+        # The centre of the image, between pixels where a side is even, so that mirrored and
+        # rotated images have the same magnitudes.
+        i_0 = (self.xdim - 1) / 2.0
+        j_0 = (self.ydim - 1) / 2.0
+        i_scale = math.sqrt(2.0) * i_0
+        j_scale = math.sqrt(2.0) * j_0
 
         _y, _x = np.mgrid[0 : self.ydim, 0 : self.xdim]
         with np.errstate(divide="ignore", invalid="ignore"):
             x = (_x - i_0) / i_scale
             y = (_y - j_0) / j_scale
             r2 = x * x + y * y
-            inside = r2 <= 1.0
+            inside = r2 <= 1.0 + 1.0e-12
         x, y, r2 = x[inside], y[inside], r2[inside]
         p = self.input.getDoubleArray().reshape(self.ydim, self.xdim)[inside]
 

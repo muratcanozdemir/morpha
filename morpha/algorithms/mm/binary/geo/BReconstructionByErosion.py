@@ -4,6 +4,7 @@ from .....Algorithm import Algorithm
 from .....Image import Image
 from .....util.se import FlatSE
 from ....arithmetic.Equal import Equal
+from ....arithmetic.Maximum import Maximum
 from .BGeodesicErosion import BGeodesicErosion
 
 
@@ -18,7 +19,12 @@ class BReconstructionByErosion(Algorithm):
         self.outputFields = "output"
 
     def execute(self) -> None:
-        self.output = self.marker
+        # The first marker must lie on the right side of the mask, as the later ones do.
+        marker = self.marker.newInstance(False)
+        marker.setBooleanArray(self.marker.getBooleanArray())
+        mask = self.mask.newInstance(False)
+        mask.setBooleanArray(self.mask.getBooleanArray())
+        self.output = Maximum.invoke(marker, mask)
         while True:
             tmp = self.output
             self.output = BGeodesicErosion.invoke(tmp, self.se, self.mask)

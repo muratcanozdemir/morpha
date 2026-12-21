@@ -8,6 +8,7 @@ from .....Image import Image
 from .....util.ordering import AlgebraicOrdering
 from .....util.se import FlatSE
 from ....arithmetic.Equal import Equal
+from ....arithmetic.VectorialMaximum import VectorialMaximum
 from .MGeodesicErosion import MGeodesicErosion
 
 
@@ -24,7 +25,8 @@ class MReconstructionByErosion(Algorithm):
 
     def execute(self) -> None:
         requireNoNaN(self.inputImage, self.mask)
-        self.output = self.inputImage
+        # The first marker must lie on the right side of the mask, as the later ones do.
+        self.output = VectorialMaximum.invoke(self.inputImage, self.mask, self.or_)
         while True:
             tmp = self.output
             self.output = MGeodesicErosion.invoke(tmp, self.se, self.mask, self.or_)

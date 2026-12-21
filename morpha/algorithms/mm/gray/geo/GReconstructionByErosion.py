@@ -6,6 +6,7 @@ from .....Algorithm import Algorithm
 from .....Image import Image
 from .....util.se import FlatSE
 from ....arithmetic.Equal import Equal
+from ....arithmetic.Maximum import Maximum
 from .GGeodesicErosion import GGeodesicErosion
 
 
@@ -20,7 +21,8 @@ class GReconstructionByErosion(Algorithm):
         self.outputFields = "output"
 
     def execute(self) -> None:
-        self.output = self.inputImage
+        # The first marker must lie on the right side of the mask, as the later ones do.
+        self.output = Maximum.invoke(self.inputImage, self.mask)
         while True:
             tmp = self.output
             self.output = GGeodesicErosion.invoke(tmp, self.se, self.mask)

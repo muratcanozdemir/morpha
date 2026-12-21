@@ -174,9 +174,6 @@ def test_shape_measures_of_a_rectangle():
     assert shape.WidthFactor.invoke(image, 2) == approx([1.0, 1.0])
     ys, xs = np.nonzero(RECTANGLE)
     radii = np.hypot(xs - xs.mean(), ys - ys.mean())
-    # The centroid is rounded down to a pixel.
-    centroid = np.floor([xs.mean(), ys.mean()])
-    radii = np.hypot(xs - centroid[0], ys - centroid[1])
     assert shape.MeanDistanceToCentroid.invoke(image) == approx(radii.mean())
     assert shape.VarianceOfDistanceToCentroid.invoke(image) == approx(radii.var())
 

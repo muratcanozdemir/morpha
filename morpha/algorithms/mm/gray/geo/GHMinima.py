@@ -5,7 +5,6 @@ from __future__ import annotations
 from .....Algorithm import Algorithm
 from .....GlobalException import GlobalException
 from .....Image import Image
-from ....arithmetic.AdditionC import AdditionC
 from .FastGrayReconstruction import CONNEXITY8, FastGrayReconstruction
 
 _BYTE_TO_DOUBLE = 0.00392156862745098
@@ -24,7 +23,9 @@ class GHMinima(Algorithm):
         if self.h <= 0 or self.h >= 255:
             raise GlobalException("What kind of an h value is that?")
 
-        fPlusH = AdditionC.invoke(self.input, self.h * _BYTE_TO_DOUBLE)
+        # Byte and integer images saturate; a DoubleImage has no upper limit to clip to.
+        fPlusH = self.input.newInstance(False)
+        fPlusH.setDoubleArray(self.input.getDoubleArray() + self.h * _BYTE_TO_DOUBLE)
 
         self.output = FastGrayReconstruction.invoke(fPlusH, self.input, CONNEXITY8, True)
 

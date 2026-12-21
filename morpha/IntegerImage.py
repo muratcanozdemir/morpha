@@ -9,7 +9,8 @@ import numpy as np
 from ._numerics import (
     INT_MAX,
     INT_MIN,
-    shr32,
+    byte_to_level,
+    level_to_byte,
     double_to_level,
     double_to_level_arr,
     level_to_double,
@@ -74,10 +75,10 @@ class IntegerImage(Image):
         self._pixels[i] = INT_MAX if p else INT_MIN
 
     def getByte(self, i: int) -> int:
-        return shr32(int(self._pixels[i]), 24) - -128
+        return level_to_byte(int(self._pixels[i]))
 
     def setByte(self, i: int, p: int) -> None:
-        self._pixels[i] = wrap_int32((p + -128) << 24)
+        self._pixels[i] = byte_to_level(int(p))
 
     def getInt(self, i: int) -> int:
         return int(self._pixels[i])
@@ -99,10 +100,10 @@ class IntegerImage(Image):
         self._pixels[:] = double_to_level_arr(a)
 
     def getByteArray(self) -> np.ndarray:
-        return (self._pixels.astype(np.int64) >> 24) + 128
+        return level_to_byte(self._pixels.astype(np.int64))
 
     def setByteArray(self, a: np.ndarray) -> None:
-        self._pixels[:] = wrap_int32_arr((np.asarray(a, np.int64) - 128) << 24)
+        self._pixels[:] = byte_to_level(np.asarray(a, np.int64))
 
     def getBooleanArray(self) -> np.ndarray:
         return self._pixels > INT_MIN
