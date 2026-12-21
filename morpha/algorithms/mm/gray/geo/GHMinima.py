@@ -21,7 +21,7 @@ class GHMinima(Algorithm):
 
     def execute(self) -> None:
         if self.h <= 0 or self.h >= 255:
-            raise GlobalException("What kind of an h value is that?")
+            raise GlobalException("h must be greater than 0 and less than 255")
 
         # Byte and integer images saturate; a DoubleImage has no upper limit to clip to.
         fPlusH = self.input.newInstance(False)

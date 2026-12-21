@@ -9,7 +9,7 @@ from ...DoubleImage import DoubleImage
 from ...GlobalException import GlobalException
 from ...Image import Image
 from ...util.Tools import Tools
-from ..flatzones.gray.GrayQFZSoille import GrayQFZSoille
+from ..flatzones.gray.GrayQFZ import GrayQFZ
 from ..frequential.FFT import FFT
 from ..segmentation.LabelsToMeanValue import LabelsToMeanValue
 
@@ -30,7 +30,7 @@ class OrderedAngularVolumesHistogram(Algorithm):
 
         self.output = [0.0] * self.howManyAngles
 
-        labels = GrayQFZSoille.invoke(self.input, 10, 10)
+        labels = GrayQFZ.invoke(self.input, 10, 10)
         self.input = LabelsToMeanValue.invoke(labels, self.input)
 
         fft: list[DoubleImage] = FFT.invoke(self.input, True, 2)

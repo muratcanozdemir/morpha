@@ -8,7 +8,7 @@ from ...Algorithm import Algorithm
 from ...BooleanImage import BooleanImage
 from ...GlobalException import GlobalException
 from ...Image import Image
-from ..flatzones.gray.GrayQFZSoille import GrayQFZSoille
+from ..flatzones.gray.GrayQFZ import GrayQFZ
 from ..shape.GrayConnectedComponents2 import GrayConnectedComponents2
 
 _SCALE_COUNT = 15
@@ -35,9 +35,7 @@ class QFZBasedStableRegions(Algorithm):
         if self.cdim != 1:
             raise GlobalException("Only grayscale images are supported")
 
-        scales = [
-            GrayQFZSoille.invoke(self.input, i * 10, i * 10) for i in range(1, _SCALE_COUNT + 1)
-        ]
+        scales = [GrayQFZ.invoke(self.input, i * 10, i * 10) for i in range(1, _SCALE_COUNT + 1)]
 
         zones = [GrayConnectedComponents2.invoke(s) for s in scales]
 

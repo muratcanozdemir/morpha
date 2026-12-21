@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._validate import requireAtLeast
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -22,18 +23,16 @@ class ContourPointDistributionHistogram(Algorithm):
     def execute(self) -> None:
         if self.input.getCDim() != 1:
             raise GlobalException("Only single-channel images are supported")
+        requireAtLeast("slides", self.slides, 1)
         distances = centroidDistances(self.input, boundary(self.input))
         self.output = [0.0] * self.slides
         if not distances.size:
             return
+        # The outermost edge is the radius itself: radius * slides / slides may round below it.
         radius = float(distances.max())
-        for i in range(self.slides):
-            inner = radius * i / self.slides
-            outer = radius * (i + 1) / self.slides
-            ring = (distances > inner) & (distances <= outer)
-            if i == 0:
-                ring = distances <= outer
-            self.output[i] = float(np.count_nonzero(ring)) / distances.size
+        edges = [radius * i / self.slides for i in range(1, self.slides)] + [radius]
+        rings = np.searchsorted(edges, distances, side="left")
+        self.output = (np.bincount(rings, minlength=self.slides) / distances.size).tolist()
 
     @staticmethod
     def invoke(img: Image, slides: int) -> list[float]:

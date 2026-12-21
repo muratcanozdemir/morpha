@@ -23,7 +23,7 @@ def _features():
         for value in vars(importlib.import_module(info.name)).values():
             if inspect.isclass(value) and value.__module__ == info.name and "invoke" in vars(value):
                 signature = inspect.signature(value.invoke)
-                if signature.return_annotation in ("float", "list[float]"):
+                if signature.return_annotation in ("float", "list[float]", "list[int]"):
                     yield value
 
 

@@ -14,7 +14,7 @@ from .ConnectedComponents import ConnectedComponents
 class MultiScaleCCCount(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: list[float] | None = None
+        self.output: list[int] | None = None
         self.input: Image | None = None
         self.length: int | None = None
         self.step: int | None = None
@@ -27,7 +27,7 @@ class MultiScaleCCCount(Algorithm):
             raise GlobalException("Only single-channel images are supported")
 
         requireAtLeast("length", self.length, 1)
-        self.output = [0.0] * self.length
+        self.output = [0] * self.length
 
         tmp = BOpening.invoke(self.input, FlatSE.square(self.startSize))
         self.output[0] = self._getNumberOfCCs(tmp)
@@ -41,5 +41,5 @@ class MultiScaleCCCount(Algorithm):
         return len(CCs)
 
     @staticmethod
-    def invoke(img: Image, length: int, step: int, startSize: int) -> list[float]:
+    def invoke(img: Image, length: int, step: int, startSize: int) -> list[int]:
         return MultiScaleCCCount().preprocess(img, length, step, startSize)

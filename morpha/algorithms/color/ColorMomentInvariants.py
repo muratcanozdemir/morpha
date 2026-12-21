@@ -43,7 +43,7 @@ class ColorMomentInvariants(Algorithm):
         self.xdim = self.input.getXDim()
         self.ydim = self.input.getYDim()
         if cdim != 3:
-            raise GlobalException("Why is the input not in color ?")
+            raise GlobalException("Only color images are supported")
 
         tmp = DoubleImage(self.input, True)
 

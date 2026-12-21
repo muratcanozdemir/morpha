@@ -243,6 +243,24 @@ def test_algorithm(algorithm, kind):
         assert snapshot(run(algorithm, arguments(algorithm, INPUTS[kind]))) == snapshot(first)
 
 
+@pytest.mark.parametrize("algorithm", ALGORITHMS)
+def test_result_has_the_annotated_type(algorithm):
+    """The package is typed: what ``invoke`` returns is what it says it returns."""
+    annotated = str(inspect.signature(ALGORITHMS[algorithm].invoke).return_annotation).strip("'")
+    for make in INPUTS.values():
+        result = run(algorithm, arguments(algorithm, make))
+        if isinstance(result, str) and result.startswith("raised: "):
+            continue
+        if annotated in ("float", "int", "bool"):
+            assert type(result).__name__ == annotated
+        elif annotated.startswith("list"):
+            assert type(result) is list
+            if annotated in ("list[float]", "list[int]"):
+                assert {type(v).__name__ for v in result} <= {annotated[5:-1]}
+        elif annotated.endswith("Image"):
+            assert isinstance(result, Image)
+
+
 def test_every_module_is_covered():
     """A new algorithm is picked up here without anyone listing it."""
     root = Path(morpha.algorithms.__file__).parent

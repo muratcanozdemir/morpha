@@ -28,7 +28,7 @@ class ColorStructureRGB64(Algorithm):
         requireByteRange(self.input)
         cdim = self.input.getCDim()
         if cdim != 3:
-            raise GlobalException("Why is the input not in color ?")
+            raise GlobalException("Only color images are supported")
         xdim = self.input.getXDim()
         ydim = self.input.getYDim()
         q = self.input.getByteArray().reshape(ydim, xdim, cdim) // 64

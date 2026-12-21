@@ -28,7 +28,7 @@ class GMaxTreeNonIncrMultiAttrOpening(Algorithm):
     def execute(self) -> None:
         root = MaxTree.invoke(self.input.getChannel(self.channel))
         if root is None:
-            raise GlobalException("Tree is null..WTF")
+            raise GlobalException("The component tree is empty")
 
         if self.filteringStrategy is None:
             self.filteringStrategy = MAX

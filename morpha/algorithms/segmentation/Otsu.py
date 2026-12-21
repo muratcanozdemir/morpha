@@ -10,6 +10,7 @@ from __future__ import annotations
 import numpy as np
 
 from ...Algorithm import Algorithm
+from ...GlobalException import GlobalException
 from ...Image import Image
 from ..histogram.Histogram import Histogram
 
@@ -24,8 +25,9 @@ class Otsu(Algorithm):
         self.outputFields = "output"
 
     def execute(self) -> None:
-        histo = Histogram.invoke(self.input, False, self.levels)
-        counts = np.asarray(histo[: self.levels])  # the first channel
+        if self.input.getCDim() != 1:
+            raise GlobalException("Only single-channel images are supported")
+        counts = np.asarray(Histogram.invoke(self.input, False, self.levels))
         below = np.cumsum(counts)[:-1]
         belowSum = np.cumsum(counts * np.arange(self.levels))
         total, above = belowSum[-1], counts.sum() - below

@@ -25,7 +25,7 @@ class NumberOfSingletons(Algorithm):
         self.ydim = self.labels.getYDim()
         cdim = self.labels.getCDim()
         if cdim != 1:
-            raise GlobalException("A label image cannot have more than one channel!")
+            raise GlobalException("Only single-channel label images are supported")
 
         self.output = int(np.count_nonzero(isSingleArray(self.labels)))
 

@@ -26,7 +26,7 @@ class LabelsToMeanHue(Algorithm):
         xDim = self.original.getXDim()
         yDim = self.original.getYDim()
         if self.original.getCDim() != 1 or self.labelImage.getCDim() != 1:
-            raise GlobalException("The input and label images must be mono-channel!")
+            raise GlobalException("Only single-channel images are supported")
 
         requireLabels(self.labelImage)
         requireSameDimensions(self.labelImage, self.original)

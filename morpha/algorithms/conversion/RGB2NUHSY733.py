@@ -28,7 +28,7 @@ class RGB2NUHSY733(Algorithm):
         ydim = self.input.getYDim()
         cdim = self.input.getCDim()
         if cdim != 3:
-            raise GlobalException("And why exactly isn't the input image in color?")
+            raise GlobalException("Only color images are supported")
 
         self.output = ByteImage(self.input, False)
 

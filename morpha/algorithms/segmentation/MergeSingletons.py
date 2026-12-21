@@ -26,9 +26,11 @@ class MergeSingletons(Algorithm):
         self.ydim = self.labels.getYDim()
         cdim = self.labels.getCDim()
         if cdim != 1:
-            raise GlobalException("A label image cannot have more than one channel!")
+            raise GlobalException("Only single-channel label images are supported")
         if self.xdim != self.original.getXDim() or self.ydim != self.original.getYDim():
-            raise GlobalException("The labels and original image do not have the same dimensions!")
+            raise GlobalException(
+                "The labels and original image must have the same width and height"
+            )
 
         requireLabels(self.labels)
 

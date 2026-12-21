@@ -58,7 +58,7 @@ class MHSYMaxGradient(Algorithm):
 
         with np.errstate(over="ignore", invalid="ignore"):
             for p in self.se.getCoords():
-                px, py = p.x, p.y
+                px, py = -p.x, -p.y  # the neighbours x + p, as MErosion takes
                 dy0, dy1 = max(0, py), min(self.ydim, py + self.ydim)
                 dx0, dx1 = max(0, px), min(self.xdim, px + self.xdim)
                 if dy1 <= dy0 or dx1 <= dx0:

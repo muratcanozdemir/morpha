@@ -66,7 +66,7 @@ class MaxTree(Algorithm):
 
         self._levroot[lMin] = pMin
         if self._flood(lMin, pMin) != -1:
-            raise GlobalException("Flooding did not terminate with -1..something is wrong :(")
+            raise GlobalException("Flooding did not reach the root of the tree")
 
         for y in range(self.ydim):
             for x in range(self.xdim):

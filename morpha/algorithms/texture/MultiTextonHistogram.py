@@ -39,31 +39,27 @@ class MultiTextonHistogram(Algorithm):
         # + cdim * (x + xdim * y)``.
         full = self.input.getByteArray().reshape(height, width, self.input.getCDim())
 
-        # Explicitly zero-bordered per-channel stack.
-        RGB = np.zeros((3, height, width), dtype=np.float64)
-        if width > 2 and height > 2:
-            RGB[:, 1:-1, 1:-1] = np.moveaxis(full[1:-1, 1:-1, :3], -1, 0)
+        # Sobel gradients of each channel, the border pixels repeated outwards: padding with
+        # zeros instead would put an edge around every image.
+        RGB = np.pad(np.moveaxis(full.astype(np.float64), -1, 0), ((0, 0), (1, 1), (1, 1)), "edge")
 
-        theta = np.zeros((height, width), dtype=np.float64)
-        if width > 2 and height > 2:
-            top = RGB[:, 2:, 0:-2] + 2.0 * RGB[:, 2:, 1:-1] + RGB[:, 2:, 2:]
-            bottom = RGB[:, 0:-2, 0:-2] + 2.0 * RGB[:, 0:-2, 1:-1] + RGB[:, 0:-2, 2:]
-            h = top - bottom  # rh, gh, bh stacked on axis 0
+        top = RGB[:, 2:, 0:-2] + 2.0 * RGB[:, 2:, 1:-1] + RGB[:, 2:, 2:]
+        bottom = RGB[:, 0:-2, 0:-2] + 2.0 * RGB[:, 0:-2, 1:-1] + RGB[:, 0:-2, 2:]
+        h = top - bottom  # rh, gh, bh stacked on axis 0
 
-            right = RGB[:, 0:-2, 2:] + 2.0 * RGB[:, 1:-1, 2:] + RGB[:, 2:, 2:]
-            left = RGB[:, 0:-2, 0:-2] + 2.0 * RGB[:, 1:-1, 0:-2] + RGB[:, 2:, 0:-2]
-            v = right - left  # rv, gv, bv stacked on axis 0
+        right = RGB[:, 0:-2, 2:] + 2.0 * RGB[:, 1:-1, 2:] + RGB[:, 2:, 2:]
+        left = RGB[:, 0:-2, 0:-2] + 2.0 * RGB[:, 1:-1, 0:-2] + RGB[:, 2:, 0:-2]
+        v = right - left  # rv, gv, bv stacked on axis 0
 
-            gxx = np.sqrt(np.sum(h * h, axis=0))
-            gyy = np.sqrt(np.sum(v * v, axis=0))
-            gxy = np.sum(h * v, axis=0)
+        gxx = np.sqrt(np.sum(h * h, axis=0))
+        gyy = np.sqrt(np.sum(v * v, axis=0))
+        gxy = np.sum(h * v, axis=0)
 
-            with np.errstate(invalid="ignore"):
-                theta[1:-1, 1:-1] = det_acos_arr(gxy / (gxx * gyy + 0.0001)) * 180.0 / math.pi
+        with np.errstate(invalid="ignore"):
+            theta = det_acos_arr(gxy / (gxx * gyy + 0.0001)) * 180.0 / math.pi
 
         # ImageX: per-channel 4-way range quantization over every pixel
-        # (not just the interior, and not border-zeroed -- raw byte
-        # values). Ranges [0,64]/[65,128]/[129,192]/[193,255] exhaust the
+        # (raw byte values). Ranges [0,64]/[65,128]/[129,192]/[193,255] exhaust the
         # full byte range with no gaps or overlaps.
         def quantize(channel: np.ndarray) -> np.ndarray:
             return np.select(
