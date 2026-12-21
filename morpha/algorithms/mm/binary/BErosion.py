@@ -54,6 +54,8 @@ class BErosion(Algorithm):
     def _vectorizedMin(self, imgBool: np.ndarray, coords) -> np.ndarray:
         imgBool = imgBool.reshape(self.ydim, self.xdim, self.cdim)
         result = np.ones((self.ydim, self.xdim, self.cdim), dtype=bool)
+        # With ``flag`` false, outside samples count, so no pixel goes without one.
+        touched = np.full((self.ydim, self.xdim), not self.flag)
 
         for p in coords:
             px, py = p.x, p.y
@@ -66,9 +68,10 @@ class BErosion(Algorithm):
                 sy0, sy1 = dy0 - py, dy1 - py
                 sx0, sx1 = dx0 - px, dx1 - px
                 passesThisOffset[dy0:dy1, dx0:dx1, :] = imgBool[sy0:sy1, sx0:sx1, :]
+                touched[dy0:dy1, dx0:dx1] = True
             result &= passesThisOffset
 
-        return result
+        return np.where(touched[:, :, None], result, imgBool)
 
     # ------------------------------------------------------------------
     @staticmethod

@@ -20,12 +20,12 @@ class GFillHole(Algorithm):
     def execute(self) -> None:
         image = self.inputImage
         shape = (image.getYDim(), image.getXDim(), image.getCDim())
-        values = image.getByteArray().reshape(shape)
-        seeds = np.full_like(values, 255)
+        values = image.getDoubleArray().reshape(shape)
+        seeds = np.full_like(values, values.max())
         for edge in (np.s_[0, :], np.s_[-1, :], np.s_[:, 0], np.s_[:, -1]):
             seeds[edge] = values[edge]
         marker = image.newInstance(False)
-        marker.setByteArray(seeds.reshape(-1))
+        marker.setDoubleArray(seeds.reshape(-1))
         # 4-connected background, so that 8-connected contours enclose their interior.
         self.output = FastGrayReconstruction.invoke(marker, image, CONNEXITY4, True)
 

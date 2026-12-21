@@ -46,8 +46,8 @@ class GFloatingErosion(Algorithm):
                 px, py = p.x, p.y
                 xs = xIdx - px
                 ys = yIdx - py
-                valid = ((ys >= 0.0) & (ys < self.ydim))[:, None] & (
-                    (xs >= 0.0) & (xs < self.xdim)
+                valid = ((ys >= 0.0) & (ys <= self.ydim - 1))[:, None] & (
+                    (xs >= 0.0) & (xs <= self.xdim - 1)
                 )[None, :]
 
                 exactX = Tools.cmpr(abs(round_half_up(-px) - (-px)), 0.0) == 0

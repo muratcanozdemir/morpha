@@ -42,7 +42,8 @@ class CircularWidthFactor3(Algorithm):
         )
         rings = [
             fdiv(
-                float(pixels[distance <= radius * (i + 1) / self.slides].sum()), float(pixels.sum())
+                float(pixels[distance <= radius * (i + 1) / self.slides + 1e-9].sum()),
+                float(pixels.sum()),
             )
             for i in range(self.slides)
         ]

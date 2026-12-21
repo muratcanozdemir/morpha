@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import numpy as np
+
 from ...._validate import requireNoNaN, requireSameDimensions
 from ....Algorithm import Algorithm
 from ....GlobalException import GlobalException
@@ -9,7 +11,6 @@ from ....Image import Image
 from ....util.ordering import AlgebraicOrdering
 from ....util.se import FlatSE
 from ....util.Tools import Tools
-from ...arithmetic.Equal import Equal
 
 _BYTE_TO_DOUBLE = 0.00392156862745098
 
@@ -39,7 +40,7 @@ class MLambdaLeveling(Algorithm):
         while True:
             tmp = self.marker
             self.marker = self._level(self.marker, self.input)
-            if Equal.invoke(self.marker, tmp):
+            if np.array_equal(self.marker.getDoubleArray(), tmp.getDoubleArray()):
                 break
         self.output = self.marker
 
@@ -60,20 +61,24 @@ class MLambdaLeveling(Algorithm):
         return tmp
 
     def _getMin(self, img: Image, x: int, y: int, coords):
-        samples = [
+        # The pixel counts among its own neighbours, so that a step never moves away from
+        # the input, whatever the element.
+        samples = [img.getVXYDouble(x, y)] + [
             img.getVXYDouble(x + p.x, y + p.y)
             for p in coords
             if 0 <= x + p.x < self.xdim and 0 <= y + p.y < self.ydim
         ]
-        return self.or_.min(samples) if samples else img.getVXYDouble(x, y)
+        return self.or_.min(samples)
 
     def _getMax(self, img: Image, x: int, y: int, coords):
-        samples = [
+        # The pixel counts among its own neighbours, so that a step never moves away from
+        # the input, whatever the element.
+        samples = [img.getVXYDouble(x, y)] + [
             img.getVXYDouble(x - p.x, y - p.y)
             for p in coords
             if 0 <= x - p.x < self.xdim and 0 <= y - p.y < self.ydim
         ]
-        return self.or_.max(samples) if samples else img.getVXYDouble(x, y)
+        return self.or_.max(samples)
 
     @staticmethod
     def invoke(

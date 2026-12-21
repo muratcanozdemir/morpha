@@ -1,4 +1,4 @@
-"""Draw a histogram as a bar chart (bars are ``False`` pixels)."""
+"""Draw a histogram as a bar chart (bars are ``True`` pixels)."""
 
 from __future__ import annotations
 

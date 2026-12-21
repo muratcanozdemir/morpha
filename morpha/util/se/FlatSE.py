@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import warnings
 
-from ..._numerics import Point, det_cos, det_sin, round_half_up, trunc_div
+from ..._numerics import Point, det_cos, det_sin, round_offset, trunc_div
 from ...BooleanImage import BooleanImage
 from ..Distance import Distance
 
@@ -122,8 +122,8 @@ class FlatSE(BooleanImage):
 
     @staticmethod
     def _arcPoint(se: "FlatSE", radius: int, i: int, perimeter: int) -> tuple[int, int]:
-        x = se.center.x + int(round_half_up(radius * det_cos(TWO_PI * i / perimeter)))
-        y = se.center.y + int(round_half_up(radius * det_sin(TWO_PI * i / perimeter)))
+        x = se.center.x + round_offset(radius * det_cos(TWO_PI * i / perimeter))
+        y = se.center.y + round_offset(radius * det_sin(TWO_PI * i / perimeter))
         return x, y
 
     @staticmethod

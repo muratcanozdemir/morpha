@@ -6,7 +6,7 @@ import math
 
 import numpy as np
 
-from ..._numerics import Point, det_cos, det_exp, det_sin, fdiv, round_half_up, trunc_div
+from ..._numerics import Point, det_cos, det_exp, det_sin, fdiv, round_offset, trunc_div
 from ...DoubleImage import DoubleImage
 from ..Distance import Distance
 
@@ -54,8 +54,8 @@ class NonFlatSE(DoubleImage):
 
         perimeter = 8 * radius
         for i in range(perimeter):
-            x = se.center.x + int(round_half_up(radius * det_cos(TWO_PI * i / perimeter)))
-            y = se.center.y + int(round_half_up(radius * det_sin(TWO_PI * i / perimeter)))
+            x = se.center.x + round_offset(radius * det_cos(TWO_PI * i / perimeter))
+            y = se.center.y + round_offset(radius * det_sin(TWO_PI * i / perimeter))
             se.setXYDouble(x, y, height)
         return se
 

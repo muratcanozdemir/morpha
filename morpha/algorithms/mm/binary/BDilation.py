@@ -53,6 +53,7 @@ class BDilation(Algorithm):
     def _vectorizedMax(self, imgBool: np.ndarray, coords) -> np.ndarray:
         imgBool = imgBool.reshape(self.ydim, self.xdim, self.cdim)
         result = np.zeros((self.ydim, self.xdim, self.cdim), dtype=bool)
+        touched = np.zeros((self.ydim, self.xdim), dtype=bool)
 
         for p in coords:
             px, py = p.x, p.y
@@ -64,8 +65,9 @@ class BDilation(Algorithm):
             sx0, sx1 = dx0 - px, dx1 - px
             candidate = imgBool[sy0:sy1, sx0:sx1, :]
             result[dy0:dy1, dx0:dx1, :] |= candidate
+            touched[dy0:dy1, dx0:dx1] = True
 
-        return result
+        return np.where(touched[:, :, None], result, imgBool)
 
     # ------------------------------------------------------------------
     @staticmethod

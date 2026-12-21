@@ -1,15 +1,10 @@
-"""Regional minima: regional maxima of the inverted image."""
+"""Regional minima: the regional maxima of the negated image, marked alike."""
 
 from __future__ import annotations
 
 from .....Algorithm import Algorithm
 from .....Image import Image
-from ....arithmetic.Subtraction import Subtraction
-from ....arithmetic.SubtractionC import SubtractionC
-from ....point.Inversion import Inversion
-from .FastGrayReconstruction import CONNEXITY8, FastGrayReconstruction
-
-_BYTE_TO_DOUBLE = 0.00392156862745098
+from .GRegionalMaxima import regionalMaxima
 
 
 class GRegionalMinima(Algorithm):
@@ -21,13 +16,7 @@ class GRegionalMinima(Algorithm):
         self.outputFields = "output"
 
     def execute(self) -> None:
-        self.inputImage = Inversion.invoke(self.inputImage)
-
-        fMinusOne = SubtractionC.invoke(self.inputImage, _BYTE_TO_DOUBLE)
-
-        fMinusOne = FastGrayReconstruction.invoke(fMinusOne, self.inputImage, CONNEXITY8, False)
-
-        self.output = Subtraction.invoke(self.inputImage, fMinusOne)
+        self.output = regionalMaxima(self.inputImage, -self.inputImage.getDoubleArray())
 
     @staticmethod
     def invoke(image: Image) -> Image:

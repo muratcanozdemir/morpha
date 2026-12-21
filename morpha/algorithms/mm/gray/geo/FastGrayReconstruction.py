@@ -10,9 +10,10 @@ from __future__ import annotations
 
 from collections import deque
 
-from ....._validate import requireSameDimensions
+from ....._validate import requireNoNaN, requireSameDimensions
 from ....._numerics import Point
 from .....Algorithm import Algorithm
+from .....DoubleImage import DoubleImage
 from .....GlobalException import GlobalException
 from .....Image import Image
 
@@ -42,7 +43,12 @@ class FastGrayReconstruction(Algorithm):
         requireSameDimensions(self.marker, self.mask)
         if self.connexity not in (CONNEXITY4, CONNEXITY8):
             raise GlobalException("The connectivity must be 4 or 8")
-        self.output = self.marker.newInstance(True)
+        requireNoNaN(self.marker, self.mask)
+        # As the pixelwise minimum and maximum do: double if either argument is.
+        if isinstance(self.mask, DoubleImage):
+            self.output = DoubleImage(self.marker, True)
+        else:
+            self.output = self.marker.newInstance(True)
 
         self.xdim = self.marker.getXDim()
         self.ydim = self.marker.getYDim()
@@ -54,23 +60,29 @@ class FastGrayReconstruction(Algorithm):
             for y in range(self.ydim):
                 for x in range(self.xdim):
                     if not self.inverse:
-                        self.output.setXYCByte(
-                            x, y, c, min(self._maxForward(x, y, c), self.mask.getXYCByte(x, y, c))
+                        self.output.setXYCDouble(
+                            x, y, c, min(self._maxForward(x, y, c), self.mask.getXYCDouble(x, y, c))
                         )
                     else:
-                        self.output.setXYCByte(
-                            x, y, c, max(self._minForward(x, y, c), self.mask.getXYCByte(x, y, c))
+                        self.output.setXYCDouble(
+                            x, y, c, max(self._minForward(x, y, c), self.mask.getXYCDouble(x, y, c))
                         )
 
             for y in range(self.ydim - 1, -1, -1):
                 for x in range(self.xdim - 1, -1, -1):
                     if not self.inverse:
-                        self.output.setXYCByte(
-                            x, y, c, min(self._maxBackward(x, y, c), self.mask.getXYCByte(x, y, c))
+                        self.output.setXYCDouble(
+                            x,
+                            y,
+                            c,
+                            min(self._maxBackward(x, y, c), self.mask.getXYCDouble(x, y, c)),
                         )
                     else:
-                        self.output.setXYCByte(
-                            x, y, c, max(self._minBackward(x, y, c), self.mask.getXYCByte(x, y, c))
+                        self.output.setXYCDouble(
+                            x,
+                            y,
+                            c,
+                            max(self._minBackward(x, y, c), self.mask.getXYCDouble(x, y, c)),
                         )
                     if self._updateFifo(x, y, c, self.inverse):
                         f.append(Point(x, y))
@@ -78,78 +90,78 @@ class FastGrayReconstruction(Algorithm):
             while f:
                 p = f.popleft()
                 self._checkNeighbours(
-                    p.x, p.y, c, f, self.output.getXYCByte(p.x, p.y, c), self.inverse
+                    p.x, p.y, c, f, self.output.getXYCDouble(p.x, p.y, c), self.inverse
                 )
 
     # ------------------------------------------------------------------
-    def _minForward(self, x: int, y: int, c: int) -> int:
-        val = self.output.getXYCByte(x, y, c)
+    def _minForward(self, x: int, y: int, c: int) -> float:
+        val = self.output.getXYCDouble(x, y, c)
         if x > 0:
-            val = min(val, self.output.getXYCByte(x - 1, y, c))
+            val = min(val, self.output.getXYCDouble(x - 1, y, c))
         if y > 0:
-            val = min(val, self.output.getXYCByte(x, y - 1, c))
+            val = min(val, self.output.getXYCDouble(x, y - 1, c))
         if self.connexity == CONNEXITY4:
             return val
         if x > 0 and y > 0:
-            val = min(val, self.output.getXYCByte(x - 1, y - 1, c))
+            val = min(val, self.output.getXYCDouble(x - 1, y - 1, c))
         if x < self.xdim - 1 and y > 0:
-            val = min(val, self.output.getXYCByte(x + 1, y - 1, c))
+            val = min(val, self.output.getXYCDouble(x + 1, y - 1, c))
         return val
 
-    def _minBackward(self, x: int, y: int, c: int) -> int:
-        val = self.output.getXYCByte(x, y, c)
+    def _minBackward(self, x: int, y: int, c: int) -> float:
+        val = self.output.getXYCDouble(x, y, c)
         if x < self.xdim - 1:
-            val = min(val, self.output.getXYCByte(x + 1, y, c))
+            val = min(val, self.output.getXYCDouble(x + 1, y, c))
         if y < self.ydim - 1:
-            val = min(val, self.output.getXYCByte(x, y + 1, c))
+            val = min(val, self.output.getXYCDouble(x, y + 1, c))
         if self.connexity == CONNEXITY4:
             return val
         if x < self.xdim - 1 and y < self.ydim - 1:
-            val = min(val, self.output.getXYCByte(x + 1, y + 1, c))
+            val = min(val, self.output.getXYCDouble(x + 1, y + 1, c))
         if x > 0 and y < self.ydim - 1:
-            val = min(val, self.output.getXYCByte(x - 1, y + 1, c))
+            val = min(val, self.output.getXYCDouble(x - 1, y + 1, c))
         return val
 
-    def _maxForward(self, x: int, y: int, c: int) -> int:
-        val = self.output.getXYCByte(x, y, c)
+    def _maxForward(self, x: int, y: int, c: int) -> float:
+        val = self.output.getXYCDouble(x, y, c)
         if x > 0:
-            val = max(val, self.output.getXYCByte(x - 1, y, c))
+            val = max(val, self.output.getXYCDouble(x - 1, y, c))
         if y > 0:
-            val = max(val, self.output.getXYCByte(x, y - 1, c))
+            val = max(val, self.output.getXYCDouble(x, y - 1, c))
         if self.connexity == CONNEXITY4:
             return val
         if x > 0 and y > 0:
-            val = max(val, self.output.getXYCByte(x - 1, y - 1, c))
+            val = max(val, self.output.getXYCDouble(x - 1, y - 1, c))
         if x < self.xdim - 1 and y > 0:
-            val = max(val, self.output.getXYCByte(x + 1, y - 1, c))
+            val = max(val, self.output.getXYCDouble(x + 1, y - 1, c))
         return val
 
-    def _maxBackward(self, x: int, y: int, c: int) -> int:
-        val = self.output.getXYCByte(x, y, c)
+    def _maxBackward(self, x: int, y: int, c: int) -> float:
+        val = self.output.getXYCDouble(x, y, c)
         if x < self.xdim - 1:
-            val = max(val, self.output.getXYCByte(x + 1, y, c))
+            val = max(val, self.output.getXYCDouble(x + 1, y, c))
         if y < self.ydim - 1:
-            val = max(val, self.output.getXYCByte(x, y + 1, c))
+            val = max(val, self.output.getXYCDouble(x, y + 1, c))
         if self.connexity == CONNEXITY4:
             return val
         if x < self.xdim - 1 and y < self.ydim - 1:
-            val = max(val, self.output.getXYCByte(x + 1, y + 1, c))
+            val = max(val, self.output.getXYCDouble(x + 1, y + 1, c))
         if x > 0 and y < self.ydim - 1:
-            val = max(val, self.output.getXYCByte(x - 1, y + 1, c))
+            val = max(val, self.output.getXYCDouble(x - 1, y + 1, c))
         return val
 
     # ------------------------------------------------------------------
-    def _checkFifo(self, x: int, y: int, c: int, val: int, inverse: bool) -> bool:
+    def _checkFifo(self, x: int, y: int, c: int, val: float, inverse: bool) -> bool:
         if not inverse:
-            return self.output.getXYCByte(x, y, c) < val and self.output.getXYCByte(
+            return self.output.getXYCDouble(x, y, c) < val and self.output.getXYCDouble(
                 x, y, c
-            ) < self.mask.getXYCByte(x, y, c)
-        return self.output.getXYCByte(x, y, c) > val and self.output.getXYCByte(
+            ) < self.mask.getXYCDouble(x, y, c)
+        return self.output.getXYCDouble(x, y, c) > val and self.output.getXYCDouble(
             x, y, c
-        ) > self.mask.getXYCByte(x, y, c)
+        ) > self.mask.getXYCDouble(x, y, c)
 
     def _updateFifo(self, x: int, y: int, c: int, inverse: bool) -> bool:
-        val = self.output.getXYCByte(x, y, c)
+        val = self.output.getXYCDouble(x, y, c)
         if x < self.xdim - 1 and self._checkFifo(x + 1, y, c, val, inverse):
             return True
         if y < self.ydim - 1 and self._checkFifo(x, y + 1, c, val, inverse):
@@ -168,7 +180,7 @@ class FastGrayReconstruction(Algorithm):
 
     # ------------------------------------------------------------------
     def _checkNeighbours(
-        self, x: int, y: int, c: int, f: "deque[Point]", val: int, inverse: bool
+        self, x: int, y: int, c: int, f: "deque[Point]", val: float, inverse: bool
     ) -> None:
         if x > 0:
             self._checkPixel(x - 1, y, c, f, val, inverse)
@@ -190,21 +202,21 @@ class FastGrayReconstruction(Algorithm):
             self._checkPixel(x + 1, y + 1, c, f, val, inverse)
 
     def _checkPixel(
-        self, x: int, y: int, c: int, f: "deque[Point]", val: int, inverse: bool
+        self, x: int, y: int, c: int, f: "deque[Point]", val: float, inverse: bool
     ) -> None:
         if (
             not inverse
-            and self.output.getXYCByte(x, y, c) < val
-            and self.mask.getXYCByte(x, y, c) != self.output.getXYCByte(x, y, c)
+            and self.output.getXYCDouble(x, y, c) < val
+            and self.mask.getXYCDouble(x, y, c) != self.output.getXYCDouble(x, y, c)
         ):
-            self.output.setXYCByte(x, y, c, min(val, self.mask.getXYCByte(x, y, c)))
+            self.output.setXYCDouble(x, y, c, min(val, self.mask.getXYCDouble(x, y, c)))
             f.append(Point(x, y))
         elif (
             inverse
-            and self.output.getXYCByte(x, y, c) > val
-            and self.mask.getXYCByte(x, y, c) != self.output.getXYCByte(x, y, c)
+            and self.output.getXYCDouble(x, y, c) > val
+            and self.mask.getXYCDouble(x, y, c) != self.output.getXYCDouble(x, y, c)
         ):
-            self.output.setXYCByte(x, y, c, max(val, self.mask.getXYCByte(x, y, c)))
+            self.output.setXYCDouble(x, y, c, max(val, self.mask.getXYCDouble(x, y, c)))
             f.append(Point(x, y))
 
     # ------------------------------------------------------------------

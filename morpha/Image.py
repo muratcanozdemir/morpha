@@ -11,6 +11,7 @@ the Python runtime type.
 
 from __future__ import annotations
 
+import math
 import numbers
 from abc import ABC, abstractmethod
 
@@ -127,8 +128,6 @@ class Image(ABC):
         ):
             return self.getXYCDouble(int(round_half_up(x)), int(round_half_up(y)), c)
 
-        import math
-
         ll = math.floor(x)
         k = math.floor(y)
 
@@ -207,7 +206,7 @@ class Image(ABC):
     # ------------------------------------------------------------------
     def getXYCMaximum(self, c: int) -> Point:
         p = Point(0, 0)
-        maximum = -1.797693134862316e30
+        maximum = -math.inf
         for x in range(self.xdim):
             for y in range(self.ydim):
                 tmp = self.getXYCDouble(x, y, c)
@@ -219,7 +218,7 @@ class Image(ABC):
 
     def getXYCMinimum(self, c: int) -> Point:
         p = Point(0, 0)
-        minimum = 1.7976931348623157e308
+        minimum = math.inf
         for x in range(self.xdim):
             for y in range(self.ydim):
                 tmp = self.getXYCDouble(x, y, c)
@@ -244,8 +243,6 @@ class Image(ABC):
         return True
 
     def getDiagonal(self) -> int:
-        import math
-
         return int(round_half_up(math.sqrt(self.xdim * self.xdim + self.ydim * self.ydim)))
 
     @abstractmethod

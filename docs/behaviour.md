@@ -6,7 +6,8 @@
   `False` = 0, 0.0 or the smallest integer.
 - A double written to a `ByteImage` or an `IntegerImage` is rounded to the
   nearest level and saturates outside [0, 1]. `IntegerImage` maps 0.0 to the
-  smallest int32 and 1.0 to the largest.
+  smallest int32 and 1.0 to the largest, so byte 0 is the smallest and 255 the
+  largest; an int32 level reads as the nearest byte.
 - The vector erosions, dilations and everything built on them ignore samples
   outside the image, as the gray and binary ones do. The rank filters replicate
   the border instead, so that every rank exists at every pixel.
@@ -21,6 +22,19 @@
   that touch the exact hull from outside.
 - `DistanceTransform`, `FeatureTransform` and other byte-valued distances
   saturate at 255; `EuclideanDistanceTransform` returns exact, uncapped doubles.
+- A pixel whose structuring element lies wholly outside the image keeps its
+  value. That needs an element without its centre.
+- The binary geodesic operators, `BFillHole` and `BClearBorderObjects` read
+  every argument as binary, so their results are binary too.
+- The reconstructions first limit the marker to the mask, keep the pixel values
+  as they are (no rounding to 256 levels) and raise on NaN.
+- Regional maxima and minima are exact for every image type, and are marked with
+  one grey level (1/255).
+- The levelings keep the pixel values as they are; `lambda_` counts grey levels
+  of 1/255.
+- `ZernikeMoment` is taken about the middle of the image, between pixels where a
+  side is even.
+- `ImageCentroid` returns a `Point2D`, which usually falls between pixels.
 - Erosion ignores samples outside the image. The morphological covariances
   (`MorphologicalCovariance`, its FFT and spatial forms and `FloatingCovariance`)
   count them as background, so that a covariance ratio is at most 1.

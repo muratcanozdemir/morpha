@@ -8,6 +8,7 @@ from .....Image import Image
 from .....util.ordering import AlgebraicOrdering
 from .....util.se import FlatSE
 from ....arithmetic.Equal import Equal
+from ....arithmetic.VectorialMinimum import VectorialMinimum
 from .MGeodesicDilation import MGeodesicDilation
 
 
@@ -24,7 +25,8 @@ class MReconstructionByDilation(Algorithm):
 
     def execute(self) -> None:
         requireNoNaN(self.input, self.mask)
-        self.output = self.input
+        # The first marker must lie on the right side of the mask, as the later ones do.
+        self.output = VectorialMinimum.invoke(self.input, self.mask, self.or_)
         while True:
             tmp = self.output
             self.output = MGeodesicDilation.invoke(tmp, self.se, self.mask, self.or_)
