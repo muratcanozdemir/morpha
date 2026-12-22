@@ -33,7 +33,6 @@ from morpha.algorithms.histogram.Equalization import Equalization
 from morpha.algorithms.histogram.Histogram import Histogram
 from morpha.algorithms.hough.HoughTransformCircle import HoughTransformCircle
 from morpha.algorithms.hough.HoughTransformLine import HoughTransformLine
-from morpha.algorithms.hough.HoughTransformLine2 import HoughTransformLine2
 from morpha.algorithms.linear.Canny import Canny
 from morpha.algorithms.linear.Convolution import Convolution
 from morpha.algorithms.linear.Laplacian import Laplacian
@@ -101,6 +100,7 @@ filters = reference("skimage.filters")
 segmentation = reference("skimage.segmentation")
 
 RNG = np.random.default_rng(11)
+feature = reference("skimage.feature")
 CROSS = ndi.generate_binary_structure(2, 1)
 SQUARE = np.ones((3, 3), dtype=bool)
 
@@ -480,11 +480,35 @@ def test_canny_finds_the_outline_of_a_square():
     assert (ndi.binary_dilation(got, SQUARE, iterations=2) & outline).sum() == outline.sum()
 
 
-@pytest.mark.parametrize("transform", [HoughTransformLine, HoughTransformLine2])
-def test_hough_line(transform):
+KERNEL = [
+    [2.0, 4.0, 5.0, 4.0, 2.0],
+    [4.0, 9.0, 12.0, 9.0, 4.0],
+    [5.0, 12.0, 15.0, 12.0, 5.0],
+    [4.0, 9.0, 12.0, 9.0, 4.0],
+    [2.0, 4.0, 5.0, 4.0, 2.0],
+]
+
+
+def test_canny_suppresses_and_links_like_scikit_image():
+    # Both get the same smoothed image; skimage's Sobel is four times Canny's.
+    f = ndi.gaussian_filter(RNG.random((30, 37)), 1.0)
+    f = (f - f.min()) / np.ptp(f)
+    smoothed = doubles(Convolution.invoke(double_image(f), NonFlatSE(Point(2, 2), KERNEL)))
+    got = doubles(Canny.invoke(double_image(f), 0.05, 0.15)) > 0
+    want = feature.canny(smoothed, sigma=0, low_threshold=0.2, high_threshold=0.6, mode="nearest")
+    assert got.sum() > 100
+    assert np.array_equal(got[2:-2, 2:-2], want[2:-2, 2:-2])
+
+
+def test_canny_thresholds_are_not_relative_to_the_image():
+    noise = RNG.integers(100, 103, (30, 30)).astype(np.uint8)
+    assert not doubles(Canny.invoke(byte_image(noise), 0.1, 0.2)).any()
+
+
+def test_hough_line():
     f = np.zeros((60, 60))
     f[:, 37:] = 1.0  # a vertical step: normal angle 0, distance about 36.5
-    got = pixels(transform.invoke(double_image(f)))
+    got = ints(HoughTransformLine.invoke(double_image(f)))
     diag = got.shape[0] // 2
     row, angle = np.unravel_index(np.argmax(got), got.shape)
     assert min(angle, 180 - angle) <= 1
@@ -510,7 +534,7 @@ def test_connected_components_and_shape_ratios():
         for p in component:
             got[p.y, p.x] = i
     assert np.array_equal(got > 0, f) and same_partition(got, labels)
-    border = f & ~ndi.binary_erosion(f, SQUARE, border_value=1)
+    border = f & ~ndi.binary_erosion(f, SQUARE, border_value=0)  # outside is background
     assert Compactness.invoke(mask_image(f)) == pytest.approx(border.sum() ** 2 / f.sum())
     square = np.zeros((20, 20), dtype=bool)
     square[4:15, 3:17] = True

@@ -11,7 +11,7 @@ import math
 
 import numpy as np
 
-from ..._numerics import det_acos_arr, round_half_up_arr
+from ..._numerics import det_acos_arr
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -58,28 +58,11 @@ class MultiTextonHistogram(Algorithm):
         with np.errstate(invalid="ignore"):
             theta = det_acos_arr(gxy / (gxx * gyy + 0.0001)) * 180.0 / math.pi
 
-        # ImageX: per-channel 4-way range quantization over every pixel
-        # (raw byte values). Ranges [0,64]/[65,128]/[129,192]/[193,255] exhaust the
-        # full byte range with no gaps or overlaps.
-        def quantize(channel: np.ndarray) -> np.ndarray:
-            return np.select(
-                [
-                    (channel >= 0) & (channel <= 64),
-                    (channel >= 65) & (channel <= 128),
-                    (channel >= 129) & (channel <= 192),
-                    (channel >= 193) & (channel <= 255),
-                ],
-                [0, 1, 2, 3],
-                default=0,
-            )
-
-        VI = quantize(full[:, :, 0])
-        SI = quantize(full[:, :, 1])
-        HI = quantize(full[:, :, 2])
+        # 4 equal ranges per channel, and orientations in steps of 10 degrees.
+        VI, SI, HI = np.moveaxis(full.astype(np.int64) // 64, -1, 0)
         ImageX = 16 * VI + 4 * SI + HI
 
-        Ori = round_half_up_arr(theta * CSB / 180.0)
-        Ori = np.where(Ori >= CSB - 1, CSB - 1, Ori).astype(np.int64)
+        Ori = np.minimum(theta // (180.0 / CSB), CSB - 1).astype(np.int64)
 
         # A 2x2 tile is a texton if any of the four same-colour relations holds.
         nTilesX = width // 2

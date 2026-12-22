@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from ....._numerics import DOUBLE_MAX_VALUE, round_half_up
+from ....._numerics import round_half_up
 from .....Algorithm import Algorithm
 from .....Image import Image
 from .....util.se import FloatingFlatSE
@@ -34,7 +34,7 @@ class GFloatingDilation(Algorithm):
 
     def _executeGeneral(self) -> None:
         img = self.input.getDoubleArray().reshape(self.ydim, self.xdim, self.cdim)
-        result = np.full((self.ydim, self.xdim, self.cdim), -DOUBLE_MAX_VALUE, dtype=np.float64)
+        result = np.full((self.ydim, self.xdim, self.cdim), -np.inf, dtype=np.float64)
 
         xIdx = np.arange(self.xdim, dtype=np.float64)
         yIdx = np.arange(self.ydim, dtype=np.float64)
@@ -77,10 +77,10 @@ class GFloatingDilation(Algorithm):
                         + aB * bB * p4
                     )
 
-                candidate = np.where(valid[:, :, None], V, -DOUBLE_MAX_VALUE)
+                candidate = np.where(valid[:, :, None], V, -np.inf)
                 result = np.where(candidate > result, candidate, result)
 
-            result = np.where(result > -DOUBLE_MAX_VALUE, result, img)
+            result = np.where(result > -np.inf, result, img)
         self.output.setDoubleArray(result.reshape(-1))
 
     @staticmethod

@@ -7,7 +7,8 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).parent.parent
-DOI = re.compile(r"https://doi\.org/([^\s)]+)")
+# A DOI may hold parentheses, but does not end with a separator or a closing bracket of its own.
+DOI = re.compile(r"https://doi\.org/(\S+?)(?=,?(?:\s|$)|\)(?:\s|$))")
 
 
 def test_references_page_matches_docstrings():

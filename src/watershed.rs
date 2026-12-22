@@ -33,38 +33,53 @@ pub fn watershed(levels: &[u8], xdim: usize, ydim: usize, connectivity: u8) -> V
         }
     }
 
+    let neighbours = |p: usize| window(p, xdim, ydim, connectivity).filter(move |&q| q != p);
+    let mut distance = vec![0usize; out.len()];
     let mut fifo = VecDeque::new();
     let mut label = 0;
-    let mut flag = false;
     for bucket in &buckets {
         for &p in bucket {
             out[p] = MASK;
-            if window(p, xdim, ydim, connectivity).any(|q| q != p && out[q] >= 0) {
+            if neighbours(p).any(|q| out[q] >= 0) {
                 out[p] = INQUEUE;
+                distance[p] = 1;
                 fifo.push_back(p);
             }
         }
 
-        while let Some(p) = fifo.pop_front() {
-            for q in window(p, xdim, ydim, connectivity) {
-                if q != p && out[q] > 0 {
-                    if out[p] == INQUEUE || (out[p] == WSHED && flag) {
-                        out[p] = out[q];
-                    } else if out[p] > 0 && out[p] != out[q] {
-                        out[p] = WSHED;
-                        flag = false;
+        let mut current = 1;
+        while !fifo.is_empty() {
+            // The pixels at this distance.
+            for _ in 0..fifo.len() {
+                let Some(p) = fifo.pop_front() else { break };
+                // `p` is on a line only because a neighbour is.
+                let mut flag = false;
+                for q in neighbours(p) {
+                    if distance[q] < current && out[q] >= 0 {
+                        if out[q] > 0 {
+                            if out[p] == INQUEUE || (out[p] == WSHED && flag) {
+                                out[p] = out[q];
+                            } else if out[p] > 0 && out[p] != out[q] {
+                                out[p] = WSHED;
+                                flag = false;
+                            }
+                        } else if out[p] == INQUEUE {
+                            out[p] = WSHED;
+                            flag = true;
+                        }
+                    } else if out[q] == MASK {
+                        out[q] = INQUEUE;
+                        distance[q] = current + 1;
+                        fifo.push_back(q);
                     }
-                } else if out[q] == WSHED && out[p] == INQUEUE {
-                    out[p] = WSHED;
-                    flag = true;
-                } else if out[q] == MASK {
-                    out[q] = INQUEUE;
-                    fifo.push_back(q);
                 }
             }
+            current += 1;
         }
 
+        // What no basin reached are new minima.
         for &start in bucket {
+            distance[start] = 0;
             if out[start] != MASK {
                 continue;
             }
@@ -72,8 +87,8 @@ pub fn watershed(levels: &[u8], xdim: usize, ydim: usize, connectivity: u8) -> V
             out[start] = label;
             fifo.push_back(start);
             while let Some(p) = fifo.pop_front() {
-                for q in window(p, xdim, ydim, connectivity) {
-                    if q != p && out[q] == MASK {
+                for q in neighbours(p) {
+                    if out[q] == MASK {
                         out[q] = label;
                         fifo.push_back(q);
                     }

@@ -151,13 +151,15 @@ def test_mean_shift_separates_colour_clusters_like_scikit_learn():
     centres = np.array([[30, 40, 50], [200, 60, 60], [90, 210, 120]])
     which = RNG.integers(0, 3, (12, 14))
     f = (centres[which] + RNG.integers(-6, 7, (12, 14, 3))).astype(np.uint8)
-    got = pixels(MeanShift.invoke(byte_image(f), 0.2))
-    labels = cluster.MeanShift(bandwidth=0.2).fit_predict(f.reshape(-1, 3) / 255)
+    # A spatial window over the whole image leaves only the colours to cluster.
+    got = pixels(MeanShift.invoke(byte_image(f), 100.0, 25.0))
+    lab = color.rgb2luv(f).reshape(-1, 3)
+    labels = cluster.MeanShift(bandwidth=25.0).fit_predict(lab)
     ours = np.unique(got.reshape(-1, 3), axis=0, return_inverse=True)[1]
     assert same_partition(ours.reshape(-1), labels)
     for label in np.unique(labels):
         member = labels.reshape(12, 14) == label
-        assert np.abs(got[member][0] - f[member].mean(axis=0)).max() <= 1
+        assert np.abs(got[member][0] - f[member].mean(axis=0)).max() <= 0.5
 
 
 def test_dominant_points_are_a_douglas_peucker_simplification():

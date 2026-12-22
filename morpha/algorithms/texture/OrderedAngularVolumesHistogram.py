@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from ..._validate import requireForeground
+from ..._validate import requireAtLeast, requireForeground
 from ..._numerics import fdiv
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
@@ -28,6 +28,7 @@ class OrderedAngularVolumesHistogram(Algorithm):
         if cdim != 1:
             raise GlobalException("Only grayscale images are supported")
 
+        requireAtLeast("howManyAngles", self.howManyAngles, 1)
         self.output = [0.0] * self.howManyAngles
 
         labels = GrayQFZ.invoke(self.input, 10, 10)

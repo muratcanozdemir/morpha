@@ -21,7 +21,6 @@ class ZernikeMoments(Algorithm):
         super().__init__()
         self.output: list[float] | None = None
         self.input: Image | None = None
-        self.n: int | None = None
         self.inputFields = "input"
         self.outputFields = "output"
 

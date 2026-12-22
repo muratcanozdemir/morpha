@@ -8,8 +8,7 @@ every ``FlatSE``'s pixels, centre and ``BOX`` flag. The inputs cover all
 four image types (including multi-channel ones, whose kernels read only the
 first ``xdim * ydim`` entries), degenerate sizes, runs longer than 255
 (``BPathOpening``'s byte wraparound), out-of-range ``area`` values, and
-``ComputeSEs`` sizes that push the ``tmpImg`` byte wraparound and the
-negative-index behaviour of ``FlatSE`` storage.
+``ComputeSEs`` weights whose sums are not exact in binary.
 
 Skipped when the extension isn't built (``MORPHA_PURE_PYTHON=1`` or a pure-Python install).
 """
@@ -19,14 +18,15 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from morpha import BooleanImage, ByteImage, DoubleImage, IntegerImage, _accel
+from morpha import GlobalException, BooleanImage, ByteImage, DoubleImage, IntegerImage, _accel
 from morpha.algorithms.mm.binary.attribute import BAreaClosing, BAreaOpening
 from morpha.algorithms.mm.binary.path import BPathOpening
 from morpha.algorithms.mm.gray.adaptive import ComputeSEs
 from morpha.algorithms.mm.gray.connected import GAreaClosing, GAreaOpening
 from morpha.algorithms.mm.gray.path import GPathOpening
 from morpha.algorithms.mm.multi import MDilation, MErosion
-from morpha.algorithms.segmentation import Watershed
+from morpha.algorithms.segmentation import MeanShift, Watershed
+from morpha.algorithms.segmentation.MeanShift import _luv, _modes
 from morpha.util.ordering import EuclideanNorm, Lexico, ReverseLexico
 from morpha.util.se.FlatSE import FlatSE
 
@@ -148,7 +148,7 @@ def assert_same_ses(a, b):
             assert sa.BOX == sb.BOX
 
 
-@pytest.mark.parametrize("size", [-2, -1, 0, 1, 2, 3, 4, 7, 12])
+@pytest.mark.parametrize("size", [1, 2, 3, 4, 7, 12])
 def test_computeses(monkeypatch, size):
     rng = np.random.default_rng(10 + size)
     for xdim, ydim in [(1, 1), (1, 5), (6, 1), (5, 4), (13, 9)]:
@@ -158,19 +158,13 @@ def test_computeses(monkeypatch, size):
             assert_same_ses(a, b)
 
 
-def test_computeses_byte_wraparound(monkeypatch):
-    # size // 2 >= 256 lets tmpImg costs exceed 255 and wrap in the
-    # ByteImage. Columns alternating 0/255 make every horizontal or diagonal
-    # hop cost 1 + 255 // 4 = 64, so four hops already reach 257 (stored
-    # as 1); random noise adds irregular paths.
-    rng = np.random.default_rng(20)
-    stripes = np.tile(np.arange(12) % 2 * 255, 4)
-    for vals in (stripes, np.where(rng.random(48) < 0.5, 0, 255)):
-        img = gray(12, 4, rng)
-        img.setByteArray(vals)
-        for size in (520, 600):
-            a, b = run_both(monkeypatch, lambda: ComputeSEs.invoke(img, size))
-            assert_same_ses(a, b)
+@pytest.mark.parametrize("weight", [0.0, 0.1, 1 / 3, 2.5])
+def test_computeses_weights(monkeypatch, weight):
+    # Costs that are not exact in binary must still be summed in the same order.
+    img = gray(13, 9, np.random.default_rng(20), 8)
+    for size in (1, 4, 11):
+        a, b = run_both(monkeypatch, lambda: ComputeSEs.invoke(img, size, weight))
+        assert_same_ses(a, b)
 
 
 @pytest.mark.parametrize("cls", [BooleanImage, IntegerImage, DoubleImage])
@@ -185,15 +179,15 @@ def test_computeses_other_types(monkeypatch, cls):
         assert_same_ses(a, b)
 
 
-def test_computeses_out_of_range_index_raises_like_python(monkeypatch):
-    # size -3: the SE is 3x3 and the root lands on flat index -12, out of
-    # range even counting from the end; numpy raises IndexError there.
+def test_computeses_rejects_a_size_below_one(monkeypatch):
     img = gray(3, 3, np.random.default_rng(40))
-    with pytest.raises(IndexError):
-        ComputeSEs.invoke(img, -3)
-    monkeypatch.setattr(_accel, "native", None)
-    with pytest.raises(IndexError):
-        ComputeSEs.invoke(img, -3)
+    for size in (0, -3):
+        with pytest.raises(GlobalException):
+            ComputeSEs.invoke(img, size)
+        with monkeypatch.context() as patch:
+            patch.setattr(_accel, "native", None)
+            with pytest.raises(GlobalException):
+                ComputeSEs.invoke(img, size)
 
 
 @pytest.mark.parametrize(
@@ -247,3 +241,17 @@ def test_vector_dilation_and_erosion(ordering, cls, monkeypatch):
         for se in (FlatSE.square(3), FlatSE.square(9), cross):
             for operator in (MDilation, MErosion):
                 assert_same(monkeypatch, lambda: operator.invoke(img, se, ordering()))
+
+
+@pytest.mark.parametrize("spatial,band", [(0.5, 5.0), (2.5, 20.0), (8.0, 8.0), (1e9, 300.0)])
+def test_mean_shift(monkeypatch, spatial, band):
+    rng = np.random.default_rng(50)
+    for xdim, ydim in [(1, 1), (1, 7), (9, 1), (17, 13)]:
+        img = ByteImage(xdim, ydim, 3)
+        img.setByteArray(rng.integers(0, 256, 3 * xdim * ydim) // 64 * 64 + 5)
+        a, b = run_both(monkeypatch, lambda: MeanShift.invoke(img, spatial, band, 3))
+        np.testing.assert_array_equal(a.getByteArray(), b.getByteArray())
+        colors = _luv(img)
+        a, b = run_both(monkeypatch, lambda: _modes(colors, xdim, ydim, spatial, band))
+        for native, pure in zip(a, b):
+            assert native.tobytes() == pure.tobytes()

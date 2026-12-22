@@ -1,5 +1,20 @@
-"""Histograms of per-pixel responses to circles and to point pairs of increasing radius
-(Aptoula and Lefevre).
+"""Extended morphological covariance (ECOV): for each pixel, the radius at which circles, or
+the triplets of a centre and two opposite points of a circle, respond most; the values are the
+fractions of pixels per radius. With ``n = size`` the output holds, in order:
+
+- ``2n``: circle histograms of erosion and dilation;
+- ``4n``: of opening, largest then second largest change, and the same for closing;
+- ``2(n + 1)``: of the number of radii whose opening, then closing, changes a pixel;
+- ``10n``: triplet openings and closings reduced over the orientations by maximum (closings
+  by minimum), minimum, median, variance and the angle between the largest and smallest
+  response, a pair of histograms each.
+
+For ``n = 12`` these are the 218 values of Aptoula's table 1, in another order.
+
+References:
+
+- Aptoula (2012), https://doi.org/10.1016/j.patcog.2012.06.004
+- Korkmaz and Aptoula (2012), https://doi.org/10.1109/SIU.2012.6204455
 """
 
 from __future__ import annotations
@@ -22,8 +37,6 @@ from ..mm.gray.GDilation import GDilation
 from ..mm.gray.GErosion import GErosion
 from ..mm.gray.GOpening import GOpening
 
-_DOUBLE_MAX = 1.7976931348623157e308
-
 
 def _runningExtreme(stack: np.ndarray, init: float, greater: bool) -> np.ndarray:
     """Index along the first axis of the first strict maximum (or minimum) of ``stack`` that
@@ -38,6 +51,16 @@ def _runningExtreme(stack: np.ndarray, init: float, greater: bool) -> np.ndarray
         idx = np.where(cond, k, idx)
         best = np.where(cond, d, best)
     return idx
+
+
+def _angleBetweenExtremes(stack: np.ndarray) -> np.ndarray:
+    """The angle between the orientations of the largest and smallest responses, at most a
+    right angle so that it does not change when the profile is rotated.
+    """
+    n = stack.shape[0]
+    apart = np.abs(_runningExtreme(stack, 0.0, True) - _runningExtreme(stack, math.inf, False))
+    # The fraction first: equal angles of different radii are then equal numbers.
+    return np.minimum(apart, n - apart) / n * math.pi
 
 
 class ExtendedMorphologicalCovariance(Algorithm):
@@ -132,21 +155,15 @@ class ExtendedMorphologicalCovariance(Algorithm):
             n = len(tmpsO2[j])
 
             stackO = np.stack([tmpsO2[j][k].getDoubleArray() for k in range(n)])
-            idxMaxO = _runningExtreme(stackO, 0.0, True)
-            idxMinO = _runningExtreme(stackO, _DOUBLE_MAX, False)
-            diffO = np.abs(idxMaxO - idxMinO).astype(np.float64)
-            tmpsO[j] = diffO * math.pi / n
+            tmpsO[j] = _angleBetweenExtremes(stackO)
 
             stackC = np.stack([tmpsC2[j][k].getDoubleArray() for k in range(n)])
-            idxMaxC = _runningExtreme(stackC, 0.0, True)
-            idxMinC = _runningExtreme(stackC, _DOUBLE_MAX, False)
-            diffC = np.abs(idxMaxC - idxMinC).astype(np.float64)
-            tmpsC[j] = diffC * math.pi / n
+            tmpsC[j] = _angleBetweenExtremes(stackC)
 
         dO_stack = np.stack(tmpsO)
         dC_stack = np.stack(tmpsC)
-        idxO = _runningExtreme(dO_stack, _DOUBLE_MAX, False)
-        idxC = _runningExtreme(dC_stack, _DOUBLE_MAX, False)
+        idxO = _runningExtreme(dO_stack, 0.0, True)
+        idxC = _runningExtreme(dC_stack, 0.0, True)
 
         countsO = np.bincount(idxO, minlength=size)
         countsC = np.bincount(idxC, minlength=size)
@@ -360,8 +377,8 @@ class ExtendedMorphologicalCovariance(Algorithm):
         absC2 = absC.copy()
         absC2[idxC, pix] = -1.0
 
-        idxO2 = _runningExtreme(absO2, 0.0, True)
-        idxC2 = _runningExtreme(absC2, 0.0, True)
+        idxO2 = _runningExtreme(absO2, -0.5, True)  # not the radius taken above
+        idxC2 = _runningExtreme(absC2, -0.5, True)
 
         countsO = np.bincount(idxO, minlength=size)
         countsO2 = np.bincount(idxO2, minlength=size)

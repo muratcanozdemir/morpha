@@ -9,12 +9,11 @@ from __future__ import annotations
 
 import numpy as np
 
+from ....._validate import grayLevels
 from .....Algorithm import Algorithm
+from .....BooleanImage import BooleanImage
 from .....Image import Image
-from ....segmentation.Threshold import Threshold
 from ...binary.path.BPathOpening import BPathOpening
-
-_BYTE_TO_DOUBLE = 0.00392156862745098
 
 
 class GPathOpening(Algorithm):
@@ -27,16 +26,14 @@ class GPathOpening(Algorithm):
         self.outputFields = "output"
 
     def execute(self) -> None:
-        self.output = self.input.newInstance(False)
-        self.output.fill(0)
+        pixels = grayLevels(self.input, 256)
         # Threshold decomposition: the highest level at which a pixel survives wins.
-        out = np.zeros(self.output.size(), dtype=np.int64)
+        out = np.zeros(pixels.shape, dtype=np.int64)
+        stackLevel = BooleanImage(self.input, False)
         for t in range(1, 256):
-            stackLevel = Threshold.invoke(self.input, _BYTE_TO_DOUBLE * t)
-
-            stackLevel = BPathOpening.invoke(stackLevel, self.length)
-            mask = stackLevel.getBooleanArray()
-            out[mask] = t
+            stackLevel.setBooleanArray(pixels >= t)
+            out[BPathOpening.invoke(stackLevel, self.length).getBooleanArray()] = t
+        self.output = self.input.newInstance(False)
         self.output.setByteArray(out)
 
     @staticmethod

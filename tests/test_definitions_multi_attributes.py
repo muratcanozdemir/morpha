@@ -14,7 +14,6 @@ from morpha.algorithms.mm.gray.connected.attribute.MultiInvariantMoment import (
     MultiInvariantMoment,
 )
 from morpha.algorithms.mm.multi.connected.attribute.MultiSdev import MultiSdev
-from morpha.algorithms.mm.multi.connected.attribute.MultiSdev2 import MultiSdev2
 
 F = np.random.default_rng(5).random((5, 6, 3))
 ZONE = [Point(x, y) for x, y in [(0, 0), (1, 0), (2, 1), (2, 2), (3, 2), (5, 4)]]
@@ -32,10 +31,6 @@ def passes_exactly_up_to(make, value: float) -> None:
 def test_multi_sdev_is_the_mean_distance_to_the_mean():
     distance = np.linalg.norm(VECTORS - VECTORS.mean(0), axis=1).mean()
     passes_exactly_up_to(MultiSdev, 255.0 * distance)
-
-
-def test_multi_sdev2_is_the_deviation_of_the_channel_means():
-    passes_exactly_up_to(MultiSdev2, 255.0 * VECTORS.mean(0).std())
 
 
 @pytest.mark.parametrize("order", range(1, 9))

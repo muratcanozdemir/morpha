@@ -34,7 +34,7 @@ class MLambdaLeveling(Algorithm):
         self.xdim = self.input.getXDim()
         self.ydim = self.input.getYDim()
         if self.lambda_ < 0 or self.lambda_ > 254:
-            raise GlobalException("The lambda value must be \\in [0,254]")
+            raise GlobalException("lambda_ must be from 0 to 254")
 
         requireSameDimensions(self.input, self.marker)
         while True:

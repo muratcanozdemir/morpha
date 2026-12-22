@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import numpy as np
+
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -26,51 +28,33 @@ class PetioleRemoval(Algorithm):
             raise GlobalException("Only single-channel images are supported")
 
         self.output = self.input.newInstance(True)
+        shape = self.input.getBooleanArray().reshape(self.input.getYDim(), self.input.getXDim())
 
         self.input = BTopHat.invoke(self.input, FlatSE.hLine(31))
 
         CCs = ConnectedComponents.invoke(self.input)
-
-        maxDims = [0] * len(CCs)
-        i = 0
-        for CC in CCs:
-            leftX = 2147483647
-            rightX = 0
-
-            topY = 2147483647
-            bottomY = 0
-            for p in CC:
-                if p.x < leftX:
-                    leftX = p.x
-                if p.x > rightX:
-                    rightX = p.x
-                if p.y > bottomY:
-                    bottomY = p.y
-                if p.y < topY:
-                    topY = p.y
-
-            maxDims[i] = max(rightX - leftX, bottomY - topY)
-            i += 1
-
-        max1 = 0
-        index1 = 0
-        for j in range(len(maxDims)):
-            if maxDims[j] > max1:
-                max1 = maxDims[j]
-                index1 = j
-
-        max2 = 0
-        index2 = 0
-        for j in range(len(maxDims)):
-            if j != index1:
-                if maxDims[j] > max2:
-                    max2 = maxDims[j]
-                    index2 = j
-
-        if max1 < 20 or (
-            Tools.centroid(CCs[index1]).y < 400 and Tools.centroid(CCs[index2]).y < 400
-        ):
+        # The longer side of each residue of the top-hat.
+        lengths = [
+            max(
+                max(p.x for p in CC) - min(p.x for p in CC),
+                max(p.y for p in CC) - min(p.y for p in CC),
+            )
+            for CC in CCs
+        ]
+        order = sorted(range(len(CCs)), key=lambda i: -lengths[i])
+        if not order or lengths[order[0]] < 20:
             return
+
+        # A stalk hangs low: one of the two longest residues must be centred below the
+        # middle of the shape.
+        rows = np.nonzero(shape.any(axis=1))[0]
+        middle = (rows[0] + rows[-1]) / 2
+        if all(Tools.centroid(CCs[i]).y < middle for i in order[:2]):
+            return
+
+        index1 = order[0]
+        index2 = order[1] if len(order) > 1 else order[0]
+        max1, max2 = lengths[index1], lengths[index2] if len(order) > 1 else 0
 
         indexMax = index1
         if max2 > 0 and max1 / max2 < 3.0:

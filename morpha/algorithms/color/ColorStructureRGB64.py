@@ -1,5 +1,6 @@
-"""Colour structure descriptor over 64 RGB colours: for each colour, the fraction of 8x8
-window positions that contain it.
+"""Colour structure descriptor over 64 RGB colours: for each colour, the fraction of window
+positions that contain it. The window holds 8x8 samples; on large images it spreads, taking
+every 2nd, 4th, ... pixel.
 
 References:
 
@@ -32,7 +33,12 @@ class ColorStructureRGB64(Algorithm):
         xdim = self.input.getXDim()
         ydim = self.input.getYDim()
         q = self.input.getByteArray().reshape(ydim, xdim, cdim) // 64
-        colors = q[:, :, 0] * 16 + q[:, :, 1] * 4 + q[:, :, 2]
+        # The subsampling factor of equation 8 of the paper.
+        step = 1
+        while (2 * step) * (2 * step) << 15 <= xdim * ydim:  # exact, without logarithms
+            step *= 2
+        colors = (q[:, :, 0] * 16 + q[:, :, 1] * 4 + q[:, :, 2])[::step, ::step]
+        ydim, xdim = colors.shape
         # An 8x8 structuring window, shrunk if the image is smaller.
         wy, wx = min(8, ydim), min(8, xdim)
         counts = np.zeros(64)

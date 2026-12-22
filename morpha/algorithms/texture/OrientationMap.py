@@ -13,8 +13,6 @@ from ...GlobalException import GlobalException
 from ...Image import Image
 from ...util.se.FlatSE import FlatSE
 
-_DOUBLE_MAX = 1.7976931348623157e308
-
 
 class OrientationMap(Algorithm):
     def __init__(self):
@@ -24,8 +22,8 @@ class OrientationMap(Algorithm):
         self.maskSize: int | None = None
         self._xdim: int = 0
         self._ydim: int = 0
-        self._max: float = -_DOUBLE_MAX
-        self._min: float = _DOUBLE_MAX
+        self._max: float = -math.inf
+        self._min: float = math.inf
         self.inputFields = "input, maskSize"
         self.outputFields = "output"
 

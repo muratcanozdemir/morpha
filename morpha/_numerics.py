@@ -11,8 +11,6 @@ INT_MAX = 2147483647
 LONG_MIN = -(2**63)
 LONG_MAX = 2**63 - 1
 
-DOUBLE_MAX_VALUE = 1.7976931348623157e308
-
 
 def round_offset(a: float) -> int:
     """Round a finite offset half away from zero, so that opposite offsets round alike. The
@@ -73,15 +71,6 @@ def _clamp_long_arr(v: np.ndarray) -> np.ndarray:
 # Python's int() truncates toward zero too, but raises on NaN/inf and never saturates.
 
 
-def split_fields(s: str, sep: str) -> list[str]:
-    if s == "":
-        return [""]
-    parts = s.split(sep)
-    while parts and parts[-1] == "":
-        parts.pop()
-    return parts
-
-
 def trunc_int32(a: float) -> int:
     if a != a:  # NaN
         return 0
@@ -111,20 +100,6 @@ def wrap_int8_arr(a: np.ndarray) -> np.ndarray:
     return (((a + 128) & 0xFF) - 128).astype(np.int8)
 
 
-def to_float32(a: float) -> float:
-    with np.errstate(over="ignore"):
-        # A magnitude beyond float range is expected to silently overflow to +-Infinity here
-        # rather than warn -- pytest's filterwarnings turns RuntimeWarning into an error
-        # project-wide.
-        return float(np.float32(a))
-
-
-def float32_div(a: float, b: float) -> float:
-    """Single-precision ``a / b``; a zero divisor gives an infinity or NaN."""
-    with np.errstate(over="ignore", divide="ignore", invalid="ignore"):
-        return float(np.float32(a) / np.float32(b))
-
-
 def wrap_int32(v: int) -> int:
     return ((int(v) + 0x80000000) & 0xFFFFFFFF) - 0x80000000
 
@@ -133,14 +108,6 @@ def wrap_int32_arr(a: np.ndarray) -> np.ndarray:
     """Elementwise :func:`wrap_int32` over an integer array, returning int32."""
     a = np.asarray(a, dtype=np.int64)
     return (((a + 0x80000000) & 0xFFFFFFFF) - 0x80000000).astype(np.int32)
-
-
-def shl32(v: int, n: int) -> int:
-    return wrap_int32(int(v) << (n & 31))
-
-
-def shr32(v: int, n: int) -> int:
-    return wrap_int32(v) >> (n & 31)
 
 
 def ushr32(v: int, n: int) -> int:
@@ -501,7 +468,6 @@ class Point:
 __all__ = [
     "byte_to_level",
     "level_to_byte",
-    "DOUBLE_MAX_VALUE",
     "INT_MAX",
     "INT_MIN",
     "LONG_MAX",
@@ -512,8 +478,6 @@ __all__ = [
     "trunc_mod",
     "wrap_int32",
     "wrap_int32_arr",
-    "shl32",
-    "shr32",
     "ushr32",
     "det_acos",
     "det_acos_arr",
@@ -531,8 +495,6 @@ __all__ = [
     "wrap_int8_arr",
     "fdiv",
     "fdiv_arr",
-    "to_float32",
-    "float32_div",
     "trunc_int32",
     "trunc_int32_arr",
     "det_log",
@@ -545,7 +507,6 @@ __all__ = [
     "round_half_up_arr",
     "det_sin",
     "det_sin_arr",
-    "split_fields",
     "det_sqrt",
     "det_tan",
     "det_tan_arr",

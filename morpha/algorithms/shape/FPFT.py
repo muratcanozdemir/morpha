@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import numpy as np
-
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -25,9 +23,7 @@ class FPFT(Algorithm):
         if self.input.getXDim() * self.input.getYDim() < 2:
             raise GlobalException("The image is too small for a polar Fourier transform")
         magnitude = FFT.invoke(self.input, True, 2)[0]
-        magnitude.setDoubleArray(np.clip(magnitude.getDoubleArray(), 0.0, 1.0))
         self.output = FFT.invoke(ToPolar.invoke(magnitude), True, 2)[0]
-        self.output.setDoubleArray(np.clip(self.output.getDoubleArray(), 0.0, 1.0))
 
     @staticmethod
     def invoke(img: Image) -> Image:

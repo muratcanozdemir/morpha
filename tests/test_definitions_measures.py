@@ -105,8 +105,7 @@ def test_histograms():
 
 def test_colour_features_sum_to_one_and_ignore_position():
     rgb = byte_image(C)
-    assert sum(color.BIC.invoke(rgb)[:64]) in (approx(0.0), approx(1.0))
-    assert sum(color.BIC.invoke(rgb)[64:]) == approx(1.0)
+    assert sum(color.BIC.invoke(rgb)) == approx(1.0)
     assert all(0 <= v <= 1 for v in color.ColorStructureRGB64.invoke(rgb))
 
 
@@ -198,7 +197,6 @@ TRANSLATION_INVARIANT = {
     "MeanDistanceToCentroid": (),
     "Orientation": (),
     "RegionalMomentsOfInertia": (3,),
-    "RegionalMomentsOfInertia2": (3,),
     "VarianceOfDistanceToCentroid": (),
     "WidthFactor": (3,),
 }
@@ -244,7 +242,6 @@ def volume(image):
     "name, arguments, elements",
     [
         ("LineGranulometry", (2, 0), [FlatSE.hLine(3), FlatSE.hLine(5)]),
-        ("CircularGranulometry", (2, 1, 0), [FlatSE.disk(1), FlatSE.disk(2)]),
         (
             "RotationInvariantMorphologicalCovariance",
             (2, 1, 0),

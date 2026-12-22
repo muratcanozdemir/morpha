@@ -25,10 +25,8 @@ class GMaxTreeIncrAttrOpening(Algorithm):
 
     def execute(self) -> None:
         root = MaxTree.invoke(self.input)
-        if not self.crit.test(root.pixels, self.input):
-            root = None
-        else:
-            self._processNode(root)
+        # The root is the whole image and always remains.
+        self._processNode(root)
 
         self.output = MaxTree.tree2Image(root, self.input.getXDim(), self.input.getYDim())
 

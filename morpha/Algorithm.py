@@ -15,7 +15,6 @@ from abc import ABC, abstractmethod
 
 import numpy as np
 
-from ._numerics import split_fields
 from .GlobalException import GlobalException
 from .Image import Image
 
@@ -75,8 +74,7 @@ class Algorithm(ABC):
     # ------------------------------------------------------------------
     @staticmethod
     def _getFields(s: str) -> list[str]:
-        # Trailing empty names are dropped.
-        return [t.strip() for t in split_fields(s, ",")]
+        return [t.strip() for t in s.split(",") if t.strip()]
 
     def _setInputFields(self, params) -> None:
         inputFieldNames = self._getFields(self.inputFields)
@@ -94,7 +92,7 @@ class Algorithm(ABC):
     def _getOutputFields(self) -> None:
         outputFieldNames = self._getFields(self.outputFields)
 
-        if not outputFieldNames or len(outputFieldNames[0]) == 0:
+        if not outputFieldNames:
             return
 
         self._output = [getattr(self, name) for name in outputFieldNames]

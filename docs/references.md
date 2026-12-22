@@ -3,11 +3,17 @@
 The papers behind the methods. Each module listed here also names them in its
 docstring. An algorithm without an entry has no single source recorded yet.
 
-## Achanta, Hemami, Estrada and Susstrunk (2009)
+## Achanta, Estrada, Wils and Susstrunk (2008)
 
-Frequency-tuned salient region detection. CVPR, 1597-1604. [doi:10.1109/CVPR.2009.5206596](https://doi.org/10.1109/CVPR.2009.5206596)
+Salient region detection and segmentation. ICVS, 66-75. [doi:10.1007/978-3-540-79547-6_7](https://doi.org/10.1007/978-3-540-79547-6_7)
 
 Used by `saliency.SaliencyMap`.
+
+## Aptoula (2012)
+
+Extending morphological covariance. Pattern Recognition 45, 4524-4535. [doi:10.1016/j.patcog.2012.06.004](https://doi.org/10.1016/j.patcog.2012.06.004)
+
+Used by `texture.ExtendedMorphologicalCovariance`.
 
 ## Breen and Jones (1996)
 
@@ -51,6 +57,12 @@ Use of the Hough transformation to detect lines and curves in pictures. CACM 15,
 
 Used by `hough.HoughTransformLine`.
 
+## Flusser (2000)
+
+On the independence of rotation moment invariants. Pattern Recognition 33, 1405-1410. [doi:10.1016/S0031-3203(99)00127-2](https://doi.org/10.1016/S0031-3203(99)00127-2)
+
+Used by `statistical.InvariantMoment`.
+
 ## Geraud, Carlinet, Crozet and Najman (2013)
 
 A quasi-linear algorithm to compute the tree of shapes of nD images. ISMM, 98-110. [doi:10.1007/978-3-642-38294-9_9](https://doi.org/10.1007/978-3-642-38294-9_9)
@@ -74,6 +86,12 @@ Used by `statistical.InvariantMoment`.
 Image indexing using color correlograms. CVPR, 762-768. [doi:10.1109/CVPR.1997.609412](https://doi.org/10.1109/CVPR.1997.609412)
 
 Used by `color.AutoCorrelogramHSY733`.
+
+## Korkmaz and Aptoula (2012)
+
+Extended morphological covariance (in Turkish). SIU. [doi:10.1109/SIU.2012.6204455](https://doi.org/10.1109/SIU.2012.6204455)
+
+Used by `texture.ExtendedMorphologicalCovariance`.
 
 ## Lerallut, Decenciere and Meyer (2007)
 
@@ -139,7 +157,7 @@ Used by `shape.DominantPointsDetection`.
 
 Antiextensive connected operators for image and sequence processing. IEEE TIP 7, 555-570. [doi:10.1109/83.663500](https://doi.org/10.1109/83.663500)
 
-Used by `mm.gray.connected.maxtree.MaxTree`, `hierarchy.MaxTree`, `hierarchy.MinTree`.
+Used by `mm.gray.connected.GMaxTreeNonIncrAttrOpening`, `mm.gray.connected.maxtree.MaxTree`, `hierarchy.MaxTree`, `hierarchy.MinTree`.
 
 ## Soille (2008)
 

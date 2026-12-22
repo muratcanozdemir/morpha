@@ -9,7 +9,6 @@ from ...BooleanImage import BooleanImage
 from ...GlobalException import GlobalException
 from ...Image import Image
 from ..flatzones.gray.GrayQFZ import GrayQFZ
-from ..shape.GrayConnectedComponents2 import GrayConnectedComponents2
 
 _SCALE_COUNT = 15
 _MIN_AREA = 250
@@ -35,16 +34,14 @@ class QFZBasedStableRegions(Algorithm):
         if self.cdim != 1:
             raise GlobalException("Only grayscale images are supported")
 
-        scales = [GrayQFZ.invoke(self.input, i * 10, i * 10) for i in range(1, _SCALE_COUNT + 1)]
+        # zones[s] = the flat zone of each pixel at scale s; area[s] = that zone's size.
+        zones = [
+            GrayQFZ.invoke(self.input, i * 10, i * 10).getIntArray().reshape(self.ydim, self.xdim)
+            for i in range(1, _SCALE_COUNT + 1)
+        ]
+        area = np.array([np.bincount(z.ravel())[z] for z in zones], dtype=np.int64)
 
-        zones = [GrayConnectedComponents2.invoke(s) for s in scales]
-
-        # area[s, x, y] = size of pixel (x, y)'s component at scale s.
-        area = np.array(
-            [[[len(zone) for zone in column] for column in z] for z in zones], dtype=np.int64
-        )
-
-        # Sizes[s] = 1 + how many consecutive scales t = s, s-1, ..., 0 keep
+        # Sizes[s] = how many consecutive scales t = s, s-1, ..., 0 keep
         # relativeAreaDiff(area[s], area[t]) < 0.2.
         sizes = np.empty_like(area)
         for s in range(_SCALE_COUNT - 1, -1, -1):
@@ -61,18 +58,10 @@ class QFZBasedStableRegions(Algorithm):
         maxArea = np.take_along_axis(area, maxIndex[None], axis=0)[0]
         keep = (m >= _SUCCESSIVE) & (maxArea >= _MIN_AREA)
 
-        # Each zone object is shared by all its pixels, so after its first visit it always
-        # hits the skip -- visit each one once.
         painted = np.zeros((self.ydim, self.xdim), dtype=bool)
-        seen: set[int] = set()
-        for x, y in zip(*np.nonzero(keep)):
-            zone = zones[maxIndex[x, y]][x][y]
-            if id(zone) in seen:
-                continue
-            seen.add(id(zone))
-            if not painted[zone[0].y, zone[0].x]:
-                for pt in zone:
-                    painted[pt.y, pt.x] = True
+        for scale in np.unique(maxIndex[keep]):
+            chosen = zones[scale][keep & (maxIndex == scale)]
+            painted |= np.isin(zones[scale], chosen)
 
         self.output = BooleanImage(self.input, False)
         self.output.setBooleanArray(painted.reshape(-1))

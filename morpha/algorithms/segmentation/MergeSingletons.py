@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+
 from ..._validate import requireLabels
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
@@ -38,7 +40,7 @@ class MergeSingletons(Algorithm):
         for y in range(self.ydim):
             for x in range(self.xdim):
                 if isSingle(x, y, self.xdim, self.ydim, self.output):
-                    distance = 1.7976931348623157e308
+                    distance = math.inf
 
                     p = self.original.getVXYByte(x, y)
                     newLabel = self.output.getXYInt(x, y)

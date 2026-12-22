@@ -9,20 +9,15 @@ from .attribute.Attribute import Attribute
 from .maxtree.MaxTree import MaxTree
 from .maxtree.Node import Node
 
-MAX = 3
-
 
 class GMaxTreeNonIncrMultiAttrOpening(Algorithm):
-    MAX = MAX
-
     def __init__(self):
         super().__init__()
         self.input: Image | None = None
         self.channel: int | None = None
         self.crit: Attribute | None = None
         self.output: Image | None = None
-        self.filteringStrategy: int | None = None
-        self.inputFields = "input, channel, crit, filteringStrategy"
+        self.inputFields = "input, channel, crit"
         self.outputFields = "output"
 
     def execute(self) -> None:
@@ -30,13 +25,8 @@ class GMaxTreeNonIncrMultiAttrOpening(Algorithm):
         if root is None:
             raise GlobalException("The component tree is empty")
 
-        if self.filteringStrategy is None:
-            self.filteringStrategy = MAX
-
-        if self.filteringStrategy == MAX:
-            root = self._maxRule(root)
-        else:
-            raise GlobalException("Invalid filtering strategy")
+        # The root is the whole image and always remains.
+        root.children = [n for n in map(self._maxRule, root.children) if n is not None]
 
         self.output = MaxTree.tree2Image(root, self.input.getXDim(), self.input.getYDim())
 
@@ -54,4 +44,4 @@ class GMaxTreeNonIncrMultiAttrOpening(Algorithm):
 
     @staticmethod
     def invoke(image: Image, channel: int, c: Attribute) -> Image:
-        return GMaxTreeNonIncrMultiAttrOpening().preprocess(image, channel, c, None)
+        return GMaxTreeNonIncrMultiAttrOpening().preprocess(image, channel, c)

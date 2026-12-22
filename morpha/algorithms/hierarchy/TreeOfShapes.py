@@ -87,7 +87,7 @@ def _propagate(low: list, high: list, height: int, width: int):
 class TreeOfShapes(Algorithm):
     """The level-set components of a mono-channel image with their holes filled,
     ordered by inclusion. It treats bright and dark structures alike. The image
-    is framed by the mean of its border pixels, which fixes what counts as
+    is framed by the median of its border pixels, which fixes what counts as
     outside."""
 
     def __init__(self):
@@ -102,7 +102,7 @@ class TreeOfShapes(Algorithm):
         image = values.astype(np.float64)
         border = np.ones(image.shape, bool)
         border[1:-1, 1:-1] = False
-        framed = np.pad(image, 1, constant_values=image[border].mean())
+        framed = np.pad(image, 1, constant_values=np.median(image[border]))
 
         low, high = _interpolate(framed)
         height, width = low.shape

@@ -1,8 +1,10 @@
 """Attribute opening for a non-increasing criterion, with the direct, subtractive, min or max
-filtering rule (Salembier et al.; Urbach et al.).
+filtering rule. The subtractive rule is that of Urbach and Wilkinson, "Shape-only granulometries
+and grey-scale shape filters" (2002); the others are Salembier et al.'s.
 
 References:
 
+- Salembier, Oliveras and Garrido (1998), https://doi.org/10.1109/83.663500
 - Breen and Jones (1996), https://doi.org/10.1006/cviu.1996.0066
 """
 
@@ -44,23 +46,21 @@ class GMaxTreeNonIncrAttrOpening(Algorithm):
         if self.filteringStrategy is None:
             self.filteringStrategy = MAX
 
+        # The root is the whole image and always remains (Salembier et al.).
         if self.filteringStrategy == DIRECT:
-            if not self.crit.test(root.pixels, self.input):
-                root = None
-            else:
-                self._directNode(root)
+            self._directNode(root)
         elif self.filteringStrategy == MIN:
-            if not self.crit.test(root.pixels, self.input):
-                root = None
-            else:
-                self._minRuleNode(root)
+            self._minRuleNode(root)
         elif self.filteringStrategy == SUBTRACTIVE:
-            if not self.crit.test(root.pixels, self.input):
-                root = None
-            else:
-                root = self._subtractiveNode(root, root.level, 0)[0]
+            root.children = [
+                kept
+                for child in root.children
+                for kept in self._subtractiveNode(child, root.level, 0)
+            ]
+            for child in root.children:
+                child.parent = root
         elif self.filteringStrategy == MAX:
-            root = self._maxRule(root)
+            root.children = [n for n in map(self._maxRule, root.children) if n is not None]
         else:
             raise GlobalException("Invalid filtering strategy")
 

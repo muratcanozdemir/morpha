@@ -13,7 +13,6 @@ import numpy as np
 
 from ... import _accel
 from ..._validate import neighbourhood, requireByteRange
-from ..._numerics import Point
 from ...Algorithm import Algorithm
 from ...Image import Image
 from ...IntegerImage import IntegerImage
@@ -55,118 +54,81 @@ class Watershed(Algorithm):
                 self.output.getPixels()[c :: self.cDim] = np.frombuffer(result, dtype="<i4")
                 continue
 
-            flag = False
+            self._flood(c)
 
-            fifo = deque()
-
-            currentLabel = 0
-
-            distro = self._calculateInputPixelDistro(c)
-            for i in range(256):
-                size = len(distro[i])
-                for j in range(size):
-                    p = distro[i][j]
-
-                    x = p.x
-                    y = p.y
-
-                    self.output.setXYCInt(x, y, c, MASK)
-                    if self._areThereLabelledNeighbours(x, y, c):
-                        self.output.setXYCInt(x, y, c, INQUEUE)
-                        fifo.append(p)
-
-                while fifo:
-                    p = fifo.popleft()
-                    x = p.x
-                    yq = p.y
-
-                    for j in range(yq - 1, yq + 2):
-                        for k in range(x - 1, x + 2):
-                            if (
-                                k >= 0
-                                and k < self.xDim
-                                and j >= 0
-                                and j < self.yDim
-                                and self._adjacent(k - x, j - yq)
-                            ):
-                                if (j != yq or k != x) and self.output.getXYCInt(k, j, c) > 0:
-                                    if self.output.getXYCInt(x, yq, c) == INQUEUE or (
-                                        self.output.getXYCInt(x, yq, c) == WSHED and flag
-                                    ):
-                                        self.output.setXYCInt(
-                                            x, yq, c, self.output.getXYCInt(k, j, c)
-                                        )
-                                    elif self.output.getXYCInt(
-                                        x, yq, c
-                                    ) > 0 and self.output.getXYCInt(
-                                        x, yq, c
-                                    ) != self.output.getXYCInt(k, j, c):
-                                        self.output.setXYCInt(x, yq, c, WSHED)
-                                        flag = False
-                                elif (
-                                    self.output.getXYCInt(k, j, c) == WSHED
-                                    and self.output.getXYCInt(x, yq, c) == INQUEUE
-                                ):
-                                    self.output.setXYCInt(x, yq, c, WSHED)
-                                    flag = True
-                                elif self.output.getXYCInt(k, j, c) == MASK:
-                                    self.output.setXYCInt(k, j, c, INQUEUE)
-                                    fifo.append(Point(k, j))
-
-                size = len(distro[i])
-                for j in range(size):
-                    p = distro[i][j]
-
-                    x = p.x
-                    y = p.y
-                    if self.output.getXYCInt(x, y, c) == MASK:
-                        currentLabel += 1
-                        fifo.append(p)
-                        self.output.setXYCInt(x, y, c, currentLabel)
-
-                        while fifo:
-                            p = fifo.popleft()
-                            x = p.x
-                            y = p.y
-
-                            for m in range(y - 1, y + 2):
-                                for k in range(x - 1, x + 2):
-                                    if (
-                                        k >= 0
-                                        and k < self.xDim
-                                        and m >= 0
-                                        and m < self.yDim
-                                        and (k != x or m != y)
-                                        and self._adjacent(k - x, m - y)
-                                        and self.output.getXYCInt(k, m, c) == MASK
-                                    ):
-                                        fifo.append(Point(k, m))
-                                        self.output.setXYCInt(k, m, c, currentLabel)
-
-    def _adjacent(self, dx: int, dy: int) -> bool:
-        """Whether an offset within the 3x3 window is in the neighbourhood."""
-        return self.connectivity == 8 or dx == 0 or dy == 0
-
-    def _calculateInputPixelDistro(self, c: int) -> list[list[Point]]:
-        distro: list[list[Point]] = [[] for _ in range(256)]
+    def _flood(self, c: int) -> None:
+        """Floods channel ``c`` level by level. On a plateau the basins advance one pixel
+        of geodesic distance at a time, and a pixel only looks at neighbours that are
+        closer to the basins than itself.
+        """
+        n = self.xDim * self.yDim
+        levels = self.input.getByteArray()[c :: self.cDim].tolist()
+        neighbours = [self._neighbours(p) for p in range(n)]
+        out = [INIT] * n
+        distance = [0] * n
+        buckets: list[list[int]] = [[] for _ in range(256)]
         for x in range(self.xDim):
             for y in range(self.yDim):
-                distro[self.input.getXYCByte(x, y, c)].append(Point(x, y))
-        return distro
+                p = x + self.xDim * y
+                buckets[levels[p]].append(p)
 
-    def _areThereLabelledNeighbours(self, x: int, y: int, c: int) -> bool:
-        for j in range(y - 1, y + 2):
-            for i in range(x - 1, x + 2):
-                if (
-                    i >= 0
-                    and i < self.xDim
-                    and j >= 0
-                    and j < self.yDim
-                    and self._adjacent(i - x, j - y)
-                ):
-                    if (i != x or j != y) and self.output.getXYCInt(i, j, c) >= 0:
-                        return True
-        return False
+        label = 0
+        for bucket in buckets:
+            fifo: deque[int] = deque()
+            for p in bucket:
+                out[p] = MASK
+                if any(out[q] >= 0 for q in neighbours[p]):
+                    out[p] = INQUEUE
+                    distance[p] = 1
+                    fifo.append(p)
+
+            current = 1
+            while fifo:
+                for _ in range(len(fifo)):  # the pixels at this distance
+                    p = fifo.popleft()
+                    flag = False  # p is on a line only because a neighbour is
+                    for q in neighbours[p]:
+                        if distance[q] < current and out[q] >= 0:
+                            if out[q] > 0:
+                                if out[p] == INQUEUE or (out[p] == WSHED and flag):
+                                    out[p] = out[q]
+                                elif out[p] > 0 and out[p] != out[q]:
+                                    out[p] = WSHED
+                                    flag = False
+                            elif out[p] == INQUEUE:
+                                out[p] = WSHED
+                                flag = True
+                        elif out[q] == MASK:
+                            out[q] = INQUEUE
+                            distance[q] = current + 1
+                            fifo.append(q)
+                current += 1
+
+            # What no basin reached are new minima.
+            for start in bucket:
+                distance[start] = 0
+                if out[start] != MASK:
+                    continue
+                label += 1
+                out[start] = label
+                fifo.append(start)
+                while fifo:
+                    for q in neighbours[fifo.popleft()]:
+                        if out[q] == MASK:
+                            out[q] = label
+                            fifo.append(q)
+
+        self.output.getPixels()[c :: self.cDim] = np.array(out, dtype=np.int32)
+
+    def _neighbours(self, p: int) -> list[int]:
+        """The in-image neighbours of the flat index ``p``, row by row."""
+        y, x = divmod(p, self.xDim)
+        return [
+            i + self.xDim * j
+            for j in range(max(y - 1, 0), min(y + 2, self.yDim))
+            for i in range(max(x - 1, 0), min(x + 2, self.xDim))
+            if (i, j) != (x, y) and (self.connectivity == 8 or i == x or j == y)
+        ]
 
     @staticmethod
     def invoke(input: Image, connectivity: int = 8) -> Image:

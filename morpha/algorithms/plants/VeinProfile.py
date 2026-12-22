@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from ..._validate import requireForeground
+from ..._validate import requireAtLeast, requireForeground
 from ..._numerics import fdiv
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
@@ -33,6 +33,9 @@ class VeinProfile(Algorithm):
     def execute(self) -> None:
         if self.input.getCDim() != 1:
             raise GlobalException("Only single-channel images are supported")
+        requireAtLeast("size", self.size, 1)
+        requireAtLeast("initialLength", self.initialLength, 1)
+        requireAtLeast("step", self.step, 0)
 
         mask = Threshold.invoke(self.input, 0.00392156862745098)
 
