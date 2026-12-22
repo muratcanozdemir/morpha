@@ -18,7 +18,7 @@ def vector_extremum(
     """Write into ``target`` the greatest (or least) vector of ``source`` at ``offsets`` around
     each pixel, ignoring those outside the image. Returns False where the Python code must do it."""
     native = _accel.native
-    order = _ORDERS.get(type(ordering))
+    order = _ORDERS.get(type(ordering))  # type: ignore[arg-type]
     if native is None or order is None:
         return False
     result = native.vector_extremum(

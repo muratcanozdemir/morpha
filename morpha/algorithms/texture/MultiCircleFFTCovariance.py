@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import numpy as np
+from ..._typing import UNSET
 from ..._validate import requireForeground
 from ..._numerics import fdiv
 from ...Algorithm import Algorithm
@@ -18,11 +20,11 @@ from ..mm.gray.GOpening import GOpening
 class MultiCircleFFTCovariance(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: list[float] | None = None
-        self.input: Image | None = None
-        self.len: int | None = None
-        self.step: int | None = None
-        self.howManyCircles: int | None = None
+        self.output: list[float] = UNSET
+        self.input: Image = UNSET
+        self.len: int = UNSET
+        self.step: int = UNSET
+        self.howManyCircles: int = UNSET
         self.inputFields = "input,len,step,howManyCircles"
         self.outputFields = "output"
 
@@ -59,6 +61,8 @@ class MultiCircleFFTCovariance(Algorithm):
                 )
 
     @staticmethod
-    def invoke(image: Image, length: int, step: int, howManyCircles: int) -> list[float]:
+    def invoke(
+        image: Image | np.ndarray, length: int, step: int, howManyCircles: int
+    ) -> list[float]:
         requireForeground(image)
         return MultiCircleFFTCovariance().preprocess(image, length, step, howManyCircles)

@@ -16,6 +16,8 @@ import heapq
 
 import numpy as np
 
+from ..._typing import AnyImage
+from ..._typing import UNSET
 from ... import _accel
 from ..._numerics import det_pow_arr, round_half_up_arr
 from ...Algorithm import Algorithm
@@ -163,11 +165,11 @@ def _prune(labels: np.ndarray, colors: np.ndarray, width: int, minimum: int) -> 
 class MeanShift(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: Image | None = None
-        self.input: Image | None = None
-        self.spatial: float | None = None
-        self.band: float | None = None
-        self.minimum: int | None = None
+        self.output: Image = UNSET
+        self.input: Image = UNSET
+        self.spatial: float = UNSET
+        self.band: float = UNSET
+        self.minimum: int = UNSET
         self.inputFields = "input, spatial, band, minimum"
         self.outputFields = "output"
 
@@ -192,5 +194,5 @@ class MeanShift(Algorithm):
         self.output.setByteArray(round_half_up_arr(means)[labels].reshape(-1))
 
     @staticmethod
-    def invoke(image: Image, spatial: float, band: float, minimum: int = 1) -> Image:
+    def invoke(image: AnyImage, spatial: float, band: float, minimum: int = 1) -> AnyImage:
         return MeanShift().preprocess(image, spatial, band, minimum)

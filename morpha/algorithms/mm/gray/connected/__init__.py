@@ -1,5 +1,6 @@
 """Connected operators."""
 
+from .AreaLimits import AreaLimits
 from .GAreaClosing import GAreaClosing
 from .GAreaOpening import GAreaOpening
 from .GMaxTreeIncrAttrClosing import GMaxTreeIncrAttrClosing
@@ -12,6 +13,7 @@ from .GMaxTreeNonIncrMultiAttrClosing import GMaxTreeNonIncrMultiAttrClosing
 from .GMaxTreeNonIncrMultiAttrOpening import GMaxTreeNonIncrMultiAttrOpening
 
 __all__ = [
+    "AreaLimits",
     "GAreaClosing",
     "GAreaOpening",
     "GMaxTreeIncrAttrClosing",

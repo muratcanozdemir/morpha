@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import numpy as np
+from ..._typing import UNSET
 from ..._validate import requireAtLeast, requireForeground
 from ..._numerics import fdiv
 from ...Algorithm import Algorithm
@@ -17,9 +19,9 @@ from ..segmentation.LabelsToMeanValue import LabelsToMeanValue
 class OrderedAngularVolumesHistogram(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: list[float] | None = None
-        self.input: Image | None = None
-        self.howManyAngles: int | None = None
+        self.output: list[float] = UNSET
+        self.input: Image = UNSET
+        self.howManyAngles: int = UNSET
         self.inputFields = "input, howManyAngles"
         self.outputFields = "output"
 
@@ -44,6 +46,6 @@ class OrderedAngularVolumesHistogram(Algorithm):
         self.output.sort()
 
     @staticmethod
-    def invoke(image: Image, howManyAngles: int) -> list[float]:
+    def invoke(image: Image | np.ndarray, howManyAngles: int) -> list[float]:
         requireForeground(image)
         return OrderedAngularVolumesHistogram().preprocess(image, howManyAngles)

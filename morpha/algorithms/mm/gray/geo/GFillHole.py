@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from ....._typing import AnyImage
+from ....._typing import UNSET
 from .....Algorithm import Algorithm
 from .....Image import Image
 from .FastGrayReconstruction import CONNECTIVITY4, FastGrayReconstruction
@@ -12,8 +14,8 @@ from .FastGrayReconstruction import CONNECTIVITY4, FastGrayReconstruction
 class GFillHole(Algorithm):
     def __init__(self):
         super().__init__()
-        self.inputImage: Image | None = None
-        self.output: Image | None = None
+        self.inputImage: Image = UNSET
+        self.output: Image = UNSET
         self.inputFields = "inputImage"
         self.outputFields = "output"
 
@@ -30,5 +32,5 @@ class GFillHole(Algorithm):
         self.output = FastGrayReconstruction.invoke(marker, image, CONNECTIVITY4, True)
 
     @staticmethod
-    def invoke(image: Image) -> Image:
+    def invoke(image: AnyImage) -> AnyImage:
         return GFillHole().preprocess(image)

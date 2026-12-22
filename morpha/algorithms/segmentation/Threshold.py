@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import numpy as np
+from typing import overload
+from ..._typing import UNSET
 from ...Algorithm import Algorithm
 from ...BooleanImage import BooleanImage
 from ...Image import Image
@@ -10,9 +13,9 @@ from ...Image import Image
 class Threshold(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: BooleanImage | None = None
-        self.input: Image | None = None
-        self.threshold: float | None = None
+        self.output: BooleanImage = UNSET
+        self.input: Image = UNSET
+        self.threshold: float = UNSET
         self.inputFields = "input, threshold"
         self.outputFields = "output"
 
@@ -27,6 +30,12 @@ class Threshold(Algorithm):
         pixels = self.input.getDoubleArray()
         self.output.setBooleanArray((pixels - self.threshold) >= -1.0e-8)
 
+    @overload
     @staticmethod
-    def invoke(image: Image, threshold: float) -> BooleanImage:
+    def invoke(image: Image, threshold: float) -> BooleanImage: ...
+    @overload
+    @staticmethod
+    def invoke(image: np.ndarray, threshold: float) -> np.ndarray: ...
+    @staticmethod
+    def invoke(image: Image | np.ndarray, threshold: float) -> BooleanImage | np.ndarray:
         return Threshold().preprocess(image, threshold)

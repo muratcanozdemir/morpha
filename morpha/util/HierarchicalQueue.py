@@ -12,7 +12,7 @@ class HierarchicalQueue:
     __slots__ = ("queue",)
 
     def __init__(self, size: int):
-        self.queue = [deque() for _ in range(size)]
+        self.queue: list[deque] = [deque() for _ in range(size)]
 
     def add(self, p, val: int) -> None:
         self.queue[val].append(p)

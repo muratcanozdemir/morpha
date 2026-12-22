@@ -14,6 +14,7 @@ import math
 
 import warnings
 
+from typing import cast
 from ..._numerics import Point, det_cos, det_sin, round_offset, trunc_div
 from ...BooleanImage import BooleanImage
 from ..Distance import Distance
@@ -27,8 +28,8 @@ class FlatSE(BooleanImage):
     def __init__(self, xdim: int, ydim: int, center: Point):
         super().__init__(xdim, ydim, 1)
         self.center = center
-        self.coords = None
-        self.listCoords = None
+        self.coords: list[Point] | None = None
+        self.listCoords: list[Point] | None = None
         self.BOX = False
 
     # ------------------------------------------------------------------
@@ -45,7 +46,7 @@ class FlatSE(BooleanImage):
 
     # ------------------------------------------------------------------
     @staticmethod
-    def square(size: int, x: int = None, y: int = None) -> "FlatSE":
+    def square(size: int, x: int | None = None, y: int | None = None) -> "FlatSE":
         """square(size) or square(size, x, y) with an explicit centre."""
         size = FlatSE._sizeControl(size)
         if x is None:
@@ -53,7 +54,7 @@ class FlatSE(BooleanImage):
             se.fillBoolean(True)
             se.BOX = True
             return se
-        se = FlatSE(size, size, Point(x, y))
+        se = FlatSE(size, size, Point(x, cast("int", y)))
         se.fillBoolean(True)
         if x == trunc_div(size, 2) and y == trunc_div(size, 2):
             se.BOX = True
@@ -105,7 +106,7 @@ class FlatSE(BooleanImage):
         return se
 
     @staticmethod
-    def hLine(size: int, x: int = None) -> "FlatSE":
+    def hLine(size: int, x: int | None = None) -> "FlatSE":
         size = FlatSE._sizeControl(size)
         if x is None:
             x = trunc_div(size, 2)
@@ -114,7 +115,7 @@ class FlatSE(BooleanImage):
         return se
 
     @staticmethod
-    def vLine(size: int, y: int = None) -> "FlatSE":
+    def vLine(size: int, y: int | None = None) -> "FlatSE":
         size = FlatSE._sizeControl(size)
         if y is None:
             y = trunc_div(size, 2)
@@ -150,13 +151,14 @@ class FlatSE(BooleanImage):
         size = radius * 2 + 1
         se = FlatSE(size, size, Point(trunc_div(size, 2), trunc_div(size, 2)))
         se.fillBoolean(False)
-        se.listCoords = []
+        coords: list[Point] = []
+        se.listCoords = coords
 
         perimeter = 8 * radius
         for i in range(perimeter):
             x, y = FlatSE._arcPoint(se, radius, i, perimeter)
             se.setXYBoolean(x, y, True)
-            FlatSE._addListCoord(se.listCoords, x - se.center.x, y - se.center.y)
+            FlatSE._addListCoord(coords, x - se.center.x, y - se.center.y)
         return se
 
     @staticmethod
@@ -266,18 +268,19 @@ class FlatSE(BooleanImage):
                 if self.getXYBoolean(x, y):
                     size += 1
 
-        self.coords = [None] * size
+        coords = cast("list[Point]", [None] * size)
 
         k = 0
         if self.getXYBoolean(self.center.x, self.center.y):
-            self.coords[k] = Point(0, 0)
+            coords[k] = Point(0, 0)
             k += 1
         for x in range(self.getXDim()):
             for y in range(self.getYDim()):
                 if self.getXYBoolean(x, y) and (x != self.center.x or y != self.center.y):
-                    self.coords[k] = Point(x - self.center.x, y - self.center.y)
+                    coords[k] = Point(x - self.center.x, y - self.center.y)
                     k += 1
-        return self.coords
+        self.coords = coords
+        return coords
 
     def getListCoords(self):
         return self.listCoords

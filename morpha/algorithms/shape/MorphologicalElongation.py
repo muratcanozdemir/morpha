@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._typing import UNSET
 from ..._validate import requireForeground
 from ..._numerics import fdiv
 from ...Algorithm import Algorithm
@@ -17,9 +18,9 @@ from ..mm.binary.BErosion import BErosion
 class MorphologicalElongation(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: float | None = None
-        self.input: Image | None = None
-        self.se: FlatSE | None = None
+        self.output: float = UNSET
+        self.input: Image = UNSET
+        self.se: FlatSE = UNSET
         self.inputFields = "input, se"
         self.outputFields = "output"
 
@@ -42,6 +43,6 @@ class MorphologicalElongation(Algorithm):
         self.output = fdiv(area, 4 * syc * syc)
 
     @staticmethod
-    def invoke(img: Image, se: FlatSE) -> float:
+    def invoke(img: Image | np.ndarray, se: FlatSE) -> float:
         requireForeground(img)
         return MorphologicalElongation().preprocess(img, se)

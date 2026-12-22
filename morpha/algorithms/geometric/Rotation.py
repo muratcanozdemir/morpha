@@ -6,6 +6,8 @@ import math
 
 import numpy as np
 
+from ..._typing import AnyImage
+from ..._typing import UNSET
 from ..._numerics import det_cos, det_sin, round_half_up_arr
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
@@ -18,10 +20,10 @@ class Rotation(Algorithm):
 
     def __init__(self):
         super().__init__()
-        self.output: Image | None = None
-        self.input: Image | None = None
-        self.theta: float | None = None
-        self.interpolation: int | None = None
+        self.output: Image = UNSET
+        self.input: Image = UNSET
+        self.theta: float = UNSET
+        self.interpolation: int = UNSET
         self.cdim = 0
         self.xdim = 0
         self.ydim = 0
@@ -62,5 +64,5 @@ class Rotation(Algorithm):
         self.output.setDoubleArray(np.where(valid[:, :, None], result, 0.0).reshape(-1))
 
     @staticmethod
-    def invoke(image: Image, theta: float, interpolation: int) -> Image:
+    def invoke(image: AnyImage, theta: float, interpolation: int) -> AnyImage:
         return Rotation().preprocess(image, theta, interpolation)

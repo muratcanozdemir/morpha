@@ -7,6 +7,8 @@ References:
 
 from __future__ import annotations
 
+from ....._typing import AnyImage
+from ....._typing import UNSET
 from .....Algorithm import Algorithm
 from .....Image import Image
 from ....point.Inversion import Inversion
@@ -17,9 +19,9 @@ class GAreaClosing(Algorithm):
     def __init__(self):
         super().__init__()
         self.levels = 256
-        self.input: Image | None = None
-        self.area: int | None = None
-        self.output: Image | None = None
+        self.input: Image = UNSET
+        self.area: int = UNSET
+        self.output: Image = UNSET
         self.inputFields = "input,area"
         self.outputFields = "output"
 
@@ -30,7 +32,7 @@ class GAreaClosing(Algorithm):
         self.output = Inversion.invoke(GAreaOpening.invoke(Inversion.invoke(self.input), self.area))
 
     @staticmethod
-    def invoke(image: Image, area: int, levels: int = 256) -> Image:
+    def invoke(image: AnyImage, area: int, levels: int = 256) -> AnyImage:
         algorithm = GAreaClosing()
         algorithm.levels = levels
         return algorithm.preprocess(image, area)

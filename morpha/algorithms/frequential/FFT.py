@@ -6,6 +6,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from typing import overload
+from ..._typing import UNSET
 from ..._numerics import det_atan2_arr
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
@@ -21,10 +23,10 @@ MAG_PHASE = 3
 class FFT(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: list[DoubleImage] | None = None
-        self.input: Image | None = None
-        self.shifted: bool | None = None
-        self.outputType: int | None = None
+        self.output: list[DoubleImage] = UNSET
+        self.input: Image = UNSET
+        self.shifted: bool = UNSET
+        self.outputType: int = UNSET
         self.inputFields = "input, shifted, outputType"
         self.outputFields = "output"
 
@@ -51,6 +53,14 @@ class FFT(Algorithm):
             image.setDoubleArray(part.reshape(-1))
             self.output.append(image)
 
+    @overload
     @staticmethod
-    def invoke(image: Image, shifted: bool, outputType: int) -> list[DoubleImage]:
+    def invoke(image: Image, shifted: bool, outputType: int) -> list[DoubleImage]: ...
+    @overload
+    @staticmethod
+    def invoke(image: np.ndarray, shifted: bool, outputType: int) -> list[np.ndarray]: ...
+    @staticmethod
+    def invoke(
+        image: Image | np.ndarray, shifted: bool, outputType: int
+    ) -> list[DoubleImage] | list[np.ndarray]:
         return FFT().preprocess(image, shifted, outputType)

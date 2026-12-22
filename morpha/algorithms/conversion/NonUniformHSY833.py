@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._typing import AnyImage
+from ..._typing import UNSET
 from ..._numerics import trunc_int32_arr
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
@@ -13,8 +15,8 @@ from ...Image import Image
 class NonUniformHSY833(Algorithm):
     def __init__(self):
         super().__init__()
-        self.input: Image | None = None
-        self.output: Image | None = None
+        self.input: Image = UNSET
+        self.output: Image = UNSET
         self.inputFields = "input"
         self.outputFields = "output"
 
@@ -54,5 +56,5 @@ class NonUniformHSY833(Algorithm):
         self.output.setByteArray(out.reshape(-1))
 
     @staticmethod
-    def invoke(image: Image) -> Image:
+    def invoke(image: AnyImage) -> AnyImage:
         return NonUniformHSY833().preprocess(image)

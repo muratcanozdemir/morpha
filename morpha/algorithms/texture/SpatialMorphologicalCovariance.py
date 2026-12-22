@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import numpy as np
+from ..._typing import UNSET
 from ..._validate import requireForeground
 from ..._numerics import Point, fdiv
 from ...Algorithm import Algorithm
@@ -15,11 +17,11 @@ from ._background import erodeOnBackground
 class SpatialMorphologicalCovariance(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: list[float] | None = None
-        self.input: Image | None = None
-        self.len: int | None = None
-        self.momentX: int | None = None
-        self.momentY: int | None = None
+        self.output: list[float] = UNSET
+        self.input: Image = UNSET
+        self.len: int = UNSET
+        self.momentX: int = UNSET
+        self.momentY: int = UNSET
         self.inputFields = "input,len, momentX, momentY"
         self.outputFields = "output"
 
@@ -79,6 +81,6 @@ class SpatialMorphologicalCovariance(Algorithm):
                 )
 
     @staticmethod
-    def invoke(image: Image, length: int, momentX: int, momentY: int) -> list[float]:
+    def invoke(image: Image | np.ndarray, length: int, momentX: int, momentY: int) -> list[float]:
         requireForeground(image)
         return SpatialMorphologicalCovariance().preprocess(image, length, momentX, momentY)

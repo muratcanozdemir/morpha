@@ -8,6 +8,8 @@ References:
 
 from __future__ import annotations
 
+import numpy as np
+from ..._typing import UNSET
 from ..._validate import requireForeground
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
@@ -18,9 +20,9 @@ from .SpatialMoment import SpatialMoment
 class InvariantMoment(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: list[float] | None = None
-        self.input: Image | None = None
-        self.order: int | None = None
+        self.output: list[float] = UNSET
+        self.input: Image = UNSET
+        self.order: int = UNSET
         self.inputFields = "input, order"
         self.outputFields = "output"
 
@@ -124,6 +126,6 @@ class InvariantMoment(Algorithm):
             raise GlobalException("Unreachable order")
 
     @staticmethod
-    def invoke(input: Image, order: int) -> list[float]:
+    def invoke(input: Image | np.ndarray, order: int) -> list[float]:
         requireForeground(input)
         return InvariantMoment().preprocess(input, order)

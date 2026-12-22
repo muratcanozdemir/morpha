@@ -33,7 +33,7 @@ def _call(feature, image):
         annotation = str(parameter.annotation)
         if parameter.default is not parameter.empty:
             break
-        if annotation == "Image":
+        if annotation in ("Image", "AnyImage", "Image | np.ndarray"):
             arguments.append(image)
         elif annotation == "FlatSE":
             arguments.append(FlatSE.square(3))

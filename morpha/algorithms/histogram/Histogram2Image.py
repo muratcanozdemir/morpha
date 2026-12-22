@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from ..._typing import UNSET
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...BooleanImage import BooleanImage
@@ -11,8 +12,8 @@ from ...Image import Image
 class Histogram2Image(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: Image | None = None
-        self.histo: list[float] | None = None
+        self.output: Image = UNSET
+        self.histo: list[float] = UNSET
         self.inputFields = "histo"
         self.outputFields = "output"
 

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from ..._typing import AnyImage
+from ..._typing import UNSET
 from ..._numerics import Point
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
@@ -11,10 +13,10 @@ from ...Image import Image
 class Crop(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: Image | None = None
-        self.input: Image | None = None
-        self.p1: Point | None = None
-        self.p2: Point | None = None
+        self.output: Image = UNSET
+        self.input: Image = UNSET
+        self.p1: Point = UNSET
+        self.p2: Point = UNSET
         self.inputFields = "input,p1,p2"
         self.outputFields = "output"
 
@@ -51,5 +53,5 @@ class Crop(Algorithm):
         self.output.setDoubleArray(cropped.reshape(-1))
 
     @staticmethod
-    def invoke(image: Image, p1: Point, p2: Point) -> Image:
+    def invoke(image: AnyImage, p1: Point, p2: Point) -> AnyImage:
         return Crop().preprocess(image, p1, p2)

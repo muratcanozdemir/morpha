@@ -14,6 +14,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from ....._typing import AnyImage
+from ....._typing import UNSET
 from ..... import _accel
 from .....Algorithm import Algorithm
 from .....BooleanImage import BooleanImage
@@ -89,9 +91,9 @@ def path_run_lengths(mask: list[bool], xdim: int, ydim: int) -> list[int]:
 class BPathOpening(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: Image | None = None
-        self.input: Image | None = None
-        self.length: int | None = None
+        self.output: Image = UNSET
+        self.input: Image = UNSET
+        self.length: int = UNSET
         self.inputFields = "input,length"
         self.outputFields = "output"
 
@@ -118,5 +120,5 @@ class BPathOpening(Algorithm):
         self.output.setBooleanArray(opened.reshape(-1))
 
     @staticmethod
-    def invoke(image: Image, length: int) -> Image:
+    def invoke(image: AnyImage, length: int) -> AnyImage:
         return BPathOpening().preprocess(image, length)

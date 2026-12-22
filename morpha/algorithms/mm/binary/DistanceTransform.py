@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from ...._typing import AnyImage
+from ...._typing import UNSET
 from ....Algorithm import Algorithm
 from ....ByteImage import ByteImage
 from ....GlobalException import GlobalException
@@ -18,9 +20,9 @@ class DistanceTransform(Algorithm):
 
     def __init__(self):
         super().__init__()
-        self.output: Image | None = None
-        self.input: Image | None = None
-        self.distance: int | None = None
+        self.output: Image = UNSET
+        self.input: Image = UNSET
+        self.distance: int = UNSET
         self.inputFields = "input,distance"
         self.outputFields = "output"
 
@@ -55,5 +57,5 @@ class DistanceTransform(Algorithm):
         self.output.setByteArray(outArr.reshape(-1))
 
     @staticmethod
-    def invoke(image: Image, distance: int) -> Image:
+    def invoke(image: AnyImage, distance: int) -> AnyImage:
         return DistanceTransform().preprocess(image, distance)

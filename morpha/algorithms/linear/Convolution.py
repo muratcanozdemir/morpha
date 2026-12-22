@@ -6,6 +6,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._typing import AnyImage
+from ..._typing import UNSET
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
 from ...Image import Image
@@ -24,9 +26,9 @@ def _mirror(a: np.ndarray, size: int) -> np.ndarray:
 class Convolution(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: Image | None = None
-        self.input: Image | None = None
-        self.se: NonFlatSE | None = None
+        self.output: Image = UNSET
+        self.input: Image = UNSET
+        self.se: NonFlatSE = UNSET
         self.inputFields = "input,se"
         self.outputFields = "output"
         self.xdim = 0
@@ -67,5 +69,5 @@ class Convolution(Algorithm):
 
     # ------------------------------------------------------------------
     @staticmethod
-    def invoke(image: Image, se: NonFlatSE) -> Image:
+    def invoke(image: AnyImage, se: NonFlatSE) -> AnyImage:
         return Convolution().preprocess(image, se)

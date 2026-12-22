@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._typing import UNSET
 from ..._validate import requireForeground
 from ..._numerics import det_pow, fdiv
 from ...Algorithm import Algorithm
@@ -15,8 +16,8 @@ from .Mean import Mean
 class Skewness(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: float | None = None
-        self.input: Image | None = None
+        self.output: float = UNSET
+        self.input: Image = UNSET
         self.inputFields = "input"
         self.outputFields = "output"
 
@@ -45,6 +46,6 @@ class Skewness(Algorithm):
         self.output = fdiv(s1, det_pow(s2, 1.5))
 
     @staticmethod
-    def invoke(img: Image) -> float:
+    def invoke(img: Image | np.ndarray) -> float:
         requireForeground(img)
         return Skewness().preprocess(img)

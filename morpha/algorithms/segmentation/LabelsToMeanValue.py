@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._typing import AnyImage
+from ..._typing import UNSET
 from ..._numerics import fdiv_arr
 from ..._validate import requireLabels
 from ...Algorithm import Algorithm
@@ -14,14 +16,14 @@ from ...Image import Image
 class LabelsToMeanValue(Algorithm):
     def __init__(self):
         super().__init__()
-        self.labelImage: Image | None = None
-        self.baseImage: Image | None = None
-        self.outputImage: Image | None = None
+        self.labelImage: Image = UNSET
+        self.baseImage: Image = UNSET
+        self.outputImage: Image = UNSET
         self.inputFields = "labelImage,baseImage"
         self.outputFields = "outputImage"
 
     def execute(self) -> None:
-        requireLabels(self.labelImage)
+        labelled = requireLabels(self.labelImage)
         if (self.labelImage.getXDim(), self.labelImage.getYDim()) != (
             self.baseImage.getXDim(),
             self.baseImage.getYDim(),
@@ -33,7 +35,7 @@ class LabelsToMeanValue(Algorithm):
         yDim = self.outputImage.getYDim()
         cDim = self.outputImage.getCDim()
 
-        labelsArr = self.labelImage.getIntArray().reshape(yDim, xDim).T.ravel()
+        labelsArr = labelled.getIntArray().reshape(yDim, xDim).T.ravel()
         # Renumber from 0, so negative or very large labels cost no extra memory.
         values, labelsArr = np.unique(labelsArr, return_inverse=True)
         nLabels = values.size
@@ -50,5 +52,5 @@ class LabelsToMeanValue(Algorithm):
         self.outputImage.setDoubleArray(out.reshape(-1))
 
     @staticmethod
-    def invoke(labels: Image, original: Image) -> Image:
+    def invoke(labels: AnyImage, original: AnyImage) -> AnyImage:
         return LabelsToMeanValue().preprocess(labels, original)

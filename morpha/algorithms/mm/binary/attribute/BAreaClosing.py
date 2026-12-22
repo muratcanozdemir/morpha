@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from ....._typing import AnyImage
+from ....._typing import UNSET
 from ..... import _accel
 from ....._numerics import Point
 from .....Algorithm import Algorithm
@@ -12,13 +14,13 @@ from .....Image import Image
 class BAreaClosing(Algorithm):
     def __init__(self):
         super().__init__()
-        self.input: Image | None = None
-        self.area: int | None = None
-        self.output: Image | None = None
+        self.input: Image = UNSET
+        self.area: int = UNSET
+        self.output: Image = UNSET
         self.inputFields = "input, area"
         self.outputFields = "output"
 
-        self._mask: BooleanImage | None = None
+        self._mask: BooleanImage = UNSET
         self.xdim = 0
         self.ydim = 0
 
@@ -95,5 +97,5 @@ class BAreaClosing(Algorithm):
         return True
 
     @staticmethod
-    def invoke(image: Image, area: int) -> Image:
+    def invoke(image: AnyImage, area: int) -> AnyImage:
         return BAreaClosing().preprocess(image, area)

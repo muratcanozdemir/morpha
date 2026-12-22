@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._typing import UNSET
 from ...Algorithm import Algorithm
 from ...Image import Image
 from .AlphaTree import AlphaTree
@@ -22,9 +23,9 @@ class OmegaTree(Algorithm):
 
     def __init__(self):
         super().__init__()
-        self.input: Image | None = None
-        self.connectivity: int | None = None
-        self.output: ComponentTree | None = None
+        self.input: Image = UNSET
+        self.connectivity: int = UNSET
+        self.output: ComponentTree = UNSET
         self.inputFields = "input, connectivity"
         self.outputFields = "output"
 
@@ -38,5 +39,5 @@ class OmegaTree(Algorithm):
         self.output = ComponentTree(parent, altitude, alpha.shape, alpha.values)
 
     @staticmethod
-    def invoke(image: Image, connectivity: int = 8) -> ComponentTree:
+    def invoke(image: Image | np.ndarray, connectivity: int = 8) -> ComponentTree:
         return OmegaTree().preprocess(image, connectivity)

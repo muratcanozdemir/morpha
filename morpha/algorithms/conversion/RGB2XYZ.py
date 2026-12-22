@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._typing import AnyImage
+from ..._typing import UNSET
 from ..._numerics import det_pow_arr
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
@@ -19,8 +21,8 @@ def srgb_to_linear(v: np.ndarray) -> np.ndarray:
 class RGB2XYZ(Algorithm):
     def __init__(self):
         super().__init__()
-        self.input: Image | None = None
-        self.output: Image | None = None
+        self.input: Image = UNSET
+        self.output: Image = UNSET
         self.inputFields = "input"
         self.outputFields = "output"
 
@@ -45,7 +47,7 @@ class RGB2XYZ(Algorithm):
         self.output.setDoubleArray(xyz.reshape(-1))
 
     @staticmethod
-    def convert(r: int, g: int, b: int) -> list[float]:
+    def convert(r: float, g: float, b: float) -> list[float]:
         rN, gN, bN = srgb_to_linear(np.array([r, g, b]) / 255.0).tolist()
 
         return [
@@ -55,5 +57,5 @@ class RGB2XYZ(Algorithm):
         ]
 
     @staticmethod
-    def invoke(image: Image) -> Image:
+    def invoke(image: AnyImage) -> AnyImage:
         return RGB2XYZ().preprocess(image)

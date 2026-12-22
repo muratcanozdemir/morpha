@@ -4,19 +4,22 @@ from __future__ import annotations
 
 import numpy as np
 
-from ...Algorithm import Algorithm
-from ...GlobalException import GlobalException
-from ...Image import Image
-from ..flatzones.gray.GrayFZ import GrayFZ
+from ....._typing import AnyImage
+from ....._validate import requireLabels
+from ....._typing import UNSET
+from .....Algorithm import Algorithm
+from .....GlobalException import GlobalException
+from .....Image import Image
+from ....flatzones.gray.GrayFZ import GrayFZ
 
 
 class AreaLimits(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: Image | None = None
-        self.ulimit: int | None = None
-        self.llimit: int | None = None
-        self.input: Image | None = None
+        self.output: Image = UNSET
+        self.ulimit: int = UNSET
+        self.llimit: int = UNSET
+        self.input: Image = UNSET
         self.inputFields = "input, ulimit, llimit"
         self.outputFields = "output"
         self.xdim = 0
@@ -31,12 +34,12 @@ class AreaLimits(Algorithm):
 
         self.output = self.input.newInstance(True)
 
-        labels = GrayFZ.invoke(self.input).getIntArray()
+        labels = requireLabels(GrayFZ.invoke(self.input)).getIntArray()
         areas = np.bincount(labels)[labels]
         pixels = np.array(self.input.getDoubleArray())
         pixels[(areas > self.ulimit) | (areas < self.llimit)] = 0
         self.output.setDoubleArray(pixels)
 
     @staticmethod
-    def invoke(input: Image, ulimit: int, llimit: int) -> Image:
+    def invoke(input: AnyImage, ulimit: int, llimit: int) -> AnyImage:
         return AreaLimits().preprocess(input, ulimit, llimit)

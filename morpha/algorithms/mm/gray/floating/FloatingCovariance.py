@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import numpy as np
+from ....._typing import UNSET
 from .....GlobalException import GlobalException
 from .....Algorithm import Algorithm
 from .....Image import Image
@@ -14,10 +16,10 @@ from ....texture._background import erodeOnBackground
 class FloatingCovariance(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: list[float] | None = None
-        self.input: Image | None = None
-        self.len: int | None = None
-        self.step: int | None = None
+        self.output: list[float] = UNSET
+        self.input: Image = UNSET
+        self.len: int = UNSET
+        self.step: int = UNSET
         self.inputFields = "input,len,step"
         self.outputFields = "output"
 
@@ -40,5 +42,5 @@ class FloatingCovariance(Algorithm):
                 self.output[c * self.len + i - 1] = Tools.volume(tmp, c) / originalVolumes[c]
 
     @staticmethod
-    def invoke(image: Image, length: int, step: int) -> list[float]:
+    def invoke(image: Image | np.ndarray, length: int, step: int) -> list[float]:
         return FloatingCovariance().preprocess(image, length, step)

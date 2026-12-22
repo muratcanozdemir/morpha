@@ -289,7 +289,7 @@ def test_floating_morphology_samples_bilinearly():
 
 
 def test_area_limits_zeroes_flat_zones_outside_the_range():
-    from morpha.algorithms.experimental import AreaLimits
+    from morpha.algorithms.mm.gray.connected import AreaLimits
 
     measure = reference("skimage.measure")
     f = (RNG.integers(1, 4, (13, 16)) * 60).astype(np.uint8)
@@ -299,8 +299,8 @@ def test_area_limits_zeroes_flat_zones_outside_the_range():
     assert np.array_equal(got, np.where((size < 3) | (size > 8), 0, f))
 
 
-def test_weird_takes_the_minimum_where_the_median_is_larger():
-    from morpha.algorithms.experimental import Weird
+def test_median_minimum_takes_the_minimum_where_the_median_is_larger():
+    from morpha.algorithms.mm.gray import GMedianMinimum
 
     f = RNG.random((13, 16))
 
@@ -310,5 +310,5 @@ def test_weird_takes_the_minimum_where_the_median_is_larger():
         return inside[0] if inside[inside.size // 2] > centre else centre
 
     want = ndi.generic_filter(f, rule, size=3, mode="constant", cval=np.nan)
-    got = doubles(Weird.invoke(double_image(f), FlatSE.square(3)))
+    got = doubles(GMedianMinimum.invoke(double_image(f), FlatSE.square(3)))
     np.testing.assert_allclose(got, want)

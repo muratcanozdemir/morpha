@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from ..._typing import AnyImage
+from ..._typing import UNSET
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
 from ...GlobalException import GlobalException
@@ -11,8 +13,8 @@ from ...Image import Image
 class RGB2AVG(Algorithm):
     def __init__(self):
         super().__init__()
-        self.input: Image | None = None
-        self.output: Image | None = None
+        self.input: Image = UNSET
+        self.output: Image = UNSET
         self.inputFields = "input"
         self.outputFields = "output"
 
@@ -34,5 +36,5 @@ class RGB2AVG(Algorithm):
         return (r + g + b) / 3.0
 
     @staticmethod
-    def invoke(image: Image) -> Image:
+    def invoke(image: AnyImage) -> AnyImage:
         return RGB2AVG().preprocess(image)

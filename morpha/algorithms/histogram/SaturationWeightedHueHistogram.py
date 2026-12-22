@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._typing import UNSET
 from ..._numerics import det_exp_arr
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
@@ -18,8 +19,8 @@ _NBINS = 12
 class SaturationWeightedHueHistogram(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: list[float] | None = None
-        self.hsy: Image | None = None
+        self.output: list[float] = UNSET
+        self.hsy: Image = UNSET
         self.inputFields = "hsy"
         self.outputFields = "output"
 
@@ -44,5 +45,5 @@ class SaturationWeightedHueHistogram(Algorithm):
         return 1.0 / (1.0 + det_exp_arr(-5.0 * (z - 0.5)))
 
     @staticmethod
-    def invoke(hsy: Image) -> list[float]:
+    def invoke(hsy: Image | np.ndarray) -> list[float]:
         return SaturationWeightedHueHistogram().preprocess(hsy)

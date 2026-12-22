@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 import struct
 
+from ..._typing import UNSET
 from ..._numerics import det_atan2
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
@@ -15,8 +16,8 @@ from ...Image import Image
 class LoadFLO(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: Image | None = None
-        self.path: str | None = None
+        self.output: Image = UNSET
+        self.path: str = UNSET
         self.inputFields = "path"
         self.outputFields = "output"
 

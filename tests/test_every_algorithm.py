@@ -250,6 +250,10 @@ def test_algorithm(algorithm, kind):
 def test_result_has_the_annotated_type(algorithm):
     """The package is typed: what ``invoke`` returns is what it says it returns."""
     annotated = str(inspect.signature(ALGORITHMS[algorithm].invoke).return_annotation).strip("'")
+    if annotated == "AnyImage":
+        annotated = "Image"
+    elif not annotated.startswith("list"):
+        annotated = annotated.split(" | ")[0]  # images in, so not the array alternative
     for make in INPUTS.values():
         result = run(algorithm, arguments(algorithm, make))
         if isinstance(result, str) and result.startswith("raised: "):

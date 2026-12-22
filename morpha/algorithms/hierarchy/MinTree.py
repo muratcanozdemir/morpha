@@ -5,6 +5,8 @@
 
 from __future__ import annotations
 
+import numpy as np
+from ..._typing import UNSET
 from ...Algorithm import Algorithm
 from ...Image import Image
 from .ComponentTree import ComponentTree
@@ -17,9 +19,9 @@ class MinTree(Algorithm):
 
     def __init__(self):
         super().__init__()
-        self.input: Image | None = None
-        self.connectivity: int | None = None
-        self.output: ComponentTree | None = None
+        self.input: Image = UNSET
+        self.connectivity: int = UNSET
+        self.output: ComponentTree = UNSET
         self.inputFields = "input, connectivity"
         self.outputFields = "output"
 
@@ -27,5 +29,5 @@ class MinTree(Algorithm):
         self.output = extremum_tree(self.input, self.connectivity, maximum=False)
 
     @staticmethod
-    def invoke(image: Image, connectivity: int = 8) -> ComponentTree:
+    def invoke(image: Image | np.ndarray, connectivity: int = 8) -> ComponentTree:
         return MinTree().preprocess(image, connectivity)

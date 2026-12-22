@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from functools import cmp_to_key
 
+import numpy as np
+from ......_typing import UNSET
 from ......_numerics import Point
 from ......Algorithm import Algorithm
 from ......GlobalException import GlobalException
@@ -16,8 +18,8 @@ from .MaxTreeNode import MaxTreeNode
 class MultivariateMaxTree(Algorithm):
     def __init__(self):
         super().__init__()
-        self.input: Image | None = None
-        self.vo: AlgebraicOrdering | None = None
+        self.input: Image = UNSET
+        self.vo: AlgebraicOrdering = UNSET
         self.root: MaxTreeNode | None = None
         self.inputFields = "input, vo"
         self.outputFields = "root"
@@ -27,15 +29,17 @@ class MultivariateMaxTree(Algorithm):
             raise GlobalException("Expected an image with at least two channels")
         xdim, ydim = self.input.getXDim(), self.input.getYDim()
         values = [self.input.getVXYDouble(x, y) for y in range(ydim) for x in range(xdim)]
-        order = sorted(
-            range(len(values)), key=cmp_to_key(lambda a, b: self.vo.compare(values[a], values[b]))
-        )
+
+        def compare(a: int, b: int) -> int:
+            return self.vo.compare(values[a], values[b])
+
+        order = sorted(range(len(values)), key=cmp_to_key(compare))
 
         # Grey level of each pixel: the rank of its vector among the distinct ones.
         level = [0] * len(values)
         for previous, p in zip(order, order[1:]):
             differs = any(Tools.cmpr(a, b) != 0 for a, b in zip(values[p], values[previous]))
-            level[p] = level[previous] + differs
+            level[p] = level[previous] + int(differs)
 
         # Union-find construction (Najman and Couprie), from the highest level down.
         parent = [-1] * len(values)
@@ -76,7 +80,7 @@ class MultivariateMaxTree(Algorithm):
             node.pixels.append(Point(p % xdim, p // xdim))
 
     @staticmethod
-    def invoke(image: Image, vo: AlgebraicOrdering) -> MaxTreeNode:
+    def invoke(image: Image | np.ndarray, vo: AlgebraicOrdering) -> MaxTreeNode:
         return MultivariateMaxTree().preprocess(image, vo)
 
     @staticmethod

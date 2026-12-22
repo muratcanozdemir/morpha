@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._typing import AnyImage
+from ..._typing import UNSET
 from ..._numerics import Point
 from ...Algorithm import Algorithm
 from ...BooleanImage import BooleanImage
@@ -19,9 +21,9 @@ from ._quickhull import quickhull
 class ConvexHull(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: BooleanImage | None = None
-        self.input: Image | None = None
-        self.filled: bool | None = None
+        self.output: Image = UNSET
+        self.input: Image = UNSET
+        self.filled: bool = UNSET
         self.inputFields = "input, filled"
         self.outputFields = "output"
 
@@ -39,5 +41,5 @@ class ConvexHull(Algorithm):
             self.output = BFillHole.invoke(self.output)
 
     @staticmethod
-    def invoke(image: Image, filled: bool) -> Image:
+    def invoke(image: AnyImage, filled: bool) -> AnyImage:
         return ConvexHull().preprocess(image, filled)

@@ -6,6 +6,8 @@ import heapq
 
 import numpy as np
 
+from ..._typing import AnyImage
+from ..._typing import UNSET
 from ..._validate import neighbourhood
 from ...Algorithm import Algorithm
 from ...Image import Image
@@ -16,8 +18,8 @@ class MarkerBasedWatershed(Algorithm):
     def __init__(self):
         super().__init__()
         self.connectivity = 8
-        self.inputImage: Image | None = None
-        self.outputImage: Image | None = None
+        self.inputImage: Image = UNSET
+        self.outputImage: Image = UNSET
         self.inputFields = "inputImage"
         self.outputFields = "outputImage"
 
@@ -73,7 +75,7 @@ class MarkerBasedWatershed(Algorithm):
         self.outputImage.setIntArray(labels.reshape(-1))
 
     @staticmethod
-    def invoke(input: Image, connectivity: int = 8) -> Image:
+    def invoke(input: AnyImage, connectivity: int = 8) -> AnyImage:
         algorithm = MarkerBasedWatershed()
         algorithm.connectivity = connectivity
         return algorithm.preprocess(input)

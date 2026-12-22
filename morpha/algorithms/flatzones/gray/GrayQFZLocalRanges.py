@@ -4,6 +4,8 @@ component.
 
 from __future__ import annotations
 
+from ...._typing import AnyImage
+from ...._typing import UNSET
 from ....Algorithm import Algorithm
 from ....ByteImage import ByteImage
 from ....GlobalException import GlobalException
@@ -15,10 +17,10 @@ class GrayQFZLocalRanges(Algorithm):
     def __init__(self):
         super().__init__()
         self.connectivity = 8
-        self.input: Image | None = None
-        self.alpha: int | None = None
-        self.omega: int | None = None
-        self.output: Image | None = None
+        self.input: Image = UNSET
+        self.alpha: int = UNSET
+        self.omega: int = UNSET
+        self.output: Image = UNSET
         self.inputFields = "input,alpha,omega"
         self.outputFields = "output"
 
@@ -34,7 +36,7 @@ class GrayQFZLocalRanges(Algorithm):
         self.output.setByteArray(levels.ravel())
 
     @staticmethod
-    def invoke(img: Image, alpha: int, omega: int, connectivity: int = 8) -> Image:
+    def invoke(img: AnyImage, alpha: int, omega: int, connectivity: int = 8) -> AnyImage:
         algorithm = GrayQFZLocalRanges()
         algorithm.connectivity = connectivity
         return algorithm.preprocess(img, alpha, omega)

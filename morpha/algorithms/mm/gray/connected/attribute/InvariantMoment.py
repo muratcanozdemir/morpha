@@ -61,7 +61,7 @@ class InvariantMoment(Attribute):
         m00 = det_pow(m00, alpha)
         return muXY / m00
 
-    def _invariantMoment(self, pixels, img, order: int) -> float:
+    def _invariantMoment(self, pixels, img, order: int) -> float:  # type: ignore[return]
         if order < 1 or order > 8:
             raise GlobalException("The order must be in [1, 8]")
 

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from ..._typing import AnyImage
+from ..._typing import UNSET
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
 from ...GlobalException import GlobalException
@@ -12,10 +14,10 @@ from ...util.ordering import AlgebraicOrdering
 class VectorialMinimum(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: Image | None = None
-        self.input1: Image | None = None
-        self.input2: Image | None = None
-        self.or_: AlgebraicOrdering | None = None
+        self.output: Image = UNSET
+        self.input1: Image = UNSET
+        self.input2: Image = UNSET
+        self.or_: AlgebraicOrdering = UNSET
         self.inputFields = "input1,input2,or_"
         self.outputFields = "output"
 
@@ -34,5 +36,5 @@ class VectorialMinimum(Algorithm):
                 self.output.setVXYDouble(x, y, self.or_.min(p1, p2))
 
     @staticmethod
-    def invoke(image1: Image, image2: Image, or_: AlgebraicOrdering) -> Image:
+    def invoke(image1: AnyImage, image2: AnyImage, or_: AlgebraicOrdering) -> AnyImage:
         return VectorialMinimum().preprocess(image1, image2, or_)

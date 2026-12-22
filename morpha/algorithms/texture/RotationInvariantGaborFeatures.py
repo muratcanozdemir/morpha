@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import math
 
+import numpy as np
+from ..._typing import UNSET
 from ..._numerics import trunc_div
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
@@ -25,9 +27,9 @@ _ORIENTATIONS = [
 class RotationInvariantGaborFeatures(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: list[float] | None = None
-        self.input: Image | None = None
-        self.scales: int | None = None
+        self.output: list[float] = UNSET
+        self.input: Image = UNSET
+        self.scales: int = UNSET
         self.inputFields = "input,scales"
         self.outputFields = "output"
 
@@ -48,5 +50,5 @@ class RotationInvariantGaborFeatures(Algorithm):
             self.output[2 * (i - 1) + 1] = sdev
 
     @staticmethod
-    def invoke(image: Image, scales: int) -> list[float]:
+    def invoke(image: Image | np.ndarray, scales: int) -> list[float]:
         return RotationInvariantGaborFeatures().preprocess(image, scales)

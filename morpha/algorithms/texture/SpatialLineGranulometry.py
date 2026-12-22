@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import numpy as np
+from ..._typing import UNSET
 from ..._validate import requireForeground
 from ..._numerics import fdiv
 from ...Algorithm import Algorithm
@@ -26,10 +28,10 @@ MOMENT = 4
 class SpatialLineGranulometry(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: list[float] | None = None
-        self.input: Image | None = None
-        self.len: int | None = None
-        self.valuation: int | None = None
+        self.output: list[float] = UNSET
+        self.input: Image = UNSET
+        self.len: int = UNSET
+        self.valuation: int = UNSET
         self.momentx: int = 0
         self.momenty: int = 0
         self.inputFields = "input,len,valuation,momentx,momenty"
@@ -79,7 +81,7 @@ class SpatialLineGranulometry(Algorithm):
 
     @staticmethod
     def invoke(
-        image: Image, length: int, valuation: int, momentx: int = 0, momenty: int = 0
+        image: Image | np.ndarray, length: int, valuation: int, momentx: int = 0, momenty: int = 0
     ) -> list[float]:
         requireForeground(image)
         return SpatialLineGranulometry().preprocess(image, length, valuation, momentx, momenty)

@@ -6,6 +6,8 @@ import math
 
 import numpy as np
 
+from ..._typing import AnyImage
+from ..._typing import UNSET
 from ..._numerics import det_acos_arr, fdiv_arr, trunc_int32_arr
 from ...Algorithm import Algorithm
 from ...ByteImage import ByteImage
@@ -18,8 +20,8 @@ TWO_PI = math.tau
 class RGB2NUHSY733(Algorithm):
     def __init__(self):
         super().__init__()
-        self.input: Image | None = None
-        self.output: Image | None = None
+        self.input: Image = UNSET
+        self.output: Image = UNSET
         self.inputFields = "input"
         self.outputFields = "output"
 
@@ -73,5 +75,5 @@ class RGB2NUHSY733(Algorithm):
         self.output.setByteArray(out.reshape(-1))
 
     @staticmethod
-    def invoke(image: Image) -> Image:
+    def invoke(image: AnyImage) -> AnyImage:
         return RGB2NUHSY733().preprocess(image)

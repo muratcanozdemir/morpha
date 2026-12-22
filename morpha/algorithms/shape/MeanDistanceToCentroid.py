@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import numpy as np
+from ..._typing import UNSET
 from ..._numerics import fdiv
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
@@ -14,8 +16,8 @@ from ..geometric.ImageCentroid import ImageCentroid
 class MeanDistanceToCentroid(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: float | None = None
-        self.input: Image | None = None
+        self.output: float = UNSET
+        self.input: Image = UNSET
         self.inputFields = "input"
         self.outputFields = "output"
 
@@ -37,5 +39,5 @@ class MeanDistanceToCentroid(Algorithm):
         self.output = fdiv(self.output, Tools.volume(self.input, 0))
 
     @staticmethod
-    def invoke(img: Image) -> float:
+    def invoke(img: Image | np.ndarray) -> float:
         return MeanDistanceToCentroid().preprocess(img)

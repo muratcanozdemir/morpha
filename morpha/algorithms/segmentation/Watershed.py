@@ -11,6 +11,9 @@ from collections import deque
 
 import numpy as np
 
+from typing import cast
+from ..._typing import AnyImage
+from ..._typing import UNSET
 from ... import _accel
 from ..._validate import neighbourhood, requireByteRange
 from ...Algorithm import Algorithm
@@ -27,8 +30,8 @@ class Watershed(Algorithm):
     def __init__(self):
         super().__init__()
         self.connectivity = 8
-        self.input: Image | None = None
-        self.output: Image | None = None
+        self.input: Image = UNSET
+        self.output: Image = UNSET
         self.xDim = 0
         self.yDim = 0
         self.cDim = 0
@@ -42,7 +45,8 @@ class Watershed(Algorithm):
         self.cDim = self.input.getCDim()
         neighbourhood(self.connectivity)
 
-        self.output = IntegerImage(self.xDim, self.yDim, self.cDim)
+        output = IntegerImage(self.xDim, self.yDim, self.cDim)
+        self.output = output
         self.output.fill(INIT)
         native = _accel.native
         for c in range(self.cDim):
@@ -51,7 +55,9 @@ class Watershed(Algorithm):
                 result = native.watershed_channel(
                     levels.tobytes(), self.xDim, self.yDim, self.connectivity
                 )
-                self.output.getPixels()[c :: self.cDim] = np.frombuffer(result, dtype="<i4")
+                cast(IntegerImage, self.output).getPixels()[c :: self.cDim] = np.frombuffer(
+                    result, dtype="<i4"
+                )
                 continue
 
             self._flood(c)
@@ -118,7 +124,7 @@ class Watershed(Algorithm):
                             out[q] = label
                             fifo.append(q)
 
-        self.output.getPixels()[c :: self.cDim] = np.array(out, dtype=np.int32)
+        cast(IntegerImage, self.output).getPixels()[c :: self.cDim] = np.array(out, dtype=np.int32)
 
     def _neighbours(self, p: int) -> list[int]:
         """The in-image neighbours of the flat index ``p``, row by row."""
@@ -131,7 +137,7 @@ class Watershed(Algorithm):
         ]
 
     @staticmethod
-    def invoke(input: Image, connectivity: int = 8) -> Image:
+    def invoke(input: AnyImage, connectivity: int = 8) -> AnyImage:
         algorithm = Watershed()
         algorithm.connectivity = connectivity
         return algorithm.preprocess(input)

@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._typing import AnyImage
+from ..._typing import UNSET
 from ...Algorithm import Algorithm
 from ...Image import Image
 
@@ -11,9 +13,9 @@ from ...Image import Image
 class AdditionC(Algorithm):
     def __init__(self):
         super().__init__()
-        self.inputImage: Image | None = None
-        self.output: Image | None = None
-        self.constant: float | None = None
+        self.inputImage: Image = UNSET
+        self.output: Image = UNSET
+        self.constant: float = UNSET
         self.inputFields = "inputImage,constant"
         self.outputFields = "output"
 
@@ -25,5 +27,5 @@ class AdditionC(Algorithm):
         self.output.setDoubleArray(np.clip(x, 0.0, 1.0))
 
     @staticmethod
-    def invoke(image: Image, constant: float) -> Image:
+    def invoke(image: AnyImage, constant: float) -> AnyImage:
         return AdditionC().preprocess(image, constant)

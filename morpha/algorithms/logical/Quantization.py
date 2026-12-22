@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from ..._typing import AnyImage
+from ..._typing import UNSET
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -12,9 +14,9 @@ _MASK = [-128, -64, -32, -16, -8, -4, -2, -1]
 class Quantization(Algorithm):
     def __init__(self):
         super().__init__()
-        self.input: Image | None = None
-        self.bit: int | None = None
-        self.output: Image | None = None
+        self.input: Image = UNSET
+        self.bit: int = UNSET
+        self.output: Image = UNSET
         self.inputFields = "input,bit"
         self.outputFields = "output"
 
@@ -26,5 +28,5 @@ class Quantization(Algorithm):
         self.output.setByteArray(self.input.getByteArray() & _MASK[self.bit - 1])
 
     @staticmethod
-    def invoke(img: Image, bit: int) -> Image:
+    def invoke(img: AnyImage, bit: int) -> AnyImage:
         return Quantization().preprocess(img, bit)

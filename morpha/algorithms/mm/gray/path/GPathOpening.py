@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from ....._typing import AnyImage
+from ....._typing import UNSET
 from ....._validate import grayLevels
 from .....Algorithm import Algorithm
 from .....BooleanImage import BooleanImage
@@ -19,9 +21,9 @@ from ...binary.path.BPathOpening import BPathOpening
 class GPathOpening(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: Image | None = None
-        self.input: Image | None = None
-        self.length: int | None = None
+        self.output: Image = UNSET
+        self.input: Image = UNSET
+        self.length: int = UNSET
         self.inputFields = "input,length"
         self.outputFields = "output"
 
@@ -37,5 +39,5 @@ class GPathOpening(Algorithm):
         self.output.setByteArray(out)
 
     @staticmethod
-    def invoke(image: Image, length: int) -> Image:
+    def invoke(image: AnyImage, length: int) -> AnyImage:
         return GPathOpening().preprocess(image, length)

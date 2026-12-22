@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._typing import AnyImage
+from ..._typing import UNSET
 from ..._numerics import trunc_int32, trunc_int32_arr
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
@@ -17,11 +19,11 @@ class Resample(Algorithm):
 
     def __init__(self):
         super().__init__()
-        self.output: Image | None = None
-        self.input: Image | None = None
-        self.ratioX: float | None = None
-        self.ratioY: float | None = None
-        self.method: int | None = None
+        self.output: Image = UNSET
+        self.input: Image = UNSET
+        self.ratioX: float = UNSET
+        self.ratioY: float = UNSET
+        self.method: int = UNSET
         self.inputFields = "input,ratioX,ratioY,method"
         self.outputFields = "output"
 
@@ -112,7 +114,7 @@ class Resample(Algorithm):
             dx2B = dx2[:, :, None]
             dx3B = dx3[:, :, None]
 
-            cc = [None, None, None, None]
+            cc: list[np.ndarray] = [UNSET] * 4
             for j in range(4):
                 n0 = img[rows[j], cols[0], :]
                 n1 = img[rows[j], cols[1], :]
@@ -149,5 +151,5 @@ class Resample(Algorithm):
         self.output.setDoubleArray(result.reshape(-1))
 
     @staticmethod
-    def invoke(image: Image, ratioX: float, ratioY: float, method: int) -> Image:
+    def invoke(image: AnyImage, ratioX: float, ratioY: float, method: int) -> AnyImage:
         return Resample().preprocess(image, ratioX, ratioY, method)

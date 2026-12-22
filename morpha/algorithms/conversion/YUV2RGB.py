@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._typing import AnyImage
+from ..._typing import UNSET
 from ..._numerics import round_half_up, round_half_up_arr, trunc_int32_arr
 from ...Algorithm import Algorithm
 from ...ByteImage import ByteImage
@@ -14,8 +16,8 @@ from ...Image import Image
 class YUV2RGB(Algorithm):
     def __init__(self):
         super().__init__()
-        self.input: Image | None = None
-        self.output: Image | None = None
+        self.input: Image = UNSET
+        self.output: Image = UNSET
         self.inputFields = "input"
         self.outputFields = "output"
 
@@ -45,5 +47,5 @@ class YUV2RGB(Algorithm):
         return [max(0, min(255, round_half_up(v * 255.0))) for v in rgb]
 
     @staticmethod
-    def invoke(image: Image) -> Image:
+    def invoke(image: AnyImage) -> AnyImage:
         return YUV2RGB().preprocess(image)

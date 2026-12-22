@@ -6,6 +6,8 @@ import math
 
 import numpy as np
 
+from ..._typing import AnyImage
+from ..._typing import UNSET
 from ..._numerics import (
     det_cos,
     det_cos_arr,
@@ -30,8 +32,8 @@ _TWO_PI_OVER_3 = 2.094395102393195
 class HSY2RGB(Algorithm):
     def __init__(self):
         super().__init__()
-        self.input: Image | None = None
-        self.output: Image | None = None
+        self.input: Image = UNSET
+        self.output: Image = UNSET
         self.inputFields = "input"
         self.outputFields = "output"
 
@@ -106,5 +108,5 @@ class HSY2RGB(Algorithm):
         return rgb
 
     @staticmethod
-    def invoke(image: Image) -> Image:
+    def invoke(image: AnyImage) -> AnyImage:
         return HSY2RGB().preprocess(image)

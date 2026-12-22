@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import importlib
 import os
 from types import ModuleType
 
@@ -7,7 +8,7 @@ native: ModuleType | None = None
 
 if not os.environ.get("MORPHA_PURE_PYTHON"):
     try:
-        from . import _native as native
+        native = importlib.import_module(f"{__package__}._native")
     except ImportError:
         if os.environ.get("MORPHA_REQUIRE_NATIVE"):
             raise

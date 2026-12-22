@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._typing import UNSET
 from ..._numerics import Point2D
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
@@ -16,8 +17,8 @@ from ...util.Tools import Tools
 class ImageCentroid(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: Point2D | None = None
-        self.input: Image | None = None
+        self.output: Point2D = UNSET
+        self.input: Image = UNSET
         self.inputFields = "input"
         self.outputFields = "output"
 
@@ -46,5 +47,5 @@ class ImageCentroid(Algorithm):
         self.output = Point2D(x_c / volume, y_c / volume)
 
     @staticmethod
-    def invoke(image: Image) -> Point2D:
+    def invoke(image: Image | np.ndarray) -> Point2D:
         return ImageCentroid().preprocess(image)

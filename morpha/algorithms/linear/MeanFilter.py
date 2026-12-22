@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import warnings
 
+from ..._typing import AnyImage
+from ..._typing import UNSET
 from ...Algorithm import Algorithm
 from ...Image import Image
 from ...util.se import NonFlatSE
@@ -13,9 +15,9 @@ from .Convolution import Convolution
 class MeanFilter(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: Image | None = None
-        self.inputImage: Image | None = None
-        self.size: int | None = None
+        self.output: Image = UNSET
+        self.inputImage: Image = UNSET
+        self.size: int = UNSET
         self.inputFields = "inputImage,size"
         self.outputFields = "output"
 
@@ -28,5 +30,5 @@ class MeanFilter(Algorithm):
         self.output = Convolution.invoke(self.inputImage, kernel.reflection())
 
     @staticmethod
-    def invoke(image: Image, size: int) -> Image:
+    def invoke(image: AnyImage, size: int) -> AnyImage:
         return MeanFilter().preprocess(image, size)

@@ -4,6 +4,8 @@ largest distance between any two pixels of a component.
 
 from __future__ import annotations
 
+from ...._typing import AnyImage
+from ...._typing import UNSET
 from ....Algorithm import Algorithm
 from ....GlobalException import GlobalException
 from ....Image import Image
@@ -15,10 +17,10 @@ class AngularQFZ(Algorithm):
     def __init__(self):
         super().__init__()
         self.connectivity = 8
-        self.input: Image | None = None
-        self.alpha: float | None = None
-        self.omega: float | None = None
-        self.output: Image | None = None
+        self.input: Image = UNSET
+        self.alpha: float = UNSET
+        self.omega: float = UNSET
+        self.output: Image = UNSET
         self.inputFields = "input,alpha,omega"
         self.outputFields = "output"
 
@@ -34,7 +36,7 @@ class AngularQFZ(Algorithm):
         self.output.setIntArray(labels.ravel())
 
     @staticmethod
-    def invoke(img: Image, alpha: float, omega: float, connectivity: int = 8) -> Image:
+    def invoke(img: AnyImage, alpha: float, omega: float, connectivity: int = 8) -> AnyImage:
         algorithm = AngularQFZ()
         algorithm.connectivity = connectivity
         return algorithm.preprocess(img, alpha, omega)

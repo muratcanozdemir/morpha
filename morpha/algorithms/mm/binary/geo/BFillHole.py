@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from ....._typing import AnyImage
+from ....._typing import UNSET
 from .....Algorithm import Algorithm
 from .....BooleanImage import BooleanImage
 from .....Image import Image
@@ -12,8 +14,8 @@ from .BReconstructionByDilation import BReconstructionByDilation
 class BFillHole(Algorithm):
     def __init__(self):
         super().__init__()
-        self.input: Image | None = None
-        self.output: Image | None = None
+        self.input: Image = UNSET
+        self.output: Image = UNSET
         self.inputFields = "input"
         self.outputFields = "output"
 
@@ -32,5 +34,5 @@ class BFillHole(Algorithm):
         self.output.setBooleanArray(~outside.getBooleanArray())
 
     @staticmethod
-    def invoke(image: Image) -> Image:
+    def invoke(image: AnyImage) -> AnyImage:
         return BFillHole().preprocess(image)

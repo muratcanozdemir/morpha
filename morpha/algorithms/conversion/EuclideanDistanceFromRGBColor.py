@@ -8,6 +8,8 @@ import math
 
 import numpy as np
 
+from ..._typing import AnyImage
+from ..._typing import UNSET
 from ..._numerics import det_exp_arr
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
@@ -18,12 +20,12 @@ from ...Image import Image
 class EuclideanDistanceFromRGBColor(Algorithm):
     def __init__(self):
         super().__init__()
-        self.input: Image | None = None
-        self.red: float | None = None
-        self.green: float | None = None
-        self.blue: float | None = None
-        self.output: Image | None = None
-        self.nonlinear: bool | None = None
+        self.input: Image = UNSET
+        self.red: float = UNSET
+        self.green: float = UNSET
+        self.blue: float = UNSET
+        self.output: Image = UNSET
+        self.nonlinear: bool = UNSET
         self.inputFields = "input, red, green, blue, nonlinear"
         self.outputFields = "output"
 
@@ -51,5 +53,5 @@ class EuclideanDistanceFromRGBColor(Algorithm):
         self.output.setDoubleArray(distance.reshape(-1))
 
     @staticmethod
-    def invoke(image: Image, red: float, green: float, blue: float, nonlinear: bool) -> Image:
+    def invoke(image: AnyImage, red: float, green: float, blue: float, nonlinear: bool) -> AnyImage:
         return EuclideanDistanceFromRGBColor().preprocess(image, red, green, blue, nonlinear)

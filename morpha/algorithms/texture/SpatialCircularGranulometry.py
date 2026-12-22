@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import numpy as np
+from ..._typing import UNSET
 from ..._validate import requireForeground
 from ..._numerics import fdiv
 from ...Algorithm import Algorithm
@@ -13,12 +15,12 @@ from ..statistical.SpatialMoment import SpatialMoment
 class SpatialCircularGranulometry(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: list[float] | None = None
-        self.input: Image | None = None
-        self.len: int | None = None
-        self.step: int | None = None
-        self.momentX: int | None = None
-        self.momentY: int | None = None
+        self.output: list[float] = UNSET
+        self.input: Image = UNSET
+        self.len: int = UNSET
+        self.step: int = UNSET
+        self.momentX: int = UNSET
+        self.momentY: int = UNSET
         self.inputFields = "input,len,step,momentX,momentY"
         self.outputFields = "output"
 
@@ -50,6 +52,8 @@ class SpatialCircularGranulometry(Algorithm):
         return SpatialMoment().preprocess(img.getChannel(channel), self.momentX, self.momentY)[0]
 
     @staticmethod
-    def invoke(image: Image, length: int, step: int, momentX: int, momentY: int) -> list[float]:
+    def invoke(
+        image: Image | np.ndarray, length: int, step: int, momentX: int, momentY: int
+    ) -> list[float]:
         requireForeground(image)
         return SpatialCircularGranulometry().preprocess(image, length, step, momentX, momentY)

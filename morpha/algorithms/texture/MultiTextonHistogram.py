@@ -11,6 +11,7 @@ import math
 
 import numpy as np
 
+from ..._typing import UNSET
 from ..._numerics import det_acos_arr
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
@@ -23,8 +24,8 @@ CSB = 18
 class MultiTextonHistogram(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: list[float] | None = None
-        self.input: Image | None = None
+        self.output: list[float] = UNSET
+        self.input: Image = UNSET
         self.inputFields = "input"
         self.outputFields = "output"
 
@@ -118,5 +119,5 @@ class MultiTextonHistogram(Algorithm):
             ) / 4.0
 
     @staticmethod
-    def invoke(image: Image) -> list[float]:
+    def invoke(image: Image | np.ndarray) -> list[float]:
         return MultiTextonHistogram().preprocess(image)

@@ -139,7 +139,7 @@ def fdiv(a: float, b: float) -> float:
     return a / b
 
 
-def fdiv_arr(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+def fdiv_arr(a: np.ndarray | float, b: np.ndarray | float) -> np.ndarray:
     a = np.asarray(a, dtype=np.float64)
     b = np.asarray(b, dtype=np.float64)
     with np.errstate(divide="ignore", invalid="ignore"):
@@ -324,7 +324,7 @@ def det_pow_arr(a: np.ndarray, b: float) -> np.ndarray:
         base = np.ascontiguousarray(a_flat[generic_idx], dtype="<f8")
         res = np.frombuffer(_NATIVE.pow_arr(base.tobytes(), b), dtype="<f8")
         out_flat[generic_idx] = res
-        generic_idx = ()
+        generic_idx = generic_idx[:0]
     for j in generic_idx:
         av = float(a_flat[j])
         try:
@@ -432,8 +432,10 @@ def det_exp_arr(x: np.ndarray) -> np.ndarray:
 
 class Point:
     __slots__ = ("x", "y")
+    x: int
+    y: int
 
-    def __init__(self, x: int = 0, y: int = 0):
+    def __init__(self, x: int | Point = 0, y: int = 0):
         if isinstance(x, Point):
             self.x, self.y = x.x, x.y
         else:

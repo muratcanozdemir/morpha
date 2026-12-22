@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from ....._typing import AnyImage
+from ....._typing import UNSET
 from .....Algorithm import Algorithm
 from .....Image import Image
 from .....util.ordering import AlgebraicOrdering
@@ -13,10 +15,10 @@ from .MMaxTreeIncrAttrOpening import MMaxTreeIncrAttrOpening
 class MMaxTreeIncrAttrClosing(Algorithm):
     def __init__(self):
         super().__init__()
-        self.input: Image | None = None
-        self.crit: MultiAttribute | None = None
-        self.output: Image | None = None
-        self.vo: AlgebraicOrdering | None = None
+        self.input: Image = UNSET
+        self.crit: MultiAttribute = UNSET
+        self.output: Image = UNSET
+        self.vo: AlgebraicOrdering = UNSET
         self.inputFields = "input, crit, vo"
         self.outputFields = "output"
 
@@ -26,5 +28,5 @@ class MMaxTreeIncrAttrClosing(Algorithm):
         )
 
     @staticmethod
-    def invoke(image: Image, c: MultiAttribute, vo: AlgebraicOrdering) -> Image:
+    def invoke(image: AnyImage, c: MultiAttribute, vo: AlgebraicOrdering) -> AnyImage:
         return MMaxTreeIncrAttrClosing().preprocess(image, c, vo)

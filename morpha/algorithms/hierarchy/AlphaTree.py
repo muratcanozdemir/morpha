@@ -5,6 +5,8 @@
 
 from __future__ import annotations
 
+import numpy as np
+from ..._typing import UNSET
 from ...Algorithm import Algorithm
 from ...Image import Image
 from ._build import binary_tree, differences, edges, merge_levels, pixel_array
@@ -19,9 +21,9 @@ class AlphaTree(Algorithm):
 
     def __init__(self):
         super().__init__()
-        self.input: Image | None = None
-        self.connectivity: int | None = None
-        self.output: ComponentTree | None = None
+        self.input: Image = UNSET
+        self.connectivity: int = UNSET
+        self.output: ComponentTree = UNSET
         self.inputFields = "input, connectivity"
         self.outputFields = "output"
 
@@ -35,5 +37,5 @@ class AlphaTree(Algorithm):
         self.output = ComponentTree(parent, altitude, values.shape[:2], values)
 
     @staticmethod
-    def invoke(image: Image, connectivity: int = 8) -> ComponentTree:
+    def invoke(image: Image | np.ndarray, connectivity: int = 8) -> ComponentTree:
         return AlphaTree().preprocess(image, connectivity)

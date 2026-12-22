@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import numpy as np
+from ..._typing import UNSET
 from ..._validate import requireAtLeast, requireForeground
 from ..._numerics import fdiv, round_half_up, trunc_int32
 from ...Algorithm import Algorithm
@@ -16,10 +18,10 @@ from ..mm.binary.geo.BFillHole import BFillHole
 class EdgeBackForeRatioHistogram(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: list[float] | None = None
-        self.input: Image | None = None
-        self.bins: int | None = None
-        self.windowRadius: int | None = None
+        self.output: list[float] = UNSET
+        self.input: Image = UNSET
+        self.bins: int = UNSET
+        self.windowRadius: int = UNSET
         self.inputFields = "input, bins, windowRadius"
         self.outputFields = "output"
 
@@ -61,6 +63,6 @@ class EdgeBackForeRatioHistogram(Algorithm):
             self.output[i] = fdiv(self.output[i], size)
 
     @staticmethod
-    def invoke(img: Image, bins: int, windowRadius: int) -> list[float]:
+    def invoke(img: Image | np.ndarray, bins: int, windowRadius: int) -> list[float]:
         requireForeground(img)
         return EdgeBackForeRatioHistogram().preprocess(img, bins, windowRadius)

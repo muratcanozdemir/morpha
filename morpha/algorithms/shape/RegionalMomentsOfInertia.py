@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import numpy as np
+from ..._typing import UNSET
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -12,9 +14,9 @@ from .MeanDistanceToCentroid import MeanDistanceToCentroid
 class RegionalMomentsOfInertia(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: list[float] | None = None
-        self.input: Image | None = None
-        self.slides: int | None = None
+        self.output: list[float] = UNSET
+        self.input: Image = UNSET
+        self.slides: int = UNSET
         self.inputFields = "input, slides"
         self.outputFields = "output"
 
@@ -27,5 +29,5 @@ class RegionalMomentsOfInertia(Algorithm):
         ]
 
     @staticmethod
-    def invoke(img: Image, slides: int) -> list[float]:
+    def invoke(img: Image | np.ndarray, slides: int) -> list[float]:
         return RegionalMomentsOfInertia().preprocess(img, slides)

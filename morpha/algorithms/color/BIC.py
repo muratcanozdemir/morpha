@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._typing import UNSET
 from ..._validate import requireByteRange
 from ..._numerics import fdiv_arr
 from ...Algorithm import Algorithm
@@ -22,8 +23,8 @@ from ...Image import Image
 class BIC(Algorithm):
     def __init__(self):
         super().__init__()
-        self.input: Image | None = None
-        self.output: list[float] | None = None
+        self.input: Image = UNSET
+        self.output: list[float] = UNSET
         self.inputFields = "input"
         self.outputFields = "output"
 
@@ -55,5 +56,5 @@ class BIC(Algorithm):
         self.output = fdiv_arr(output, float(xdim * ydim)).tolist()
 
     @staticmethod
-    def invoke(image: Image) -> list[float]:
+    def invoke(image: Image | np.ndarray) -> list[float]:
         return BIC().preprocess(image)

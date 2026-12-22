@@ -8,6 +8,7 @@ References:
 
 from __future__ import annotations
 
+from ..._typing import UNSET
 from ...DoubleImage import DoubleImage
 
 import math
@@ -27,9 +28,9 @@ from ._util import boundary
 class DominantPointsDetection(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: list[Point] | None = None
-        self.input: Image | None = None
-        self.epsilon: float | None = None
+        self.output: list[Point] = UNSET
+        self.input: Image = UNSET
+        self.epsilon: float = UNSET
         self.inputFields = "input, epsilon"
         self.outputFields = "output"
 
@@ -68,5 +69,5 @@ class DominantPointsDetection(Algorithm):
         self.output = [Point(*contour[i]) for i in sorted(keep)]
 
     @staticmethod
-    def invoke(img: Image, epsilon: float) -> list[Point]:
+    def invoke(img: Image | np.ndarray, epsilon: float) -> list[Point]:
         return DominantPointsDetection().preprocess(img, epsilon)

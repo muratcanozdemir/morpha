@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from ....._typing import AnyImage
+from ....._typing import UNSET
 from .....Algorithm import Algorithm
 from .....GlobalException import GlobalException
 from .....Image import Image
@@ -21,11 +23,11 @@ class MMaxTreeNonIncrAttrOpening(Algorithm):
 
     def __init__(self):
         super().__init__()
-        self.input: Image | None = None
-        self.crit: MultiAttribute | None = None
-        self.vo: AlgebraicOrdering | None = None
-        self.output: Image | None = None
-        self.filteringStrategy: int | None = None
+        self.input: Image = UNSET
+        self.crit: MultiAttribute = UNSET
+        self.vo: AlgebraicOrdering = UNSET
+        self.output: Image = UNSET
+        self.filteringStrategy: int = UNSET
         self.inputFields = "input, crit, vo, filteringStrategy"
         self.outputFields = "output"
 
@@ -41,9 +43,9 @@ class MMaxTreeNonIncrAttrOpening(Algorithm):
 
     @staticmethod
     def invoke(
-        image: Image,
+        image: AnyImage,
         c: MultiAttribute,
         vo: AlgebraicOrdering,
         filteringStrategy: int | None = None,
-    ) -> Image:
+    ) -> AnyImage:
         return MMaxTreeNonIncrAttrOpening().preprocess(image, c, vo, filteringStrategy)

@@ -6,6 +6,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._typing import AnyImage
+from ..._typing import UNSET
 from ..._numerics import det_exp_arr
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
@@ -17,11 +19,11 @@ from .RGB2HSY import RGB2HSY
 class DistanceFromHSYColor(Algorithm):
     def __init__(self):
         super().__init__()
-        self.input: Image | None = None
-        self.red: float | None = None
-        self.green: float | None = None
-        self.blue: float | None = None
-        self.output: Image | None = None
+        self.input: Image = UNSET
+        self.red: float = UNSET
+        self.green: float = UNSET
+        self.blue: float = UNSET
+        self.output: Image = UNSET
         self.inputFields = "input, red, green, blue"
         self.outputFields = "output"
 
@@ -50,5 +52,5 @@ class DistanceFromHSYColor(Algorithm):
         self.output.setDoubleArray(distance.reshape(-1))
 
     @staticmethod
-    def invoke(image: Image, red: float, green: float, blue: float) -> Image:
+    def invoke(image: AnyImage, red: float, green: float, blue: float) -> AnyImage:
         return DistanceFromHSYColor().preprocess(image, red, green, blue)

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._typing import UNSET
 from ...Algorithm import Algorithm
 from ...ByteImage import ByteImage
 from ...GlobalException import GlobalException
@@ -13,8 +14,8 @@ from ...Image import Image
 class LoadRAW(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: Image | None = None
-        self.path: str | None = None
+        self.output: Image = UNSET
+        self.path: str = UNSET
         self.inputFields = "path"
         self.outputFields = "output"
 

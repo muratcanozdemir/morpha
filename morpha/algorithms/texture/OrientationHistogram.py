@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._typing import UNSET
 from ..._validate import requireNoNaN
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
@@ -14,10 +15,10 @@ from .OrientationMap import OrientationMap
 class OrientationHistogram(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: list[float] | None = None
-        self.input: Image | None = None
-        self.bins: int | None = None
-        self.maskSize: int | None = None
+        self.output: list[float] = UNSET
+        self.input: Image = UNSET
+        self.bins: int = UNSET
+        self.maskSize: int = UNSET
         self._xdim: int = 0
         self._ydim: int = 0
         self.inputFields = "input, bins, maskSize"
@@ -52,5 +53,5 @@ class OrientationHistogram(Algorithm):
             self.output[i] /= size
 
     @staticmethod
-    def invoke(image: Image, bins: int, maskSize: int) -> list[float]:
+    def invoke(image: Image | np.ndarray, bins: int, maskSize: int) -> list[float]:
         return OrientationHistogram().preprocess(image, bins, maskSize)

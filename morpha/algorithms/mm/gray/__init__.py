@@ -13,6 +13,7 @@ from .GInterpolation import GInterpolation
 from .GLambdaLeveling import GLambdaLeveling
 from .GLaplacian import GLaplacian
 from .GMedianImage import GMedianImage
+from .GMedianMinimum import GMedianMinimum
 from .GOCCO import GOCCO
 from .GOpening import GOpening
 from .GRankFilter import GRankFilter
@@ -33,6 +34,7 @@ __all__ = [
     "GLambdaLeveling",
     "GLaplacian",
     "GMedianImage",
+    "GMedianMinimum",
     "GOpening",
     "GRankFilter",
     "GTopHat",

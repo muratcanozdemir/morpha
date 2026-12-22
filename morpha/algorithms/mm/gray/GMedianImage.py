@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from ...._typing import AnyImage
+from ...._typing import UNSET
 from ....Algorithm import Algorithm
 from ....GlobalException import GlobalException
 from ....Image import Image
@@ -16,9 +18,9 @@ from .GErosion import GErosion
 class GMedianImage(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: Image | None = None
-        self.input1: Image | None = None
-        self.input2: Image | None = None
+        self.output: Image = UNSET
+        self.input1: Image = UNSET
+        self.input2: Image = UNSET
         self.inputFields = "input1, input2"
         self.outputFields = "output"
 
@@ -40,5 +42,5 @@ class GMedianImage(Algorithm):
         self.output = m
 
     @staticmethod
-    def invoke(image: Image, image2: Image) -> Image:
+    def invoke(image: AnyImage, image2: AnyImage) -> AnyImage:
         return GMedianImage().preprocess(image, image2)

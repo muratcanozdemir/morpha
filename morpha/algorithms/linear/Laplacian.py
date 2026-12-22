@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from ..._typing import AnyImage
+from ..._typing import UNSET
 from ..._numerics import Point
 from ...Algorithm import Algorithm
 from ...Image import Image
@@ -13,9 +15,9 @@ from .Convolution import Convolution
 class Laplacian(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: Image | None = None
-        self.input: Image | None = None
-        self.normalized: bool | None = None
+        self.output: Image = UNSET
+        self.input: Image = UNSET
+        self.normalized: bool = UNSET
         self.inputFields = "input,normalized"
         self.outputFields = "output"
 
@@ -29,5 +31,5 @@ class Laplacian(Algorithm):
             self.output = ContrastStretch.invoke(self.output)
 
     @staticmethod
-    def invoke(image: Image, normalized: bool) -> Image:
+    def invoke(image: AnyImage, normalized: bool) -> AnyImage:
         return Laplacian().preprocess(image, normalized)

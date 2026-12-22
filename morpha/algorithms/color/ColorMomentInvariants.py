@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._typing import UNSET
 from ..._validate import requireForeground
 from ..._numerics import fdiv
 from ...Algorithm import Algorithm
@@ -31,8 +32,8 @@ def _powArr(a: np.ndarray, n: int) -> np.ndarray:
 class ColorMomentInvariants(Algorithm):
     def __init__(self):
         super().__init__()
-        self.input: Image | None = None
-        self.output: list[float] | None = None
+        self.input: Image = UNSET
+        self.output: list[float] = UNSET
         self.xdim = 0
         self.ydim = 0
         self.inputFields = "input"
@@ -232,6 +233,6 @@ class ColorMomentInvariants(Algorithm):
             return float(np.cumsum(flat)[-1]) if flat.size else 0.0
 
     @staticmethod
-    def invoke(image: Image) -> list[float]:
+    def invoke(image: Image | np.ndarray) -> list[float]:
         requireForeground(image)
         return ColorMomentInvariants().preprocess(image)

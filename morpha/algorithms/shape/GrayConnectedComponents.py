@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import numpy as np
+from ..._typing import UNSET
 from ..._validate import neighbourhood
 from ..._numerics import Point
 from ...Algorithm import Algorithm
@@ -14,12 +16,12 @@ class GrayConnectedComponents(Algorithm):
     def __init__(self):
         super().__init__()
         self.connectivity = 8
-        self.output: list[list[Point]] | None = None
-        self.input: Image | None = None
+        self.output: list[list[Point]] = UNSET
+        self.input: Image = UNSET
         self.xdim = 0
         self.ydim = 0
-        self._temp: BooleanImage | None = None
-        self._temp2: BooleanImage | None = None
+        self._temp: BooleanImage = UNSET
+        self._temp2: BooleanImage = UNSET
         self._stack: list[Point] = []
         self._list2: list[Point] = []
         self.inputFields = "input"
@@ -86,7 +88,7 @@ class GrayConnectedComponents(Algorithm):
         return pixels
 
     @staticmethod
-    def invoke(img: Image, connectivity: int = 8) -> list[list[Point]]:
+    def invoke(img: Image | np.ndarray, connectivity: int = 8) -> list[list[Point]]:
         algorithm = GrayConnectedComponents()
         algorithm.connectivity = connectivity
         return algorithm.preprocess(img)

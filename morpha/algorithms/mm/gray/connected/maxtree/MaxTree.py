@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from typing import cast
+from ......_typing import UNSET
 from ......_validate import requireByteRange
 from ......_numerics import Point, trunc_div, trunc_mod
 from ......Algorithm import Algorithm
@@ -27,16 +29,16 @@ GRAY_LEVELS = 256
 class MaxTree(Algorithm):
     def __init__(self):
         super().__init__()
-        self.input: Image | None = None
+        self.input: Image = UNSET
         self.root: Node | None = None
         self.inputFields = "input"
         self.outputFields = "root"
 
-        self._queue: HierarchicalQueue | None = None
-        self._nodes: list[list[Node | None]] | None = None
+        self._queue: HierarchicalQueue = UNSET
+        self._nodes: list[list[Node]] = UNSET
         self._S: list[Point] = []
-        self._levroot: list[Point | None] = []
-        self._parent: Image | None = None
+        self._levroot: list[Point] = []
+        self._parent: Image = UNSET
         self.xdim = 0
         self.ydim = 0
 
@@ -47,14 +49,15 @@ class MaxTree(Algorithm):
         self.xdim = self.input.getXDim()
         self.ydim = self.input.getYDim()
 
-        self._levroot = [None] * GRAY_LEVELS
+        # None marks a level with no root and a pixel with no node
+        self._levroot = cast("list[Point]", [None] * GRAY_LEVELS)
 
         self._parent = IntegerImage(self.input, False)
         self._parent.fill(-1)
 
         self._S = []
 
-        self._nodes = [[None] * self.xdim for _ in range(self.ydim)]
+        self._nodes = cast("list[list[Node]]", [[None] * self.xdim for _ in range(self.ydim)])
 
         self._queue = HierarchicalQueue(GRAY_LEVELS)
 
@@ -89,21 +92,21 @@ class MaxTree(Algorithm):
         for i in range(len(self._S) - 1, -1, -1):
             r = self._S[i]
 
-            p = self._nodes[r.y][r.x]
-            q = p.parent
-            if q is not None and q.level == p.level:
-                q.pixels.extend(p.pixels)
-                q.children.extend(p.children)
+            node = self._nodes[r.y][r.x]
+            q = node.parent
+            if q is not None and q.level == node.level:
+                q.pixels.extend(node.pixels)
+                q.children.extend(node.children)
 
-                self._nodes[r.y][r.x] = None
+                self._nodes[r.y][r.x] = UNSET
 
         for i in range(len(self._S) - 1):
             r = self._S[i]
 
-            p = self._nodes[r.y][r.x]
-            if p is not None:
-                q = p.parent
-                q.pixels.extend(p.pixels)
+            node = self._nodes[r.y][r.x]
+            if node is not None:
+                q = cast(Node, node.parent)
+                q.pixels.extend(node.pixels)
 
     def _flood(self, lambda_: int, r: Point) -> int:
         while not self._queue.isEmpty(lambda_):
@@ -132,7 +135,7 @@ class MaxTree(Algorithm):
                         while l > lambda_:
                             l = self._flood(l, self._levroot[l])
 
-        self._levroot[lambda_] = None
+        self._levroot[lambda_] = UNSET
 
         lpar = lambda_ - 1
         while lpar >= 0 and self._levroot[lpar] is None:
@@ -168,5 +171,5 @@ class MaxTree(Algorithm):
         return img
 
     @staticmethod
-    def invoke(image: Image) -> Node:
+    def invoke(image: Image | np.ndarray) -> Node:
         return MaxTree().preprocess(image)

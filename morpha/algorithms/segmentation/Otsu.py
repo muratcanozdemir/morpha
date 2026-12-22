@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._typing import UNSET
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -19,8 +20,8 @@ class Otsu(Algorithm):
     def __init__(self):
         super().__init__()
         self.levels = 256
-        self.output: int | None = None
-        self.input: Image | None = None
+        self.output: int = UNSET
+        self.input: Image = UNSET
         self.inputFields = "input"
         self.outputFields = "output"
 
@@ -41,7 +42,7 @@ class Otsu(Algorithm):
         self.output = int(np.argmax(variances)) + 1
 
     @staticmethod
-    def invoke(input: Image, levels: int = 256) -> int:
+    def invoke(input: Image | np.ndarray, levels: int = 256) -> int:
         algorithm = Otsu()
         algorithm.levels = levels
         return algorithm.preprocess(input)

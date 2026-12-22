@@ -11,6 +11,9 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._typing import AnyImage
+from ..._validate import requireLabels
+from ..._typing import UNSET
 from ..._numerics import round_half_up_arr
 from ...Algorithm import Algorithm
 from ...ByteImage import ByteImage
@@ -24,9 +27,9 @@ from ..flatzones.color.ColorQFZRGBMarginal import ColorQFZRGBMarginal
 class SaliencyMap(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: Image | None = None
-        self.input: Image | None = None
-        self.alpha: int | None = None
+        self.output: Image = UNSET
+        self.input: Image = UNSET
+        self.alpha: int = UNSET
         self.inputFields = "input, alpha"
         self.outputFields = "output"
 
@@ -52,7 +55,9 @@ class SaliencyMap(Algorithm):
         saliency = np.minimum(round_half_up_arr(total / len(sizes)), 255).reshape(-1)
         # Average the saliency over each quasi-flat zone of the input.
         regions = (
-            ColorQFZRGBMarginal.invoke(self.input, self.alpha, self.alpha).getIntArray().reshape(-1)
+            requireLabels(ColorQFZRGBMarginal.invoke(self.input, self.alpha, self.alpha))
+            .getIntArray()
+            .reshape(-1)
         )
         _, regions = np.unique(regions, return_inverse=True)
         regions = regions.reshape(-1)
@@ -61,5 +66,5 @@ class SaliencyMap(Algorithm):
         self.output.setByteArray(means[regions].astype(np.int64))
 
     @staticmethod
-    def invoke(img: Image, alpha: int = 50) -> Image:
+    def invoke(img: AnyImage, alpha: int = 50) -> AnyImage:
         return SaliencyMap().preprocess(img, alpha)

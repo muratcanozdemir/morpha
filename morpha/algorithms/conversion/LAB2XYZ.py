@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._typing import AnyImage
+from ..._typing import UNSET
 from ..._numerics import det_pow, det_pow_arr
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
@@ -17,8 +19,8 @@ _DELTA_OFFSET = 0.1379310344827586
 class LAB2XYZ(Algorithm):
     def __init__(self):
         super().__init__()
-        self.input: Image | None = None
-        self.output: Image | None = None
+        self.input: Image = UNSET
+        self.output: Image = UNSET
         self.inputFields = "input"
         self.outputFields = "output"
 
@@ -85,5 +87,5 @@ class LAB2XYZ(Algorithm):
         return xyz
 
     @staticmethod
-    def invoke(image: Image) -> Image:
+    def invoke(image: AnyImage) -> AnyImage:
         return LAB2XYZ().preprocess(image)

@@ -6,6 +6,8 @@ import math
 
 import numpy as np
 
+from ..._typing import AnyImage
+from ..._typing import UNSET
 from ..._numerics import det_cos_arr, det_sin_arr, trunc_div, trunc_int32_arr
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
@@ -15,8 +17,8 @@ from ...Image import Image
 class ToPolar(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: Image | None = None
-        self.input: Image | None = None
+        self.output: Image = UNSET
+        self.input: Image = UNSET
         self.inputFields = "input"
         self.outputFields = "output"
 
@@ -62,5 +64,5 @@ class ToPolar(Algorithm):
         self.output.setDoubleArray(gathered.reshape(-1))
 
     @staticmethod
-    def invoke(image: Image) -> Image:
+    def invoke(image: AnyImage) -> AnyImage:
         return ToPolar().preprocess(image)

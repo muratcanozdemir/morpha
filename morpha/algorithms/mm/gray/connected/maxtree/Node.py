@@ -16,8 +16,8 @@ class Node:
 
     def newInstance(self) -> "Node":
         n = Node(self.level)
-        for m in self.children:
-            n.children.append(m.newInstance())
-        for m in self.pixels:
-            n.pixels.append(Point(m.x, m.y))
+        for child in self.children:
+            n.children.append(child.newInstance())
+        for point in self.pixels:
+            n.pixels.append(Point(point.x, point.y))
         return n

@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._typing import AnyImage
+from ..._typing import UNSET
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -12,10 +14,10 @@ from ...Image import Image
 class ReversePCA(Algorithm):
     def __init__(self):
         super().__init__()
-        self.input: Image | None = None
-        self.eigenvectors: list[list[float]] | None = None
-        self.mean: list[float] | None = None
-        self.output: Image | None = None
+        self.input: Image = UNSET
+        self.eigenvectors: list[list[float]] = UNSET
+        self.mean: list[float] = UNSET
+        self.output: Image = UNSET
         self.inputFields = "input,eigenvectors,mean"
         self.outputFields = "output"
 
@@ -32,5 +34,5 @@ class ReversePCA(Algorithm):
         self.output.setDoubleArray(pixels.reshape(-1))
 
     @staticmethod
-    def invoke(input: Image, eigenvectors: list[list[float]], mean: list[float]) -> Image:
+    def invoke(input: AnyImage, eigenvectors: list[list[float]], mean: list[float]) -> AnyImage:
         return ReversePCA().preprocess(input, eigenvectors, mean)

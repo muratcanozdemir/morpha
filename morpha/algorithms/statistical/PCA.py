@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._typing import AnyImage
+from ..._typing import UNSET
 from ..._validate import requireNoNaN
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
@@ -13,11 +15,11 @@ from ...Image import Image
 class PCA(Algorithm):
     def __init__(self):
         super().__init__()
-        self.input: Image | None = None
-        self.output: Image | None = None
-        self.eigenvectors: list[list[float]] | None = None
-        self.eigenvalues: list[float] | None = None
-        self.mean: list[float] | None = None
+        self.input: Image = UNSET
+        self.output: Image = UNSET
+        self.eigenvectors: list[list[float]] = UNSET
+        self.eigenvalues: list[float] = UNSET
+        self.mean: list[float] = UNSET
         self.inputFields = "input"
         self.outputFields = "output, eigenvectors, eigenvalues, mean"
 
@@ -48,7 +50,7 @@ class PCA(Algorithm):
         self.output.setDoubleArray((centred @ vectors).reshape(-1))
 
     @staticmethod
-    def invoke(input: Image) -> Image:
+    def invoke(input: AnyImage) -> AnyImage:
         return PCA().preprocess(input)
 
     @staticmethod

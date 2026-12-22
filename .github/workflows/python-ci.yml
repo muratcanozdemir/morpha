@@ -31,6 +31,10 @@ jobs:
       - name: Ruff check
         run: uv run --locked --only-group lint ruff check .
 
+      # The package ships py.typed, so its annotations are part of the API.
+      - name: Type check
+        run: uv run --locked --group lint mypy
+
       # The Rust kernels (src/, built as morpha._native).
       - name: Rust format and lints
         run: |
@@ -99,3 +103,24 @@ jobs:
   dist:
     needs: [lint, test]
     uses: ./.github/workflows/python-wheels.yml
+
+  # The one check the main ruleset requires from this workflow, so that changing
+  # the matrices above does not mean editing the ruleset. It reads every job's
+  # own conclusion: needs.<id>.result has read as success for the dist workflow
+  # when one of its jobs was cancelled for want of a runner.
+  ci-ok:
+    if: always()
+    needs: [lint, test, dist]
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+    steps:
+      - name: Every job succeeded
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          jobs="repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs"
+          failed="$(gh api --paginate "$jobs" \
+            --jq '.jobs[] | select(.name != "ci-ok" and .conclusion != "success") | "\(.name): \(.conclusion)"')"
+          echo "${failed:-every job succeeded}"
+          [ -z "$failed" ]

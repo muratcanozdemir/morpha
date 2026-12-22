@@ -10,6 +10,8 @@ from __future__ import annotations
 
 from collections import deque
 
+from ....._typing import AnyImage
+from ....._typing import UNSET
 from ....._validate import requireNoNaN, requireSameDimensions
 from ....._numerics import Point
 from .....Algorithm import Algorithm
@@ -27,11 +29,11 @@ class FastGrayReconstruction(Algorithm):
 
     def __init__(self):
         super().__init__()
-        self.marker: Image | None = None
-        self.mask: Image | None = None
+        self.marker: Image = UNSET
+        self.mask: Image = UNSET
         self.connectivity: int = CONNECTIVITY8
         self.inverse: bool = False
-        self.output: Image | None = None
+        self.output: Image = UNSET
         self.inputFields = "marker,mask,connectivity,inverse"
         self.outputFields = "output"
 
@@ -221,5 +223,5 @@ class FastGrayReconstruction(Algorithm):
 
     # ------------------------------------------------------------------
     @staticmethod
-    def invoke(marker: Image, mask: Image, connectivity: int, inverse: bool) -> Image:
+    def invoke(marker: AnyImage, mask: AnyImage, connectivity: int, inverse: bool) -> AnyImage:
         return FastGrayReconstruction().preprocess(marker, mask, connectivity, inverse)

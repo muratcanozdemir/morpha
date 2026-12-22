@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import numpy as np
+from typing import overload
+from ...._typing import UNSET
 from ....Algorithm import Algorithm
 from ....GlobalException import GlobalException
 from ....Image import Image
@@ -16,10 +19,10 @@ from .MErosion import MErosion
 class MDMP(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: list[Image | None] | None = None
-        self.input: Image | None = None
-        self.size: int | None = None
-        self.or_: AlgebraicOrdering | None = None
+        self.output: list[Image | None] = UNSET
+        self.input: Image = UNSET
+        self.size: int = UNSET
+        self.or_: AlgebraicOrdering = UNSET
         self.inputFields = "input,size,or_"
         self.outputFields = "output"
 
@@ -53,6 +56,14 @@ class MDMP(Algorithm):
 
             previous = current
 
+    @overload
     @staticmethod
-    def invoke(image: Image, size: int, or_: AlgebraicOrdering) -> list[Image | None]:
+    def invoke(image: Image, size: int, or_: AlgebraicOrdering) -> list[Image | None]: ...
+    @overload
+    @staticmethod
+    def invoke(image: np.ndarray, size: int, or_: AlgebraicOrdering) -> list[np.ndarray | None]: ...
+    @staticmethod
+    def invoke(
+        image: Image | np.ndarray, size: int, or_: AlgebraicOrdering
+    ) -> list[Image | None] | list[np.ndarray | None]:
         return MDMP().preprocess(image, size, or_)

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from ....._typing import AnyImage
+from ....._typing import UNSET
 from .....Algorithm import Algorithm
 from .....Image import Image
 from .attribute.Attribute import Attribute
@@ -12,10 +14,10 @@ from .maxtree.Node import Node
 class GMaxTreeIncrMultiAttrOpening(Algorithm):
     def __init__(self):
         super().__init__()
-        self.input: Image | None = None
-        self.channel: int | None = None
-        self.crit: Attribute | None = None
-        self.output: Image | None = None
+        self.input: Image = UNSET
+        self.channel: int = UNSET
+        self.crit: Attribute = UNSET
+        self.output: Image = UNSET
         self.inputFields = "input, channel, crit"
         self.outputFields = "output"
 
@@ -32,5 +34,5 @@ class GMaxTreeIncrMultiAttrOpening(Algorithm):
             self._processNode(n)
 
     @staticmethod
-    def invoke(image: Image, channel: int, c: Attribute) -> Image:
+    def invoke(image: AnyImage, channel: int, c: Attribute) -> AnyImage:
         return GMaxTreeIncrMultiAttrOpening().preprocess(image, channel, c)

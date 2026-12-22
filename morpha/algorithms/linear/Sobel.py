@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import math
 
+from ..._typing import AnyImage
+from ..._typing import UNSET
 from ..._numerics import Point, det_atan2
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
@@ -25,10 +27,10 @@ class Sobel(Algorithm):
 
     def __init__(self):
         super().__init__()
-        self.output: Image | None = None
-        self.input: Image | None = None
-        self.type: int | None = None
-        self.normalized: bool | None = None
+        self.output: Image = UNSET
+        self.input: Image = UNSET
+        self.type: int = UNSET
+        self.normalized: bool = UNSET
         self.inputFields = "input,type,normalized"
         self.outputFields = "output"
 
@@ -73,5 +75,5 @@ class Sobel(Algorithm):
             raise GlobalException("Unsupported operation type")
 
     @staticmethod
-    def invoke(image: Image, type: int, normalized: bool) -> Image:
+    def invoke(image: AnyImage, type: int, normalized: bool) -> AnyImage:
         return Sobel().preprocess(image, type, normalized)

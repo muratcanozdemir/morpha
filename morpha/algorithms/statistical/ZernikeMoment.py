@@ -12,6 +12,7 @@ import math
 
 import numpy as np
 
+from ..._typing import UNSET
 from ..._validate import requireForeground
 from ..._numerics import det_atan2_arr, det_cos_arr, det_pow_arr, det_sin_arr, fdiv
 from ...Algorithm import Algorithm
@@ -22,10 +23,10 @@ from ...Image import Image
 class ZernikeMoment(Algorithm):
     def __init__(self):
         super().__init__()
-        self.moment: float | None = None
-        self.input: Image | None = None
-        self.m: int | None = None
-        self.n: int | None = None
+        self.moment: float = UNSET
+        self.input: Image = UNSET
+        self.m: int = UNSET
+        self.n: int = UNSET
         self.xdim = 0
         self.ydim = 0
         self.inputFields = "input, n, m"
@@ -89,7 +90,7 @@ class ZernikeMoment(Algorithm):
         ]
 
     @staticmethod
-    def invoke(input: Image, n: int, m: int) -> float:
+    def invoke(input: Image | np.ndarray, n: int, m: int) -> float:
         requireForeground(input)
         return ZernikeMoment().preprocess(input, n, m)
 

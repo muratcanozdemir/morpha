@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import math
 
+from ..._typing import AnyImage
+from ..._typing import UNSET
 from ..._validate import requireLabels
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
@@ -15,9 +17,9 @@ from ._util import isSingle
 class MergeSingletons(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: Image | None = None
-        self.labels: Image | None = None
-        self.original: Image | None = None
+        self.output: Image = UNSET
+        self.labels: Image = UNSET
+        self.original: Image = UNSET
         self.xdim = 0
         self.ydim = 0
         self.inputFields = "labels, original"
@@ -61,5 +63,5 @@ class MergeSingletons(Algorithm):
                     self.output.setXYInt(x, y, newLabel)
 
     @staticmethod
-    def invoke(labels: Image, original: Image) -> Image:
+    def invoke(labels: AnyImage, original: AnyImage) -> AnyImage:
         return MergeSingletons().preprocess(labels, original)

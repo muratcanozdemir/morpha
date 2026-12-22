@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._typing import UNSET
 from ..._numerics import fdiv
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
@@ -14,9 +15,9 @@ from ..geometric.ImageCentroid import ImageCentroid
 class CircularWidthFactor(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: list[float] | None = None
-        self.input: Image | None = None
-        self.slides: int | None = None
+        self.output: list[float] = UNSET
+        self.input: Image = UNSET
+        self.slides: int = UNSET
         self.inputFields = "input, slides"
         self.outputFields = "output"
 
@@ -41,5 +42,5 @@ class CircularWidthFactor(Algorithm):
         self.output = rings
 
     @staticmethod
-    def invoke(img: Image, slides: int) -> list[float]:
+    def invoke(img: Image | np.ndarray, slides: int) -> list[float]:
         return CircularWidthFactor().preprocess(img, slides)

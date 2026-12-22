@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from ...._typing import AnyImage
+from ...._typing import UNSET
 from ....Algorithm import Algorithm
 from ....Image import Image
 from ....util.se import FlatSE
@@ -18,9 +20,9 @@ from ....util.se import FlatSE
 class BDilation(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: Image | None = None
-        self.input: Image | None = None
-        self.se: FlatSE | None = None
+        self.output: Image = UNSET
+        self.input: Image = UNSET
+        self.se: FlatSE = UNSET
         self.inputFields = "input,se"
         self.outputFields = "output"
         self.xdim = 0
@@ -68,5 +70,5 @@ class BDilation(Algorithm):
 
     # ------------------------------------------------------------------
     @staticmethod
-    def invoke(image: Image, se: FlatSE) -> Image:
+    def invoke(image: AnyImage, se: FlatSE) -> AnyImage:
         return BDilation().preprocess(image, se)

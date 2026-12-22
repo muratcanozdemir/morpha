@@ -6,6 +6,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from ....._typing import AnyImage
+from ....._typing import UNSET
 from .....Algorithm import Algorithm
 from .....DoubleImage import DoubleImage
 from .....Image import Image
@@ -36,8 +38,8 @@ def regionalMaxima(image: Image, values: np.ndarray) -> Image:
 class GRegionalMaxima(Algorithm):
     def __init__(self):
         super().__init__()
-        self.inputImage: Image | None = None
-        self.output: Image | None = None
+        self.inputImage: Image = UNSET
+        self.output: Image = UNSET
         self.inputFields = "inputImage"
         self.outputFields = "output"
 
@@ -45,5 +47,5 @@ class GRegionalMaxima(Algorithm):
         self.output = regionalMaxima(self.inputImage, self.inputImage.getDoubleArray())
 
     @staticmethod
-    def invoke(image: Image) -> Image:
+    def invoke(image: AnyImage) -> AnyImage:
         return GRegionalMaxima().preprocess(image)
