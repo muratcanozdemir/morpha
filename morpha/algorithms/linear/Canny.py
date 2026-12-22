@@ -1,4 +1,8 @@
-"""Canny edge detector.
+"""Canny edge detector: Gaussian smoothing, maxima of the gradient magnitude along the gradient
+direction, then hysteresis.
+
+The thresholds apply to the Sobel gradient magnitude divided by 4, which for a sharp step of
+height ``h`` peaks near ``h / 2`` after the smoothing.
 
 References:
 
@@ -7,12 +11,13 @@ References:
 
 from __future__ import annotations
 
+import numpy as np
+
 from ..._numerics import Point
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
 from ...Image import Image
 from ...util.se import NonFlatSE
-from ..histogram.ContrastStretch import ContrastStretch
 from ..segmentation.HysteresisThreshold import HysteresisThreshold
 from .Convolution import Convolution
 from .Sobel import Sobel
@@ -25,7 +30,32 @@ _GAUSSIAN_KERNEL = [
     [2.0, 4.0, 5.0, 4.0, 2.0],
 ]
 
-_PI = 3.141592653589793
+
+def _suppress(gx: np.ndarray, gy: np.ndarray) -> np.ndarray:
+    """The gradient magnitude where it is at least as large as on both sides along the gradient,
+    and 0 elsewhere and on the border. A side between two pixels is interpolated linearly."""
+    magnitude = np.sqrt(gx * gx + gy * gy)
+    out = np.zeros_like(magnitude)
+    height, width = magnitude.shape
+    if height < 3 or width < 3:
+        return out
+    y, x = np.mgrid[1 : height - 1, 1 : width - 1]
+    u, v, m = gx[1:-1, 1:-1], gy[1:-1, 1:-1], magnitude[1:-1, 1:-1]
+    across = np.abs(u) >= np.abs(v)
+    sx = np.where(u >= 0, 1, -1)
+    sy = np.where(v >= 0, 1, -1)
+    large = np.maximum(np.abs(u), np.abs(v))
+    weight = np.divide(
+        np.minimum(np.abs(u), np.abs(v)), large, out=np.zeros_like(large), where=large > 0
+    )
+    keep = m > 0
+    for side in (1, -1):
+        # The neighbour along the larger component, and the diagonal one beyond it.
+        straight = magnitude[y + side * np.where(across, 0, sy), x + side * np.where(across, sx, 0)]
+        diagonal = magnitude[y + side * sy, x + side * sx]
+        keep &= m >= (1.0 - weight) * straight + weight * diagonal
+    out[1:-1, 1:-1] = np.where(keep, m, 0.0)
+    return out
 
 
 class Canny(Algorithm):
@@ -39,77 +69,19 @@ class Canny(Algorithm):
         self.outputFields = "output"
 
     def execute(self) -> None:
-        self.lowThreshold = max(0.0, min(self.lowThreshold, 1.0))
-        self.highThreshold = max(0.0, min(self.highThreshold, 1.0))
-
         kernel = NonFlatSE(Point(2, 2), _GAUSSIAN_KERNEL)
-        tmp = Convolution.invoke(self.input, kernel)
-
-        gradient = Sobel.invoke(tmp, Sobel.GRAD, True)
-
-        theta = Sobel.invoke(tmp, Sobel.THETA, False)
-
-        self.output = DoubleImage(gradient, True)
-        for c in range(theta.getCDim()):
-            for x in range(1, theta.getXDim() - 1):
-                for y in range(1, theta.getYDim() - 1):
-                    angle = theta.getXYCDouble(x, y, c)
-                    if angle < 0.0:
-                        angle += _PI
-                    if (angle >= 0.0 and angle < 0.3926990816987241) or (
-                        angle >= 2.748893571891069 and angle <= _PI
-                    ):
-                        theta.setXYCDouble(x, y, c, 0.0)
-                    elif angle >= 0.3926990816987241 and angle < 1.178097245096172:
-                        theta.setXYCDouble(x, y, c, 0.25)
-                    elif angle >= 1.178097245096172 and angle < 1.963495408493621:
-                        theta.setXYCDouble(x, y, c, 0.5)
-                    elif angle >= 1.963495408493621 and angle < 2.748893571891069:
-                        theta.setXYCDouble(x, y, c, 0.75)
-
-        for c in range(self.input.getCDim()):
-            for x in range(1, self.input.getXDim() - 1):
-                for y in range(1, self.input.getYDim() - 1):
-                    angle = theta.getXYCDouble(x, y, c)
-                    grad = gradient.getXYCDouble(x, y, c)
-                    if angle == 0.0:
-                        west = gradient.getXYCDouble(x - 1, y, c)
-                        east = gradient.getXYCDouble(x + 1, y, c)
-                        if grad < west or grad < east:
-                            self.output.setXYCDouble(x, y, c, 0.0)
-
-                    elif angle == 0.5:
-                        north = gradient.getXYCDouble(x, y - 1, c)
-                        south = gradient.getXYCDouble(x, y + 1, c)
-                        if grad < north or grad < south:
-                            self.output.setXYCDouble(x, y, c, 0.0)
-
-                    elif angle == 0.25:
-                        northWest = gradient.getXYCDouble(x - 1, y - 1, c)
-                        southEast = gradient.getXYCDouble(x + 1, y + 1, c)
-                        if grad < northWest or grad < southEast:
-                            self.output.setXYCDouble(x, y, c, 0.0)
-
-                    elif angle == 0.75:
-                        northEast = gradient.getXYCDouble(x + 1, y - 1, c)
-                        southWest = gradient.getXYCDouble(x - 1, y + 1, c)
-                        if grad < northEast or grad < southWest:
-                            self.output.setXYCDouble(x, y, c, 0.0)
-
-                    else:
-                        self.output.setXYCDouble(x, y, c, 0.0)
-
-            for x in range(self.output.getXDim()):
-                self.output.setXYCDouble(x, 0, c, 0.0)
-            for x in range(self.output.getXDim()):
-                self.output.setXYCDouble(x, self.output.getYDim() - 1, c, 0.0)
-            for y in range(self.output.getYDim()):
-                self.output.setXYCDouble(0, y, c, 0.0)
-            for y in range(self.output.getYDim()):
-                self.output.setXYCDouble(self.output.getXDim() - 1, y, c, 0.0)
-
-        self.output = ContrastStretch.invoke(self.output)
-        self.output = HysteresisThreshold.invoke(self.output, self.lowThreshold, self.highThreshold)
+        smooth = Convolution.invoke(self.input, kernel)
+        shape = (self.input.getYDim(), self.input.getXDim(), self.input.getCDim())
+        gx, gy = (
+            Sobel.invoke(smooth, kind, False).getDoubleArray().reshape(shape) / 4.0
+            for kind in (Sobel.GX, Sobel.GY)
+        )
+        ridges = np.stack([_suppress(gx[:, :, c], gy[:, :, c]) for c in range(shape[2])], axis=2)
+        thin = DoubleImage(self.input, False)
+        thin.setDoubleArray(ridges.reshape(-1))
+        edges = HysteresisThreshold.invoke(thin, self.lowThreshold, self.highThreshold)
+        self.output = DoubleImage(self.input, False)
+        self.output.setDoubleArray(edges.getDoubleArray())
 
     @staticmethod
     def invoke(image: Image, lowThreshold: float, highThreshold: float) -> Image:

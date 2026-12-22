@@ -1,4 +1,5 @@
-"""Ratios of a valuation after max-tree attribute openings and closings.
+"""Ratios of a valuation after max-tree attribute openings and closings, filtered by the
+subtractive rule.
 
 References:
 
@@ -47,11 +48,19 @@ class AttributeProfile(Algorithm):
 
         for i in range(n):
             for c in range(cdim):
-                tmp = GMaxTreeNonIncrAttrOpening.invoke(self.input.getChannel(c), self.criteria[i])
+                tmp = GMaxTreeNonIncrAttrOpening.invoke(
+                    self.input.getChannel(c),
+                    self.criteria[i],
+                    GMaxTreeNonIncrAttrOpening.SUBTRACTIVE,
+                )
                 self.output[c * n * 2 + i] = fdiv(self._valuation(tmp, 0), originalValues[c])
 
             for c in range(cdim):
-                tmp = GMaxTreeNonIncrAttrClosing.invoke(self.input.getChannel(c), self.criteria[i])
+                tmp = GMaxTreeNonIncrAttrClosing.invoke(
+                    self.input.getChannel(c),
+                    self.criteria[i],
+                    GMaxTreeNonIncrAttrOpening.SUBTRACTIVE,
+                )
                 self.output[c * n * 2 + n + i] = fdiv(self._valuation(tmp, 0), originalValues[c])
 
     def _valuation(self, img: Image, channel: int) -> float:

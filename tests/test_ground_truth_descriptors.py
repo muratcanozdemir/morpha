@@ -47,6 +47,19 @@ def closing(f, fp):
     return ndi.grey_erosion(dilated, footprint=fp[::-1, ::-1], mode="constant", cval=255)
 
 
+def disc_opening(f, radius, closed=False):
+    """Opening, or closing, by the octagon of ``radius`` alternate crosses and squares."""
+    cross = ndi.generate_binary_structure(2, 1)
+    steps = [cross if k % 2 == 0 else SQUARE for k in range(radius)]
+    first, second = (ndi.grey_erosion, 255), (ndi.grey_dilation, 0)
+    if closed:
+        first, second = second, first
+    for (operator, outside), elements in ((first, steps), (second, steps[::-1])):
+        for fp in elements:
+            f = operator(f, footprint=fp, mode="constant", cval=outside)
+    return f
+
+
 def magnitude(f, shifted=False):
     spectrum = np.abs(np.fft.fft2(f / 255, norm="ortho"))
     return np.fft.fftshift(spectrum) if shifted else spectrum
@@ -59,7 +72,8 @@ def test_border_interior_histograms():
     interior = ndi.maximum_filter(index, footprint=cross, mode="nearest") == ndi.minimum_filter(
         index, footprint=cross, mode="nearest"
     )
-    want = [np.bincount(index[m], minlength=64) / max(m.sum(), 1) for m in (interior, ~interior)]
+    interior[[0, -1]] = interior[:, [0, -1]] = False  # the edge of the image is border
+    want = [np.bincount(index[m], minlength=64) / index.size for m in (interior, ~interior)]
     close(descriptors.BIC.invoke(byte_image(f)), np.concatenate(want))
 
 
@@ -118,20 +132,34 @@ def test_histogram_bar_chart():
     assert np.array_equal(got, rows >= np.ceil(256 - height))
 
 
-@pytest.mark.parametrize(
-    "op,element",
-    [
-        (texture.CircularGranulometry, FlatSE.disk),
-        (texture.RotationInvariantMorphologicalCovariance, FlatSE.circle),
-    ],
-)
-def test_granulometries_by_radius(op, element):
+def test_circular_granulometry_by_radius():
     f = smooth()
-    got = op.invoke(byte_image(f), 3, 2, 0)
-    for operator, offset in [(opening, 0), (closing, 3)]:
-        for i in range(3):
-            want = operator(f, footprint(element(2 * i + 1))).sum() / f.sum()
-            assert got[offset + i] == pytest.approx(want)
+    got = texture.CircularGranulometry.invoke(byte_image(f), 3, 2, 0)
+    want = [
+        disc_opening(f, 2 * i + 1, closed).sum() / f.sum()
+        for closed in (False, True)
+        for i in range(3)
+    ]
+    np.testing.assert_allclose(got, want)
+
+
+def test_circular_granulometry_is_a_granulometry():
+    # Each radius removes at least what the one before it removed.
+    f = byte_image((RNG.random((31, 33)) < 0.8) * np.uint8(200))
+    got = texture.CircularGranulometry.invoke(f, 6, 1, 0)
+    assert all(a >= b for a, b in zip(got[:6], got[1:6]))
+    assert all(a <= b for a, b in zip(got[6:], got[7:]))
+
+
+def test_circle_covariance_by_radius():
+    f = smooth()
+    got = texture.RotationInvariantMorphologicalCovariance.invoke(byte_image(f), 3, 2, 0)
+    want = [
+        operator(f, footprint(FlatSE.circle(2 * i + 1))).sum() / f.sum()
+        for operator in (opening, closing)
+        for i in range(3)
+    ]
+    np.testing.assert_allclose(got, want)
 
 
 @pytest.mark.parametrize("valuation", ["VARIANCE", "SKEWNESS", "KURTOSIS", "FOURIER_VOLUME"])
@@ -145,7 +173,7 @@ def test_granulometry_valuations(valuation):
     }[valuation]
     f = smooth()
     got = texture.CircularGranulometry.invoke(byte_image(f), 2, 1, code)
-    want = function(opening(f, footprint(FlatSE.disk(2))) / 255) / function(f / 255)
+    want = function(disc_opening(f, 2) / 255) / function(f / 255)
     assert got[1] == pytest.approx(want)
 
 
@@ -247,13 +275,9 @@ def test_line_granulometry_of_a_mask():
 
 
 @pytest.mark.parametrize(
-    "op,element",
-    [
-        (texture.SpatialCircularGranulometry, FlatSE.disk),
-        (texture.SpatialCircularGranulometryFFT, FlatSE.disk),
-    ],
+    "op", [texture.SpatialCircularGranulometry, texture.SpatialCircularGranulometryFFT]
 )
-def test_spatial_granulometries_are_normalised_moments(op, element):
+def test_spatial_granulometries_are_normalised_moments(op):
     measure = reference("skimage.measure")
     f = smooth()
 
@@ -266,11 +290,7 @@ def test_spatial_granulometries_are_normalised_moments(op, element):
         return measure.moments_normalized(central, order=2)[0, 2]
 
     got = op.invoke(byte_image(f), 2, 1, 2, 0)
-    want = [
-        nu(operator(f, footprint(element(i)))) / nu(f)
-        for operator in (opening, closing)
-        for i in (1, 2)
-    ]
+    want = [nu(disc_opening(f, i, closed)) / nu(f) for closed in (False, True) for i in (1, 2)]
     np.testing.assert_allclose(got, want, rtol=1e-9)
 
 

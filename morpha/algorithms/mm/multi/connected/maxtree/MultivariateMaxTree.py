@@ -24,7 +24,7 @@ class MultivariateMaxTree(Algorithm):
 
     def execute(self) -> None:
         if self.input.getCDim() < 2:
-            raise GlobalException("It needs at an image with at least two bands")
+            raise GlobalException("Expected an image with at least two channels")
         xdim, ydim = self.input.getXDim(), self.input.getYDim()
         values = [self.input.getVXYDouble(x, y) for y in range(ydim) for x in range(xdim)]
         order = sorted(

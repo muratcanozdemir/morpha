@@ -131,7 +131,6 @@ def test_width_factors(slides):
     radius = min(x.mean(), mask.shape[1] - 1 - x.mean(), y.mean(), mask.shape[0] - 1 - y.mean())
     discs = [(distance <= radius * (i + 1) / slides + 1e-9).mean() for i in range(slides)]
     close(shape.CircularWidthFactor.invoke(image, slides), discs)
-    close(shape.CircularWidthFactor2.invoke(image, slides), np.diff(discs, prepend=0))
 
 
 def test_components_of_masks_and_grey_images():
@@ -148,9 +147,6 @@ def test_components_of_masks_and_grey_images():
         for p in component:
             got[p.y, p.x] = i
     assert same_partition(got, want)
-    table = shape.GrayConnectedComponents2.invoke(byte_image(f))
-    sizes = np.bincount(want.ravel())[want]
-    assert [[len(table[x][y]) for x in range(17)] for y in range(14)] == sizes.tolist()
 
 
 @pytest.mark.parametrize("start,step", [(3, 2), (3, 0), (5, 2)])

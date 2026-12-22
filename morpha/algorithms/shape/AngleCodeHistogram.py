@@ -39,7 +39,8 @@ class AngleCodeHistogram(Algorithm):
             if (b.x, b.y) in ((a.x, a.y), (c.x, c.y)):
                 raise GlobalException("The contour is too short to measure angles on")
             angle = Tools.getAngleABC(a, b, c)
-            self.output[int((angle + 180) / 361.0 * self.bins)] += 1.0
+            # Equal bins over [-180, 180] degrees, the last one closed.
+            self.output[min((angle + 180) * self.bins // 360, self.bins - 1)] += 1.0
         self.output = [v / max(len(keys), 1) for v in self.output]
 
     @staticmethod

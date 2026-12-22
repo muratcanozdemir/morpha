@@ -8,7 +8,7 @@ import statistics
 import numpy as np
 import pytest
 
-from morpha.algorithms.noise import Gaussian, Speckle
+from morpha.algorithms.noise import Gaussian, SaltAndPepper
 from morpha.ByteImage import ByteImage
 from morpha.DoubleImage import DoubleImage
 
@@ -70,7 +70,7 @@ def test_gaussian_keeps_image_type():
 def test_speckle_flips_expected_fraction_to_black_or_white():
     prob = 0.2
     src = gray(0.5)
-    out = Speckle.invoke(src, prob).getDoubleArray()
+    out = SaltAndPepper.invoke(src, prob).getDoubleArray()
     changed = out != 0.5
     assert set(np.unique(out[changed])) <= {0.0, 1.0}
     frac = changed.mean()
@@ -83,6 +83,6 @@ def test_speckle_flips_expected_fraction_to_black_or_white():
 
 @pytest.mark.parametrize("prob, expect_all", [(0.0, False), (1.0, True)])
 def test_speckle_probability_bounds(prob, expect_all):
-    out = Speckle.invoke(gray(0.5), prob).getDoubleArray()
+    out = SaltAndPepper.invoke(gray(0.5), prob).getDoubleArray()
     changed = out != 0.5
     assert changed.all() if expect_all else not changed.any()

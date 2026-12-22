@@ -17,7 +17,6 @@ from morpha.algorithms.geometric.Crop import Crop
 from morpha.algorithms.geometric.Flip import Flip
 from morpha.algorithms.geometric.Resample import Resample
 from morpha.algorithms.geometric.Rotation import Rotation
-from morpha.algorithms.mm.gray.connected.attribute.MultiSdev2 import MultiSdev2
 from morpha.algorithms.mm.multi.connected.MMaxTreeIncrAttrOpening import MMaxTreeIncrAttrOpening
 from morpha.algorithms.mm.multi.connected.attribute.MultiArea import MultiArea
 from morpha.algorithms.shape.ConnectedComponentFromSeed import ConnectedComponentFromSeed
@@ -75,14 +74,6 @@ def test_hsy_distance_weighs_hue_for_saturated_pixels():
     image = DoubleImage(1, 1, 3)
     image.setDoubleArray(np.array([hue, 1.0, luma + 0.4]))
     assert DistanceFromHSYColor.invoke(image, 1.0, 0.0, 0.0).getDoubleArray()[0] < 0.01
-
-
-def test_multi_sdev2_is_a_standard_deviation():
-    # Distances from the centre are 0.5, 0.5, 0 and 0: their deviation is 0.25.
-    image = doubleImage([0.0, 1.0, 0.5, 0.5])
-    pixels = [Point(x, 0) for x in range(4)]
-    assert MultiSdev2(63.7).test(pixels, image)
-    assert not MultiSdev2(63.8).test(pixels, image)
 
 
 def test_angular_zones_accept_the_ends_of_the_range():

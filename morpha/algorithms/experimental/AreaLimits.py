@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import numpy as np
+
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
-from ..flatzones.gray.GrayFZ2 import GrayFZ2
+from ..flatzones.gray.GrayFZ import GrayFZ
 
 
 class AreaLimits(Algorithm):
@@ -29,11 +31,11 @@ class AreaLimits(Algorithm):
 
         self.output = self.input.newInstance(True)
 
-        qfz = GrayFZ2.invoke(self.input)
-        for tmp in qfz:
-            if len(tmp) > self.ulimit or len(tmp) < self.llimit:
-                for p in tmp:
-                    self.output.setXYByte(p.x, p.y, 0)
+        labels = GrayFZ.invoke(self.input).getIntArray()
+        areas = np.bincount(labels)[labels]
+        pixels = np.array(self.input.getDoubleArray())
+        pixels[(areas > self.ulimit) | (areas < self.llimit)] = 0
+        self.output.setDoubleArray(pixels)
 
     @staticmethod
     def invoke(input: Image, ulimit: int, llimit: int) -> Image:

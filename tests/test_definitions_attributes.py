@@ -91,7 +91,6 @@ def test_colour_attributes(name, value):
         ("MultiDiagonal", int(math.hypot(np.ptp(XS), np.ptp(YS)))),
         ("MultiGeometricVolume", np.prod(RANGES)),
         ("MultiSpectralVolume", W.sum()),
-        ("MultiSdev2", MEANS.std() * 255),
     ],
 )
 def test_vector_attributes(name, value):

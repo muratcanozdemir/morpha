@@ -169,12 +169,7 @@ class FlatSE(BooleanImage):
         return FlatSE._partialArcs(radius, 4)
 
     @staticmethod
-    def partialArcs2(radius: int) -> list["FlatSE"]:
-        return FlatSE._partialArcs(radius, 8)
-
-    @staticmethod
     def _partialArcs(radius: int, n: int) -> list["FlatSE"]:
-        """Shared body of partialArcs (n=4) and partialArcs2 (n=8)."""
         if radius < 1:
             radius = 1
         size = radius * 2 + 1
@@ -215,102 +210,23 @@ class FlatSE(BooleanImage):
         return ses
 
     @staticmethod
-    def partialCircles2(radius: int) -> list["FlatSE"]:
-        if radius < 1:
-            radius = 1
-        size = radius * 2 + 1
-
-        perimeter = 8 * radius
-        q = trunc_div(perimeter, 4)
-        r = trunc_div(perimeter, 8)
-
-        def blank() -> "FlatSE":
-            se = FlatSE(size, size, Point(trunc_div(size, 2), trunc_div(size, 2)))
-            se.fillBoolean(False)
-            se.setXYBoolean(radius, radius, True)
-            return se
-
-        preds = [
-            lambda i: (i < 0 or i >= q) and (i < 2 * q or i >= 3 * q),
-            lambda i: (i < q or i >= 2 * q) and (i < 3 * q or i >= 4 * q),
-            lambda i: i < 7 * r and i >= r and (i < 3 * r or i >= 5 * r),
-            lambda i: (i < r or i >= 3 * r) and (i < 5 * r or i >= 7 * r),
-        ]
-
-        ses = []
-        for pred in preds:
-            se = blank()
-            for i in range(perimeter):
-                if pred(i):
-                    x, y = FlatSE._arcPoint(se, radius, i, perimeter)
-                    se.setXYBoolean(x, y, True)
-            ses.append(se)
-        return ses
-
-    @staticmethod
     def pointCouples(radius: int) -> list["FlatSE"]:
+        """The ``4 * radius`` triplets of a circle: its centre and two opposite points, at
+        angles ``pi * k / (4 * radius)``. From radius 6 on, some share their pixels."""
         if radius < 1:
             radius = 1
         size = radius * 2 + 1
 
         ses = []
         perimeter = 8 * radius
-
-        prev = None
         for i in range(trunc_div(perimeter, 2)):
             se = FlatSE(size, size, Point(trunc_div(size, 2), trunc_div(size, 2)))
             se.fillBoolean(False)
             se.setXYBoolean(se.center.x, se.center.y, True)
-
-            x1, y1 = FlatSE._arcPoint(se, radius, i, perimeter)
-            se.setXYBoolean(x1, y1, True)
-
-            j = (i + trunc_div(perimeter, 2)) % perimeter
-            x2, y2 = FlatSE._arcPoint(se, radius, j, perimeter)
-            se.setXYBoolean(x2, y2, True)
-
-            if x1 != x2 or y1 != y2:
-                if prev is not None:
-                    if (
-                        prev.getCoords()[1].x != se.getCoords()[1].x
-                        or prev.getCoords()[1].y != se.getCoords()[1].y
-                    ):
-                        ses.append(se)
-                        prev = se
-                else:
-                    ses.append(se)
-                    prev = se
-        return ses
-
-    @staticmethod
-    def pointCouples2(radius: int) -> list["FlatSE"]:
-        if radius < 1:
-            radius = 1
-        size = radius * 2 + 1
-
-        ses = []
-        perimeter = 8 * radius
-
-        prev = None
-        for i in range(perimeter):
-            se = FlatSE(size, size, Point(trunc_div(size, 2), trunc_div(size, 2)))
-            se.fillBoolean(False)
-            se.setXYBoolean(se.center.x, se.center.y, True)
-
-            x1, y1 = FlatSE._arcPoint(se, radius, i, perimeter)
-            se.setXYBoolean(x1, y1, True)
-
-            if x1 != se.center.x or y1 != se.center.y:
-                if prev is not None:
-                    if (
-                        prev.getCoords()[1].x != se.getCoords()[1].x
-                        or prev.getCoords()[1].y != se.getCoords()[1].y
-                    ):
-                        ses.append(se)
-                        prev = se
-                else:
-                    ses.append(se)
-                    prev = se
+            for j in (i, i + trunc_div(perimeter, 2)):
+                x, y = FlatSE._arcPoint(se, radius, j, perimeter)
+                se.setXYBoolean(x, y, True)
+            ses.append(se)
         return ses
 
     # ------------------------------------------------------------------

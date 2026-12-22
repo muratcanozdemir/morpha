@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import math
 import random
 
 from ...Algorithm import Algorithm
+from ...GlobalException import GlobalException
 from ...Image import Image
 
 
@@ -18,6 +20,8 @@ class Gaussian(Algorithm):
         self.outputFields = "output"
 
     def execute(self) -> None:
+        if not 0.0 <= self.deviation < math.inf:
+            raise GlobalException("deviation must be a finite number, at least 0")
         self.output = self.input.newInstance(True)
         for i in range(self.output.getSize()):
             p = self.output.getDouble(i)

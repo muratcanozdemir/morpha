@@ -131,8 +131,6 @@ CENTROID_FEATURES = {
     "VarianceOfDistanceToCentroid": (),
     "BasicShapeStatistics": (),
     "CircularWidthFactor": (5,),
-    "CircularWidthFactor2": (5,),
-    "CircularWidthFactor3": (5,),
 }
 
 

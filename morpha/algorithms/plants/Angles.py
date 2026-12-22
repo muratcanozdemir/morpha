@@ -33,67 +33,23 @@ class Angles(Algorithm):
         inputPR = PetioleRemoval.invoke(self.input)
         petiole = Minimum.invoke(self.input, Inversion.invoke(inputPR))
 
-        stalk = Point(0, 0)
-        tip = Point(0, 0)
-        left = Point(0, 0)
-        right = Point(0, 0)
+        leaf = inputPR.getBooleanArray().reshape(inputPR.getYDim(), inputPR.getXDim())
+        if not leaf.any():
+            raise GlobalException("Angles are undefined: nothing is left without the stalk")
+        ys, xs = np.nonzero(leaf)  # in row order
 
-        # All four loops are `for x: for y:` (x-outer, y-inner) with a *strict* `<`/`>`
-        # update, which collapses to:
-        #   - "y < best.y" (stalk, tip): only a column whose own topmost
-        #     True pixel beats the running global-min y can ever update, so
-        #     the final point is (smallest x among the columns achieving the
-        #     global-min y) -- i.e. min-y-then-min-x.
-        #   - "x < best.x" (left): best.x only ever shrinks, and x increases
-        #     monotonically through the scan, so once any column sets it,
-        #     every later (larger-x) column fails the check forever -- only
-        #     the *first* column (in x order) with a True pixel ever wins,
-        #     at its own topmost True row -- i.e. min-x-then-min-y.
-        #   - "x > best.x" (right): symmetric to `left`, but best.x only
-        #     ever grows, so *every* column with a True pixel re-wins over
-        #     the previous one -- the *last* (largest-x) column with a True
-        #     pixel is the final winner, again at its own topmost True row
-        #     -- i.e. max-x-then-min-y.
-        # Masks are (ydim, xdim) to match the [y][x] storage layout;
-        # np.argmax on a boolean array returns the *first* True index,
-        # which is exactly the tie-break each case above needs.
-        if not petiole.isEmpty(0):
-            stalk.x, stalk.y = 0, 600
-            petioleMask = petiole.getBooleanArray().reshape(petiole.getYDim(), petiole.getXDim())
-            if petioleMask.any():
-                rowsWithTrue = np.any(petioleMask, axis=1)
-                yStar = int(np.argmax(rowsWithTrue))
-                xStar = int(np.argmax(petioleMask[yStar]))
-                stalk.x, stalk.y = xStar, yStar
+        # The stalk's topmost pixel, or the middle of the bottom edge where there is no stalk.
+        if petiole.getBooleanArray().any():
+            mask = petiole.getBooleanArray().reshape(petiole.getYDim(), petiole.getXDim())
+            stalkYs, stalkXs = np.nonzero(mask)
+            stalk = Point(stalkXs[0], stalkYs[0])
         else:
-            stalk.x = self.input.getXDim() // 2
-            stalk.y = self.input.getYDim() - 1
+            stalk = Point(self.input.getXDim() // 2, self.input.getYDim() - 1)
 
-        tip.x = 0
-        tip.y = 600
-
-        left.x = 1000
-        left.y = 0
-
-        right.x = 0
-        right.y = 0
-
-        prMask = inputPR.getBooleanArray().reshape(inputPR.getYDim(), inputPR.getXDim())
-        if prMask.any():
-            rowsWithTrue = np.any(prMask, axis=1)
-            tipY = int(np.argmax(rowsWithTrue))
-            tipX = int(np.argmax(prMask[tipY]))
-            tip.x, tip.y = tipX, tipY
-
-            colsWithTrue = np.any(prMask, axis=0)
-            leftX = int(np.argmax(colsWithTrue))
-            leftY = int(np.argmax(prMask[:, leftX]))
-            left.x, left.y = leftX, leftY
-
-            rightX = len(colsWithTrue) - 1 - int(np.argmax(colsWithTrue[::-1]))
-            if rightX > 0:
-                rightY = int(np.argmax(prMask[:, rightX]))
-                right.x, right.y = rightX, rightY
+        # Of several extreme pixels, the tip is the leftmost and the sides are the topmost.
+        tip = Point(xs[0], ys[0])
+        left = Point(xs.min(), ys[np.argmin(xs)])
+        right = Point(xs.max(), ys[np.argmax(xs)])
 
         # An angle needs its vertex apart from the two points it joins.
         triples = [

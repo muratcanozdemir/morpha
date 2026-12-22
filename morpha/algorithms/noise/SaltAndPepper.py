@@ -5,10 +5,11 @@ from __future__ import annotations
 import random
 
 from ...Algorithm import Algorithm
+from ...GlobalException import GlobalException
 from ...Image import Image
 
 
-class Speckle(Algorithm):
+class SaltAndPepper(Algorithm):
     def __init__(self):
         super().__init__()
         self.output: Image | None = None
@@ -18,6 +19,8 @@ class Speckle(Algorithm):
         self.outputFields = "output"
 
     def execute(self) -> None:
+        if not 0.0 <= self.probability <= 1.0:
+            raise GlobalException("probability must be in [0, 1]")
         self.output = self.input.newInstance(True)
         for i in range(self.output.getSize()):
             if random.random() < self.probability:
@@ -28,4 +31,4 @@ class Speckle(Algorithm):
 
     @staticmethod
     def invoke(image: Image, probability: float) -> Image:
-        return Speckle().preprocess(image, probability)
+        return SaltAndPepper().preprocess(image, probability)

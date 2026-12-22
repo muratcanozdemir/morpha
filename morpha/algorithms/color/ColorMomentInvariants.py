@@ -1,4 +1,4 @@
-"""Twenty invariants of generalised colour moments, built to tolerate changes of viewpoint and
+"""The basis of 21 invariants of generalised colour moments, built to tolerate changes of viewpoint and
 illumination.
 
 References:
@@ -82,7 +82,7 @@ class ColorMomentInvariants(Algorithm):
         m01000 = self._moment(0, 1, tmp, 0, 0, 0)
         m10000 = self._moment(1, 0, tmp, 0, 0, 0)
 
-        self.output = [0.0] * 20
+        self.output = [0.0] * 21
 
         self.output[0] = fdiv(m00200 * m00000, m00100 * m00100)
         self.output[1] = fdiv(m00020 * m00000, m00010 * m00010)
@@ -201,6 +201,15 @@ class ColorMomentInvariants(Algorithm):
         ) - fdiv(
             m10002 * m01010 * m00000 + m10010 * m01000 * m00002 + m10000 * m01002 * m00010,
             m00002 * m00010 * m00000,
+        )
+
+        # D12^4 of red and blue.
+        self.output[20] = fdiv(
+            m10200 * m01001 * m00000 + m10001 * m01000 * m00200 + m10000 * m01200 * m00001,
+            m00200 * m00001 * m00000,
+        ) - fdiv(
+            m10200 * m01000 * m00001 + m10001 * m01200 * m00000 + m10000 * m01001 * m00200,
+            m00200 * m00001 * m00000,
         )
 
     def _moment(self, p: int, q: int, tmp: Image, r: int, g: int, b: int) -> float:

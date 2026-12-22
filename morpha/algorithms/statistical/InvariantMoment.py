@@ -2,7 +2,8 @@
 
 References:
 
-- Hu (1962), https://doi.org/10.1109/TIT.1962.1057692
+- Hu (1962), https://doi.org/10.1109/TIT.1962.1057692, orders 1 to 7
+- Flusser (2000), https://doi.org/10.1016/S0031-3203(99)00127-2, order 8
 """
 
 from __future__ import annotations

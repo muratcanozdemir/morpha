@@ -186,7 +186,7 @@ def test_mean_shift_replaces_each_cluster_with_its_mean():
     image[:, 2:] = (200, 100, 50)
     expected = image.copy()
     expected[:, :2] = (11, 10, 10)  # seven pixels at 10 and one at 18
-    assert np.array_equal(MeanShift.invoke(from_numpy(image), 0.1).to_numpy(), expected)
+    assert np.array_equal(MeanShift.invoke(from_numpy(image), 4, 10).to_numpy(), expected)
 
 
 def test_dispersion_is_the_farthest_over_the_nearest_contour_distance():

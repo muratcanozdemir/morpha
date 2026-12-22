@@ -496,6 +496,7 @@ io = [
 dev = [
     { name = "higra", marker = "(python_full_version < '3.15' and platform_machine == 'AMD64') or (python_full_version < '3.15' and platform_machine == 'arm64') or (python_full_version < '3.15' and platform_machine == 'x86_64')" },
     { name = "mahotas", marker = "(python_full_version < '3.15' and platform_machine == 'AMD64') or (python_full_version < '3.15' and platform_machine == 'arm64') or (python_full_version < '3.15' and platform_machine == 'x86_64')" },
+    { name = "networkx", marker = "python_full_version < '3.15'" },
     { name = "pillow", marker = "python_full_version < '3.15'" },
     { name = "pytest" },
     { name = "pytest-cov" },
@@ -514,6 +515,7 @@ lint = [
 test = [
     { name = "higra", marker = "(python_full_version < '3.15' and platform_machine == 'AMD64') or (python_full_version < '3.15' and platform_machine == 'arm64') or (python_full_version < '3.15' and platform_machine == 'x86_64')" },
     { name = "mahotas", marker = "(python_full_version < '3.15' and platform_machine == 'AMD64') or (python_full_version < '3.15' and platform_machine == 'arm64') or (python_full_version < '3.15' and platform_machine == 'x86_64')" },
+    { name = "networkx", marker = "python_full_version < '3.15'" },
     { name = "pillow", marker = "python_full_version < '3.15'" },
     { name = "pytest" },
     { name = "pytest-cov" },
@@ -533,6 +535,7 @@ provides-extras = ["io"]
 dev = [
     { name = "higra", marker = "(python_full_version < '3.15' and platform_machine == 'AMD64') or (python_full_version < '3.15' and platform_machine == 'arm64') or (python_full_version < '3.15' and platform_machine == 'x86_64')", specifier = ">=0.6.13" },
     { name = "mahotas", marker = "(python_full_version < '3.15' and platform_machine == 'AMD64') or (python_full_version < '3.15' and platform_machine == 'arm64') or (python_full_version < '3.15' and platform_machine == 'x86_64')", specifier = ">=1.4.18" },
+    { name = "networkx", marker = "python_full_version < '3.15'", specifier = ">=3.4" },
     { name = "pillow", marker = "python_full_version < '3.15'", specifier = ">=11" },
     { name = "pytest", specifier = ">=9.2" },
     { name = "pytest-cov", specifier = ">=7.1" },
@@ -549,6 +552,7 @@ lint = [{ name = "ruff", specifier = ">=0.17" }]
 test = [
     { name = "higra", marker = "(python_full_version < '3.15' and platform_machine == 'AMD64') or (python_full_version < '3.15' and platform_machine == 'arm64') or (python_full_version < '3.15' and platform_machine == 'x86_64')", specifier = ">=0.6.13" },
     { name = "mahotas", marker = "(python_full_version < '3.15' and platform_machine == 'AMD64') or (python_full_version < '3.15' and platform_machine == 'arm64') or (python_full_version < '3.15' and platform_machine == 'x86_64')", specifier = ">=1.4.18" },
+    { name = "networkx", marker = "python_full_version < '3.15'", specifier = ">=3.4" },
     { name = "pillow", marker = "python_full_version < '3.15'", specifier = ">=11" },
     { name = "pytest", specifier = ">=9.2" },
     { name = "pytest-cov", specifier = ">=7.1" },

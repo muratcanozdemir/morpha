@@ -6,7 +6,7 @@ import pytest
 from morpha import GlobalException, Point, from_numpy
 from morpha.algorithms.flatzones.angular import AngularQFZ
 from morpha.algorithms.flatzones.color import ColorFZRGB, ColorQFZRGBMarginal
-from morpha.algorithms.flatzones.gray import GrayFZ, GrayFZ2, GrayQFZ, GrayQFZLocalRanges
+from morpha.algorithms.flatzones.gray import GrayFZ, GrayQFZ, GrayQFZLocalRanges
 from morpha.algorithms.flatzones.multi import QFZMultiMarginal
 from morpha.algorithms.geometric import KeepLargestCC
 from morpha.algorithms.segmentation import MarkerBasedWatershed, Watershed
@@ -20,7 +20,6 @@ MASK = DIAGONAL > 0
 # Each returns the number of regions; the background is two pieces under 4-connectivity.
 ZONES = {
     "GrayFZ": lambda c: GrayFZ.invoke(DIAGONAL, c).max(),
-    "GrayFZ2": lambda c: len(GrayFZ2.invoke(from_numpy(DIAGONAL), c)),
     "GrayQFZ": lambda c: GrayQFZ.invoke(DIAGONAL, 0, 0, c).max(),
     "ColorFZRGB": lambda c: ColorFZRGB.invoke(COLOUR, c).max(),
     "ColorQFZRGBMarginal": lambda c: ColorQFZRGBMarginal.invoke(COLOUR, 0, 0, c).max(),

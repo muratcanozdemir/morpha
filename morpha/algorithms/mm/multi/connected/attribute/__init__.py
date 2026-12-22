@@ -5,7 +5,6 @@ from .MultiAttribute import MultiAttribute
 from .MultiDiagonal import MultiDiagonal
 from .MultiGeometricVolume import MultiGeometricVolume
 from .MultiSdev import MultiSdev
-from .MultiSdev2 import MultiSdev2
 from .MultiSpectralVolume import MultiSpectralVolume
 
 __all__ = [
@@ -14,6 +13,5 @@ __all__ = [
     "MultiDiagonal",
     "MultiGeometricVolume",
     "MultiSdev",
-    "MultiSdev2",
     "MultiSpectralVolume",
 ]

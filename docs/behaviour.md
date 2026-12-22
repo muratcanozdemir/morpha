@@ -32,9 +32,29 @@
   one grey level (1/255).
 - The levelings keep the pixel values as they are; `lambda_` counts grey levels
   of 1/255.
+- Attribute and area filters never remove the root of a component tree, which is
+  the whole image.
+- `CircularGranulometry` and its spatial forms use octagons, each open with
+  respect to the smaller ones; `FlatSE.disk` elements are not.
+- `ComputeSEs(image, size, weight=0.25)`: a step costs `1 + weight * |difference
+  of grey levels|`, and an amoeba holds the pixels reached at a cost of at most
+  `size`.
+- `Canny` thresholds apply to the gradient magnitude itself (the Sobel magnitude
+  over 4), not to a stretched one.
+- `MeanShift(image, spatial, band, minimum=1)` takes `spatial` in pixels and
+  `band` in CIE L*u*v* units. Regions below `minimum` pixels are merged away.
+- `BIC` counts pixels on the edge of the image as border pixels, and gives both
+  histograms as fractions of all the pixels.
+- `ExtendedMorphologicalCovariance` takes the angle between two orientations as
+  at most a right angle, and `FlatSE.pointCouples(r)` returns `4 * r` triplets,
+  some alike from radius 6 on.
+- `TreeOfShapes` frames the image with the median of its border.
 - `ZernikeMoment` is taken about the middle of the image, between pixels where a
   side is even.
 - `ImageCentroid` returns a `Point2D`, which usually falls between pixels.
+- `ADilation` is the adjoint of `AErosion`: it takes a pixel to every pixel its
+  element reaches, so `AOpening` and `AClosing` are an opening and a closing for
+  any elements.
 - Erosion ignores samples outside the image. The morphological covariances
   (`MorphologicalCovariance`, its FFT and spatial forms and `FloatingCovariance`)
   count them as background, so that a covariance ratio is at most 1.
@@ -43,8 +63,8 @@
 - `ToPolar` takes the nearest pixel.
 - Label images are single-channel `IntegerImage`s. `Watershed` and
   `MarkerBasedWatershed` label each channel of their input separately.
-- Histograms, max-tree filters and `Watershed` read pixels as bytes, so a
-  `DoubleImage` outside [0, 1] raises. Rescale it first. Where an algorithm
+- Histograms, max-tree filters, `GPathOpening` and `Watershed` read pixels as
+  bytes, so a `DoubleImage` outside [0, 1] raises. Rescale it first. Where an algorithm
   takes `levels`, another number divides [0, 1] that finely.
 - The vectorial reconstructions, `MLambdaLeveling` and `PCA` raise on NaN.
 - Features that normalise by the image's content, such as moments,

@@ -1,6 +1,7 @@
 """Morphological amoebas (Lerallut, Decenciere and Meyer). A step costs
-``1 + floor(|difference of grey levels| / 4)``; the start pixel counts 1 and paths may not
-exceed ``size // 2``.
+``1 + weight * |difference of grey levels|`` (``weight`` is the paper's lambda), and the amoeba of
+a pixel holds every pixel whose cheapest path from it costs at most ``size``. Each element's
+offsets point from its pixel to the pixels of its amoeba.
 
 References:
 
@@ -9,12 +10,14 @@ References:
 
 from __future__ import annotations
 
+import heapq
+import math
+
 import numpy as np
 
 from ..... import _accel
-from ....._numerics import Point, trunc_div
+from ....._validate import requireAtLeast
 from .....Algorithm import Algorithm
-from .....ByteImage import ByteImage
 from .....GlobalException import GlobalException
 from .....Image import Image
 from .....util.se import FlatSE
@@ -27,12 +30,10 @@ class ComputeSEs(Algorithm):
         self.output: list[list[FlatSE]] | None = None
         self.input: Image | None = None
         self.size: int | None = None
-        self.inputFields = "input,size"
+        self.weight: float | None = None
+        self.inputFields = "input,size,weight"
         self.outputFields = "output"
 
-        self._stack: list[Point] = []
-        self._list: list[Point] = []
-        self._tmpImg: Image | None = None
         self.xdim = 0
         self.ydim = 0
         self.cdim = 0
@@ -41,9 +42,10 @@ class ComputeSEs(Algorithm):
         self.xdim = self.input.getXDim()
         self.ydim = self.input.getYDim()
         self.cdim = self.input.getCDim()
+        requireAtLeast("size", self.size, 1)
 
-        self._tmpImg = ByteImage(self.input, False)
-        self._tmpImg.fill(0)
+        if not (math.isfinite(self.weight) and self.weight >= 0):
+            raise GlobalException("weight must be a finite number, at least 0")
 
         if self.cdim != 1:
             raise GlobalException("Only grayscale images are supported")
@@ -53,7 +55,7 @@ class ComputeSEs(Algorithm):
             return
         for y in range(self.ydim):
             for x in range(self.xdim):
-                self.output[x][y] = self._computeAmoeba(Point(x, y))
+                self.output[x][y] = self._computeAmoeba(x, y)
 
     def _executeNative(self) -> bool:
         """Every pixel's amoeba from the Rust kernel, when available. Each ``FlatSE`` is still
@@ -69,7 +71,7 @@ class ComputeSEs(Algorithm):
         # with getByte element for element on every image type.
         pixels = np.ascontiguousarray(self.input.getByteArray()[:n], dtype="<i8")
         raw = native.amoeba_masks(
-            pixels.tobytes(), self.xdim, self.ydim, _accel.clamp_i64(self.size)
+            pixels.tobytes(), self.xdim, self.ydim, _accel.clamp_i64(self.size), float(self.weight)
         )
         masks = np.frombuffer(raw, dtype=np.uint8).astype(bool)
         if n:
@@ -83,51 +85,32 @@ class ComputeSEs(Algorithm):
                 self.output[x][y] = adaptedSE
         return True
 
-    def _computeAmoeba(self, r: Point) -> FlatSE:
+    def _computeAmoeba(self, x0: int, y0: int) -> FlatSE:
         adaptedSE = FlatSE.square(self.size * 2 + 1)
         adaptedSE.fill(False)
         adaptedSE.BOX = False
 
-        self._stack.clear()
-        self._stack.append(r)
-
-        while self._stack:
-            tmp = self._stack.pop()
-
-            x = tmp.x
-            y = tmp.y
-
-            x_p = self.size - (x - r.x)
-            y_p = self.size - (y - r.y)
-
-            adaptedSE.setXYBoolean(x_p, y_p, True)
-            if self._tmpImg.getXYByte(x, y) == 0:
-                self._tmpImg.setXYByte(x, y, 1)
-                self._list.append(tmp)
-
-            p = self.input.getXYByte(x, y)
-
+        # Dijkstra's shortest paths from (x0, y0), as far as ``size``.
+        cost = {(x0, y0): 0.0}
+        queue = [(0.0, x0, y0)]
+        while queue:
+            d, x, y = heapq.heappop(queue)
+            if d > cost[(x, y)]:
+                continue
+            adaptedSE.setXYBoolean(self.size + x - x0, self.size + y - y0, True)
+            p = int(self.input.getXYByte(x, y))
             for n in Tools.N:
-                _x = x + n.x
-                _y = y + n.y
+                _x, _y = x + n.x, y + n.y
                 if 0 <= _x < self.xdim and 0 <= _y < self.ydim:
-                    q = self.input.getXYByte(_x, _y)
-
-                    L = int(self._tmpImg.getXYByte(x, y) + 1 + 0.25 * abs(p - q))
-                    if self._tmpImg.getXYByte(_x, _y) <= 0 or self._tmpImg.getXYByte(_x, _y) > L:
-                        if L <= trunc_div(self.size, 2):
-                            self._tmpImg.setXYByte(_x, _y, L)
-                            t = Point(_x, _y)
-                            self._stack.append(t)
-                            self._list.append(t)
-
-        for t in self._list:
-            self._tmpImg.setXYByte(t.x, t.y, 0)
-        self._list.clear()
+                    step = 1.0 + self.weight * abs(p - int(self.input.getXYByte(_x, _y)))
+                    total = d + step
+                    if total <= self.size and total < cost.get((_x, _y), math.inf):
+                        cost[(_x, _y)] = total
+                        heapq.heappush(queue, (total, _x, _y))
 
         return adaptedSE
 
     # ------------------------------------------------------------------
     @staticmethod
-    def invoke(image: Image, size: int) -> list[list[FlatSE]]:
-        return ComputeSEs().preprocess(image, size)
+    def invoke(image: Image, size: int, weight: float = 0.25) -> list[list[FlatSE]]:
+        return ComputeSEs().preprocess(image, size, weight)

@@ -6,9 +6,7 @@ from ..._validate import requireForeground
 from ..._numerics import fdiv
 from ...Algorithm import Algorithm
 from ...Image import Image
-from ...util.se.FlatSE import FlatSE
-from ..mm.gray.GClosing import GClosing
-from ..mm.gray.GOpening import GOpening
+from ._discs import discClosing, discOpening
 from ..statistical.SpatialMoment import SpatialMoment
 
 
@@ -34,15 +32,15 @@ class SpatialCircularGranulometry(Algorithm):
             originalValues[c] = self._valuation(self.input, c)
 
         for i in range(1, self.len + 1):
-            se = FlatSE.disk((i - 1) * self.step + 1)
+            radius = (i - 1) * self.step + 1
 
-            tmp = GOpening.invoke(self.input, se)
+            tmp = discOpening(self.input, radius)
             for c in range(cdim):
                 self.output[c * self.len * 2 + i - 1] = fdiv(
                     self._valuation(tmp, c), originalValues[c]
                 )
 
-            tmp = GClosing.invoke(self.input, se)
+            tmp = discClosing(self.input, radius)
             for c in range(cdim):
                 self.output[c * self.len * 2 + self.len + i - 1] = fdiv(
                     self._valuation(tmp, c), originalValues[c]

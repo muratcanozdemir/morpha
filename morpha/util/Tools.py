@@ -228,29 +228,6 @@ class Tools:
         return d
 
     @staticmethod
-    def irregularCircularBandVolumes2(img, bandIndex: int, howManyCircles: int) -> float:
-        xdim = img.getXDim()
-        ydim = img.getYDim()
-
-        centerX = trunc_div(xdim, 2)
-        centerY = trunc_div(ydim, 2)
-
-        maxRadius = math.sqrt(2.0) * min(trunc_div(xdim, 2), trunc_div(ydim, 2))
-
-        outerRadius = 1.0 / det_pow(2.0, howManyCircles - bandIndex) * maxRadius
-        innerRadius = 1.0 / det_pow(2.0, howManyCircles - bandIndex + 1) * maxRadius
-        if bandIndex <= 1:
-            innerRadius = 0.0
-
-        d = 0.0
-        for x in range(xdim):
-            for y in range(ydim):
-                dist = Distance.EuclideanDistance(x, y, centerX, centerY)
-                if dist <= outerRadius and dist >= innerRadius:
-                    d += img.getXYDouble(x, y)
-        return d
-
-    @staticmethod
     def regularAngularVolumes(img, angleIndex: int, howManyAngles: int) -> float:
         xdim = img.getXDim()
         ydim = img.getYDim()

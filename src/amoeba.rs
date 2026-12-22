@@ -1,13 +1,10 @@
-//! `ComputeSEs._computeAmoeba` for every pixel: the same as the
-//! Python loop, step for step (same LIFO stack, same neighbour order
-//! `Tools.N`, same `tmpImg` bookkeeping including its byte wraparound), so
-//! the result is identical even where the visiting order matters.
-//!
-//! Arithmetic: the Python computes
-//! `L = int(tmp + 1 + 0.25 * abs(p - q))` in doubles. `p`, `q` are
-//! `getXYByte` values (32-bit at most), so every intermediate is exact in a
-//! double and `int()` truncates a non-negative value: `L` equals the integer
-//! `tmp + 1 + |p - q| / 4` (floor division) computed here.
+//! `ComputeSEs._computeAmoeba` for every pixel: Dijkstra's shortest paths
+//! with a step cost of `1 + weight * |p - q|`, as far as `size`. The costs are
+//! sums of doubles in the same order as in Python, so the masks are the same
+//! bit for bit.
+
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
 
 const N: [(i64, i64); 8] = [
     (1, 0),
@@ -32,80 +29,55 @@ pub fn se_side(s: i64) -> i64 {
     side
 }
 
-/// Truncating division, like `_numerics.trunc_div`. Rust's
-/// `/` on integers already truncates toward zero.
-fn trunc_div(a: i64, b: i64) -> i64 {
-    a / b
-}
-
-pub fn masks(pix: &[i64], xdim: usize, ydim: usize, size: i64) -> Result<Vec<u8>, String> {
+/// `size` is at least 1 and `weight` finite and not negative.
+pub fn masks(pix: &[i64], xdim: usize, ydim: usize, size: i64, weight: f64) -> Vec<u8> {
     let n = xdim * ydim;
     let side = se_side(size * 2 + 1);
     let ss = (side * side) as usize;
-    let half = trunc_div(size, 2);
     let (xd, yd) = (xdim as i64, ydim as i64);
+    let limit = size as f64;
 
     let mut out = vec![0u8; n * ss];
-    // `tmpImg`: a ByteImage, so it stores values mod 256 and reads them
-    // back as 0..=255.
-    let mut tmp = vec![0u8; n];
-    let mut stack: Vec<(i64, i64)> = Vec::new();
-    let mut list: Vec<usize> = Vec::new();
+    let mut cost = vec![f64::INFINITY; n];
+    let mut reached: Vec<usize> = Vec::new();
+    // Costs are not negative, so their bits sort as their values do.
+    let mut queue: BinaryHeap<Reverse<(u64, usize)>> = BinaryHeap::new();
 
-    // `for y: for x:` as in ComputeSEs.execute.
-    for ry in 0..yd {
-        for rx in 0..xd {
-            let base = (rx + xd * ry) as usize * ss;
-            let se = &mut out[base..base + ss];
-            stack.clear();
-            stack.push((rx, ry));
+    for start in 0..n {
+        let (rx, ry) = ((start % xdim) as i64, (start / xdim) as i64);
+        let se = &mut out[start * ss..(start + 1) * ss];
+        cost[start] = 0.0;
+        reached.push(start);
+        queue.push(Reverse((0, start)));
 
-            while let Some((x, y)) = stack.pop() {
-                let x_p = size - (x - rx);
-                let y_p = size - (y - ry);
-                // adaptedSE.setXYBoolean(x_p, y_p, True): numpy indexing,
-                // so a negative flat index counts from the end.
-                let mut f = x_p + side * y_p;
-                if f < 0 {
-                    f += ss as i64;
-                }
-                if f < 0 || f >= ss as i64 {
-                    return Err(format!(
-                        "index {} is out of bounds for axis 0 with size {ss}",
-                        x_p + side * y_p
-                    ));
-                }
-                se[f as usize] = 1;
-
-                let ci = (x + xd * y) as usize;
-                if tmp[ci] == 0 {
-                    tmp[ci] = 1;
-                    list.push(ci);
-                }
-                let p = pix[ci];
-
-                for (dx, dy) in N {
-                    let (nx, ny) = (x + dx, y + dy);
-                    if 0 <= nx && nx < xd && 0 <= ny && ny < yd {
-                        let ni = (nx + xd * ny) as usize;
-                        let q = pix[ni];
-                        let l = tmp[ci] as i64 + 1 + (p - q).abs() / 4;
-                        let t = tmp[ni] as i64;
-                        if (t <= 0 || t > l) && l <= half {
-                            // setXYByte wraps mod 256; l >= 1 here.
-                            tmp[ni] = (l & 0xFF) as u8;
-                            stack.push((nx, ny));
-                            list.push(ni);
+        while let Some(Reverse((bits, i))) = queue.pop() {
+            let d = f64::from_bits(bits);
+            if d > cost[i] {
+                continue;
+            }
+            let (x, y) = ((i % xdim) as i64, (i / xdim) as i64);
+            // Every step costs at least 1, so the offsets are within `size`.
+            se[((size + x - rx) + side * (size + y - ry)) as usize] = 1;
+            for (dx, dy) in N {
+                let (nx, ny) = (x + dx, y + dy);
+                if 0 <= nx && nx < xd && 0 <= ny && ny < yd {
+                    let j = (nx + xd * ny) as usize;
+                    let total = d + (1.0 + weight * pix[i].abs_diff(pix[j]) as f64);
+                    if total <= limit && total < cost[j] {
+                        if cost[j] == f64::INFINITY {
+                            reached.push(j);
                         }
+                        cost[j] = total;
+                        queue.push(Reverse((total.to_bits(), j)));
                     }
                 }
             }
-
-            for &i in &list {
-                tmp[i] = 0;
-            }
-            list.clear();
         }
+
+        for &i in &reached {
+            cost[i] = f64::INFINITY;
+        }
+        reached.clear();
     }
-    Ok(out)
+    out
 }

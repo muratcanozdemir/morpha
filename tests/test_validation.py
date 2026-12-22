@@ -36,6 +36,12 @@ from morpha.algorithms.shape.EdgeBackForeRatioHistogram import EdgeBackForeRatio
 from morpha.algorithms.shape.FourierDescriptor import FourierDescriptor
 from morpha.algorithms.shape.MultiScaleCCCount import MultiScaleCCCount
 from morpha.algorithms.geometric.Rotation import Rotation
+from morpha.algorithms.mm.gray.adaptive import ComputeSEs
+from morpha.algorithms.noise import Gaussian, SaltAndPepper
+from morpha.algorithms.plants import Angles, VeinProfile
+from morpha.algorithms.texture.OrderedAngularVolumesHistogram import (
+    OrderedAngularVolumesHistogram,
+)
 from morpha.algorithms.statistical.ContrastRatio import ContrastRatio
 from morpha.algorithms.texture.CCBasedAreaProfile import CCBasedAreaProfile
 from morpha.algorithms.texture.OrientationHistogram import OrientationHistogram
@@ -266,3 +272,34 @@ def test_non_finite_arguments_and_pixels_raise():
 def test_thresholding_a_colour_image_needs_one_channel_at_a_time():
     with pytest.raises(GlobalException, match="single-channel"):
         OtsuThreshold.invoke(from_numpy(np.zeros((3, 3, 3), np.uint8)))
+
+
+@pytest.mark.parametrize(
+    "call",
+    [
+        lambda img: Gaussian.invoke(img, -0.1),
+        lambda img: Gaussian.invoke(img, float("nan")),
+        lambda img: SaltAndPepper.invoke(img, 1.5),
+        lambda img: SaltAndPepper.invoke(img, float("nan")),
+        lambda img: VeinProfile.invoke(img, 0, 3, 1),
+        lambda img: VeinProfile.invoke(img, 2, 0, 1),
+        lambda img: VeinProfile.invoke(img, 2, 3, -1),
+        lambda img: OrderedAngularVolumesHistogram.invoke(img, 0),
+        lambda img: EdgeBackForeRatioHistogram.invoke(img, 4, 0),
+        lambda img: ComputeSEs.invoke(img, 0),
+    ],
+)
+def test_arguments_out_of_range_raise(call):
+    img = ByteImage(8, 8)
+    img.setByteArray(np.full(64, 255))
+    with pytest.raises(GlobalException):
+        call(img)
+
+
+def test_leaf_angles_need_something_besides_the_stalk():
+    line = np.zeros((50, 80), dtype=bool)
+    line[25, 5:75] = True
+    img = BooleanImage(80, 50)
+    img.setBooleanArray(line.ravel())
+    with pytest.raises(GlobalException):
+        Angles.invoke(img)

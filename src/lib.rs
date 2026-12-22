@@ -12,7 +12,7 @@
 //! little-endian integers), which numpy reads and writes without copies on
 //! the Python side.
 
-use pyo3::exceptions::{PyIndexError, PyValueError};
+use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 use pyo3::types::PyBytes;
 
@@ -20,6 +20,7 @@ mod amoeba;
 mod area;
 mod cm;
 mod detmath;
+mod meanshift;
 mod path;
 mod vector;
 mod watershed;
@@ -91,20 +92,29 @@ fn amoeba_masks<'py>(
     xdim: usize,
     ydim: usize,
     size: i64,
+    weight: f64,
 ) -> PyResult<Bound<'py, PyBytes>> {
     let n = xdim
         .checked_mul(ydim)
         .ok_or_else(|| PyValueError::new_err("image too large"))?;
     check_len("pixels", pixels.len() / 8, n)?;
+    // As many bytes as the masks take, so that a huge size is refused, not wrapped.
+    size.checked_mul(2)
+        .and_then(|s| s.checked_add(2))
+        .and_then(|side| side.checked_mul(side))
+        .filter(|&ss| {
+            size >= 1
+                && n.checked_mul(ss as usize)
+                    .is_some_and(|t| t <= isize::MAX as usize)
+        })
+        .ok_or_else(|| PyValueError::new_err("size out of range"))?;
     let pix: Vec<i64> = pixels[..n * 8]
         .as_chunks::<8>()
         .0
         .iter()
         .map(|c| i64::from_le_bytes(*c))
         .collect();
-    let out = py
-        .detach(|| amoeba::masks(&pix, xdim, ydim, size))
-        .map_err(PyIndexError::new_err)?;
+    let out = py.detach(|| amoeba::masks(&pix, xdim, ydim, size, weight));
     Ok(PyBytes::new(py, &out))
 }
 
@@ -157,6 +167,37 @@ fn watershed_channel<'py>(
     Ok(PyBytes::new(py, &bytes))
 }
 
+/// Where each pixel's mean-shift climb ends (`MeanShift`).
+///
+/// `colors`: `3 * xdim * ydim` little-endian `f64`s. Returns the positions
+/// (`y, x` per pixel) and the colours, as `f64`s.
+#[pyfunction]
+fn mean_shift_modes<'py>(
+    py: Python<'py>,
+    colors: &[u8],
+    xdim: usize,
+    ydim: usize,
+    spatial: f64,
+    band: f64,
+) -> PyResult<(Bound<'py, PyBytes>, Bound<'py, PyBytes>)> {
+    let n = area_of(xdim, ydim)?
+        .checked_mul(3)
+        .ok_or_else(|| PyValueError::new_err("image too large"))?;
+    check_len("colors", colors.len() / 8, n)?;
+    let colors: Vec<f64> = colors[..n * 8]
+        .as_chunks::<8>()
+        .0
+        .iter()
+        .map(|c| f64::from_le_bytes(*c))
+        .collect();
+    let (positions, modes) = py.detach(|| meanshift::modes(&colors, xdim, ydim, spatial, band));
+    let bytes = |v: Vec<f64>| -> Vec<u8> { v.iter().flat_map(|x| x.to_le_bytes()).collect() };
+    Ok((
+        PyBytes::new(py, &bytes(positions)),
+        PyBytes::new(py, &bytes(modes)),
+    ))
+}
+
 /// The vector maximum or minimum over a flat structuring element.
 ///
 /// `pixels`: `xdim * ydim * cdim` little-endian `f64`s. `order`: 0 lexicographic,
@@ -200,6 +241,7 @@ fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(gray_area_opening, m)?)?;
     m.add_function(wrap_pyfunction!(watershed_channel, m)?)?;
     m.add_function(wrap_pyfunction!(vector_extremum, m)?)?;
+    m.add_function(wrap_pyfunction!(mean_shift_modes, m)?)?;
     detmath::register(m)?;
     Ok(())
 }

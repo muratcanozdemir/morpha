@@ -7,11 +7,11 @@ from .maxtree.MaxTreeNode import MaxTreeNode
 DIRECT, MIN, MAX = 0, 2, 3
 
 
-def filter_tree(root: MaxTreeNode, crit, image, rule: int) -> MaxTreeNode | None:
+def filter_tree(root: MaxTreeNode, crit, image, rule: int) -> MaxTreeNode:
     """Apply ``crit`` to the connected component of every node, in place.
 
-    A removed node takes the value of its nearest kept ancestor. Returns ``None`` when the
-    root is removed.
+    A removed node takes the value of its nearest kept ancestor. The root is the whole image
+    and always remains.
     """
     preorder = [root]
     for node in preorder:
@@ -32,7 +32,7 @@ def filter_tree(root: MaxTreeNode, crit, image, rule: int) -> MaxTreeNode | None
         below[id(node)] = passes[id(node)] or any(below[id(c)] for c in node.children)
 
     removed: set[int] = set()
-    for node in preorder:
+    for node in preorder[1:]:
         if rule == DIRECT:
             drop = not passes[id(node)]
         elif rule == MIN:
@@ -41,7 +41,5 @@ def filter_tree(root: MaxTreeNode, crit, image, rule: int) -> MaxTreeNode | None
             drop = not below[id(node)]
         if drop:
             removed.add(id(node))
-            if node.parent is None:
-                return None
             node.value = node.parent.value
     return root

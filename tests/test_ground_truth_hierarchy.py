@@ -65,8 +65,21 @@ def test_tree_of_shapes(levels):
     for f in images(levels):
         if f.size == 1:
             continue
-        tree, altitude = hg.component_tree_tree_of_shapes_image2d(f.astype(np.float64))
-        same_tree(TreeOfShapes.invoke(from_numpy(f)), tree, altitude)
+        # Higra frames with the mean; the paper takes the median, so frame by hand.
+        values = f.astype(np.float64)
+        inside = np.zeros(f.shape, dtype=bool)
+        inside[1:-1, 1:-1] = True
+        framed = np.pad(values, 1, constant_values=np.median(values[~inside]))
+        tree, altitude = hg.component_tree_tree_of_shapes_image2d(framed, padding="none")
+        leaf = np.full(framed.shape, -1)
+        leaf[1:-1, 1:-1] = np.arange(f.size).reshape(f.shape)
+        want = set()
+        for members, level in nodes(np.asarray(tree.parents()), np.asarray(altitude), framed.size):
+            kept = frozenset(int(leaf.flat[i]) for i in members) - {-1}
+            if kept:
+                want.add((kept, level))
+        ours = TreeOfShapes.invoke(from_numpy(f))
+        assert nodes(ours.parent, ours.altitude, ours.leaves) == want
 
 
 @pytest.mark.parametrize("levels", [3, 256])

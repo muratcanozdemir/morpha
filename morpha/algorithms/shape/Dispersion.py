@@ -37,7 +37,7 @@ class Dispersion(Algorithm):
         borderImage = BInternGradient.invoke(self.input, FlatSE.square(3), False)
 
         maximum = 0.0
-        minimum = 1.7976931348623157e308
+        minimum = math.inf
         for x in range(xdim):
             for y in range(ydim):
                 if borderImage.getXYBoolean(x, y):

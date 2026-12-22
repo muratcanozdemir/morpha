@@ -11,8 +11,8 @@ import numpy as np
 
 from ..._numerics import det_cos_arr, det_sin_arr, round_half_up_arr
 from ...Algorithm import Algorithm
-from ...ByteImage import ByteImage
 from ...Image import Image
+from ...IntegerImage import IntegerImage
 from ...util.se import FlatSE
 from ..mm.gray.GExternGradient import GExternGradient
 
@@ -27,7 +27,7 @@ class HoughTransformLine(Algorithm):
 
     def execute(self) -> None:
         diag = self.input.getDiagonal()
-        self.output = ByteImage(180, 2 * diag, self.input.getCDim())
+        self.output = IntegerImage(180, 2 * diag, self.input.getCDim())
         self.output.fill(0)
 
         edges = GExternGradient.invoke(self.input, FlatSE.square(3))
@@ -63,8 +63,7 @@ class HoughTransformLine(Algorithm):
             counts = np.bincount(flat, minlength=out_xdim * out_ydim)
             full[:, :, c] = counts.reshape(out_ydim, out_xdim)
 
-        full = np.minimum(full, 255)
-        self.output.setByteArray(full.reshape(-1))
+        self.output.setIntArray(full.reshape(-1))
 
     @staticmethod
     def invoke(image: Image) -> Image:
