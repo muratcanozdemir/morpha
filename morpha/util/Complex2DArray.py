@@ -32,12 +32,12 @@ class Complex2DArray:
         if content is None:
             return
         if isinstance(content, list) and content and isinstance(content[0], list):
-            # ComplexNumber[][] v
+            # a nested list of ComplexNumber, indexed [x][y]
             for j in range(h):
                 for i in range(w):
                     self.values[i][j] = ComplexNumber(content[i][j])
         else:
-            # double[] p, row-major: p[i + j*w]
+            # a flat row-major sequence of reals: p[i + j*w]
             for j in range(h):
                 for i in range(w):
                     self.values[i][j] = ComplexNumber(content[i + j * w], 0.0)

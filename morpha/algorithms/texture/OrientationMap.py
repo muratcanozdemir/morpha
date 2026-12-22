@@ -22,8 +22,6 @@ class OrientationMap(Algorithm):
         self.maskSize: int | None = None
         self._xdim: int = 0
         self._ydim: int = 0
-        self._max: float = -math.inf
-        self._min: float = math.inf
         self.inputFields = "input, maskSize"
         self.outputFields = "output"
 
@@ -68,9 +66,6 @@ class OrientationMap(Algorithm):
                 theta_arr[1:-1, 1:-1] = det_atan2_arr(dy, dx)
                 m = np.sqrt(dx * dx + dy * dy)
             mod_arr[1:-1, 1:-1] = m
-
-            self._max = max(self._max, float(np.max(m)))
-            self._min = min(self._min, float(np.min(m)))
 
         return theta_arr, mod_arr
 

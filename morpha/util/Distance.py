@@ -13,12 +13,7 @@ class Distance:
     # ------------------------------------------------------------------
     @staticmethod
     def euclidean(p, q) -> float:
-        """Euclidean distance.
-
-        The int overload accumulates each squared term in int arithmetic before widening, so
-        it could in principle overflow; it is only ever called with pixel values and
-        coordinates, where the squared difference cannot approach 2^31.
-        """
+        """Euclidean distance."""
         if len(p) != len(q):
             return Distance._mismatch()
         distance = 0.0
@@ -85,8 +80,8 @@ class Distance:
         from .Tools import Tools
 
         dotProduct = Tools.dotProduct(p, q)
-        norm1 = Tools.norm(p)
-        norm2 = Tools.norm(q)
+        norm1 = Tools.EuclideanNorm(p)
+        norm2 = Tools.EuclideanNorm(q)
 
         # Both norms are 0 for zero vectors, and accumulated rounding can push the ratio just
         # outside [-1, 1].
@@ -116,7 +111,6 @@ class Distance:
     def chebyshev(p, q) -> float:
         if len(p) != len(q):
             return Distance._mismatch()
-        # Seeded from element 0 rather than 0.0, so an empty input raises.
         distance = abs(p[0] - q[0])
         for i in range(1, len(p)):
             tmp = abs(p[i] - q[i])

@@ -28,7 +28,7 @@ class GMaxTreeNonIncrMultiAttrOpening(Algorithm):
         # The root is the whole image and always remains.
         root.children = [n for n in map(self._maxRule, root.children) if n is not None]
 
-        self.output = MaxTree.tree2Image(root, self.input.getXDim(), self.input.getYDim())
+        self.output = MaxTree.tree2Image(root, self.input.getChannel(self.channel))
 
     def _maxRule(self, node: Node) -> Node | None:
         if node.children:

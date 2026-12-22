@@ -6,13 +6,14 @@ import numpy as np
 
 from ...._validate import requireNoNaN, requireSameDimensions
 from ....Algorithm import Algorithm
+from ....DoubleImage import DoubleImage
 from ....GlobalException import GlobalException
 from ....Image import Image
 from ....util.ordering import AlgebraicOrdering
 from ....util.se import FlatSE
 from ....util.Tools import Tools
 
-_BYTE_TO_DOUBLE = 0.00392156862745098
+_BYTE_TO_DOUBLE = DoubleImage.byteToDouble
 
 
 class MLambdaLeveling(Algorithm):
@@ -37,6 +38,9 @@ class MLambdaLeveling(Algorithm):
             raise GlobalException("lambda_ must be from 0 to 254")
 
         requireSameDimensions(self.input, self.marker)
+        # Double if either argument is, so that no input value is quantised.
+        if isinstance(self.input, DoubleImage):
+            self.marker = DoubleImage(self.marker, True)
         while True:
             tmp = self.marker
             self.marker = self._level(self.marker, self.input)

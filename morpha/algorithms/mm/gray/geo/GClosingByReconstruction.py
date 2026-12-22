@@ -6,7 +6,7 @@ from .....Algorithm import Algorithm
 from .....Image import Image
 from .....util.se import FlatSE
 from ..GDilation import GDilation
-from .FastGrayReconstruction import CONNEXITY8, FastGrayReconstruction
+from .FastGrayReconstruction import CONNECTIVITY8, FastGrayReconstruction
 
 
 class GClosingByReconstruction(Algorithm):
@@ -21,7 +21,7 @@ class GClosingByReconstruction(Algorithm):
     def execute(self) -> None:
         marker = GDilation.invoke(self.input, self.se)
 
-        self.output = FastGrayReconstruction.invoke(marker, self.input, CONNEXITY8, True)
+        self.output = FastGrayReconstruction.invoke(marker, self.input, CONNECTIVITY8, True)
 
     @staticmethod
     def invoke(image: Image, se: FlatSE) -> Image:

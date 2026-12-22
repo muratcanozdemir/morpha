@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import math
-import random
 
 import numpy as np
 
@@ -10,12 +9,8 @@ from .._numerics import (
     Point2D,
     det_acos,
     det_atan2,
-    det_cos,
-    det_pow,
-    det_sin,
     fdiv,
     trunc_div,
-    trunc_int32,
 )
 from .Distance import Distance
 
@@ -37,12 +32,8 @@ class Tools:
 
     # ------------------------------------------------------------------
     @staticmethod
-    def radian2degree(radian: float) -> float:
-        return radian * 180.0 / 3.141592653589793
-
-    @staticmethod
     def degree2radian(degree: float) -> float:
-        return degree * 3.141592653589793 / 180.0
+        return degree * math.pi / 180.0
 
     @staticmethod
     def factorial(n: int) -> float:
@@ -68,56 +59,13 @@ class Tools:
         """``v + c`` as a new array."""
         return np.asarray(v, dtype=np.float64) + c
 
-    @staticmethod
-    def VSub(v1, v2):
-        """``v1 - v2`` as a new array."""
-        if len(v1) != len(v2):
-            raise ValueError("Incompatible vector lengths")
-        return np.asarray(v1, dtype=np.float64) - np.asarray(v2, dtype=np.float64)
-
-    @staticmethod
-    def shuffle(array) -> None:
-        """Fisher-Yates in place."""
-        for i in range(len(array) - 1, 0, -1):
-            j = random.randint(0, i)
-            array[j], array[i] = array[i], array[j]
-
-    @staticmethod
-    def Vext(v, dim: int):
-        newVector = np.empty(len(v) - dim, dtype=np.float64)
-        for i in range(len(newVector)):
-            newVector[i] = v[dim + i]
-        return newVector
-
     # ------------------------------------------------------------------
-    @staticmethod
-    def EuclideanDistance(v, w) -> float:
-        """Integer-vector Euclidean distance."""
-        total = 0
-        for i in range(len(v)):
-            total += (v[i] - w[i]) * (v[i] - w[i])
-        return math.sqrt(total)
-
-    @staticmethod
-    def euclideanDistance(v, w) -> float:
-        total = 0.0
-        for i in range(len(v)):
-            total += (v[i] - w[i]) * (v[i] - w[i])
-        return math.sqrt(total)
-
     @staticmethod
     def EuclideanNorm(v) -> float:
         norm = 0.0
         for i in range(len(v)):
             norm += v[i] * v[i]
         return math.sqrt(norm)
-
-    @staticmethod
-    def norm(a) -> float:
-        d = 0.0
-        for i in range(len(a)):
-            d += a[i] * a[i]
-        return math.sqrt(d)
 
     @staticmethod
     def dotProduct(a, b) -> float:
@@ -127,13 +75,6 @@ class Tools:
         return d
 
     # ------------------------------------------------------------------
-    @staticmethod
-    def volumeAll(img) -> float:
-        d = 0.0
-        for c in range(img.getCDim()):
-            d += Tools.volume(img, c)
-        return d
-
     @staticmethod
     def volume(img, channel: int) -> float:
         d = 0.0
@@ -167,77 +108,16 @@ class Tools:
         return d
 
     @staticmethod
-    def circularMoment(
-        img, channel: int, circleIndex: int, howManyCircles: int, moment: int
-    ) -> float:
-        from ..algorithms.statistical.InvariantMoment import InvariantMoment
-
-        centerX = trunc_div(img.getXDim(), 2)
-        centerY = trunc_div(img.getYDim(), 2)
-
-        radius = trunc_div((circleIndex + 1) * min(centerX, centerY), howManyCircles)
-        if circleIndex + 1 == howManyCircles:
-            radius = 2147483647
-
-        xdim = img.getXDim()
-        ydim = img.getYDim()
-
-        tmp = img.getChannel(channel)
-        tmp.fillDouble(0.0)
-        for x in range(xdim):
-            for y in range(ydim):
-                if Distance.EuclideanDistance(x, y, centerX, centerY) <= radius:
-                    tmp.setXYDouble(x, y, img.getXYCDouble(x, y, channel))
-        return InvariantMoment().preprocess(tmp, moment)[0]
-
-    @staticmethod
-    def circularBandVolume(img, channel: int, circleIndex: int, howManyCircles: int) -> float:
-        centerX = trunc_div(img.getXDim(), 2)
-        centerY = trunc_div(img.getYDim(), 2)
-
-        outerRadius = trunc_div((circleIndex + 1) * min(centerX, centerY), howManyCircles)
-        innerRadius = trunc_div(circleIndex * min(centerX, centerY), howManyCircles)
-        if circleIndex + 1 == howManyCircles:
-            outerRadius = 2147483647
-
-        d = 0.0
-        for x in range(img.getXDim()):
-            for y in range(img.getYDim()):
-                dist = Distance.EuclideanDistance(x, y, centerX, centerY)
-                if dist <= outerRadius and dist >= innerRadius:
-                    d += img.getXYCDouble(x, y, channel)
-        return d
-
-    @staticmethod
-    def irregularCircularBandVolumes(img, bandIndex: int) -> float:
-        centerX = trunc_div(img.getXDim(), 2)
-        centerY = trunc_div(img.getYDim(), 2)
-
-        outerRadius = det_pow(2.0, bandIndex)
-        innerRadius = det_pow(2.0, bandIndex - 1)
-        if bandIndex == 0 or bandIndex == 1:
-            outerRadius = 2.0
-            innerRadius = 0.0
-
-        d = 0.0
-        for x in range(img.getXDim()):
-            for y in range(img.getYDim()):
-                dist = Distance.EuclideanDistance(x, y, centerX, centerY)
-                if dist <= outerRadius and dist >= innerRadius:
-                    d += img.getXYDouble(x, y)
-        return d
-
-    @staticmethod
     def regularAngularVolumes(img, angleIndex: int, howManyAngles: int) -> float:
         xdim = img.getXDim()
         ydim = img.getYDim()
 
-        theta = 3.141592653589793 / howManyAngles
+        theta = math.pi / howManyAngles
 
         angle1 = (angleIndex + 1) % howManyAngles * theta
         angle2 = angleIndex * theta
         if angleIndex == howManyAngles - 1:
-            angle1 = 3.141592653589793
+            angle1 = math.pi
 
         d = 0.0
         for x in range(trunc_div(xdim, 2), xdim):
@@ -249,24 +129,12 @@ class Tools:
                     _y = -1 * (y - trunc_div(ydim, 2))
                 myAngle = det_atan2(_y, _x)
                 if myAngle < 0.0:
-                    myAngle += 3.141592653589793
+                    myAngle += math.pi
                 if angle1 >= myAngle >= angle2:
                     d += img.getXYDouble(x, y)
         return d
 
     # ------------------------------------------------------------------
-    @staticmethod
-    def normalize(feature):
-        mean = Tools.mean(feature)
-        sdev = Tools.sdev(feature)
-
-        newFeature = np.empty(len(feature), dtype=np.float64)
-        if Tools.cmpr(sdev, 0.0) == 0:
-            return None
-        for i in range(len(feature)):
-            newFeature[i] = (feature[i] - mean) / sdev
-        return newFeature
-
     @staticmethod
     def sdev(feature) -> float:
         mean = Tools.mean(feature)
@@ -288,67 +156,6 @@ class Tools:
         return mean / len(feature)
 
     # ------------------------------------------------------------------
-    @staticmethod
-    def histogramOfDistancesFromCoG(img, histoLength: int):
-        xdim = img.getXDim()
-        ydim = img.getYDim()
-        if img.getCDim() != 1 or histoLength == 0:
-            return None
-
-        cog = Tools.centerOfGravity(img)
-
-        numberOfNonZeroPixels = 0
-        histo = np.zeros(histoLength, dtype=np.float64)
-
-        minimum = math.inf
-        maximum = -math.inf
-        for x in range(xdim):
-            for y in range(ydim):
-                p = img.getXYDouble(x, y)
-                if p > 0.0:
-                    numberOfNonZeroPixels += 1
-                    tmp = Distance.EuclideanDistance(cog.x, cog.y, x, y)
-                    minimum = min(minimum, tmp)
-                    maximum = max(maximum, tmp)
-
-        coeff = (maximum - minimum) / histoLength
-        if numberOfNonZeroPixels == 0:
-            return None
-
-        for x in range(xdim):
-            for y in range(ydim):
-                p = img.getXYDouble(x, y)
-                if p > 0.0:
-                    tmp = Distance.EuclideanDistance(cog.x, cog.y, x, y)
-                    slot = trunc_int32(fdiv(tmp - minimum, coeff)) if coeff > 0.0 else 0
-                    histo[min(slot, histoLength - 1)] += 1.0
-
-        for i in range(len(histo)):
-            histo[i] /= numberOfNonZeroPixels
-        return histo
-
-    @staticmethod
-    def avgDistanceFromCoG(img) -> float:
-        xdim = img.getXDim()
-        ydim = img.getYDim()
-        if img.getCDim() != 1:
-            return -1.0
-
-        cog = Tools.centerOfGravity(img)
-
-        avgDistance = 0.0
-        numberOfNonZeroPixels = 0
-        for x in range(xdim):
-            for y in range(ydim):
-                p = img.getXYDouble(x, y)
-                if p > 0.0:
-                    numberOfNonZeroPixels += 1
-                    avgDistance += Distance.EuclideanDistance(cog.x, cog.y, x, y)
-
-        if numberOfNonZeroPixels != 0:
-            return avgDistance / numberOfNonZeroPixels
-        return -1.0
-
     @staticmethod
     def centerOfGravity(img):
         xdim = img.getXDim()
@@ -393,61 +200,7 @@ class Tools:
                     counter += 1
         return counter
 
-    @staticmethod
-    def shiftOrigin(img):
-        """Move the zero frequency to the centre of a mono-channel image (an fftshift)."""
-        output = img.newInstance(False)
-        pixels = img.getDoubleArray().reshape(img.getYDim(), img.getXDim())
-        output.setDoubleArray(np.fft.fftshift(pixels).reshape(-1))
-        return output
-
     # ------------------------------------------------------------------
-    @staticmethod
-    def DftMagVol(d) -> float:
-        n = len(d)
-        real = np.zeros(n, dtype=np.float64)
-        imag = np.zeros(n, dtype=np.float64)
-        vol = 0.0
-        for i in range(n):
-            real[i] = imag[i] = 0.0
-            for j in range(n):
-                real[i] += d[j] * det_cos(-6.283185307179586 * j * i / n)
-                imag[i] += d[j] * det_sin(-6.283185307179586 * j * i / n)
-            real[i] /= math.sqrt(n)
-            imag[i] /= math.sqrt(n)
-        for i in range(n):
-            vol += math.sqrt(real[i] * real[i] + imag[i] * imag[i])
-        return vol
-
-    @staticmethod
-    def dftMag1d(d):
-        n = len(d)
-        real = np.zeros(n, dtype=np.float64)
-        imag = np.zeros(n, dtype=np.float64)
-        output = np.zeros(n, dtype=np.float64)
-        for i in range(n):
-            real[i] = imag[i] = 0.0
-            for j in range(n):
-                real[i] += d[j] * det_cos(-6.283185307179586 * j * i / n)
-                imag[i] += d[j] * det_sin(-6.283185307179586 * j * i / n)
-            real[i] /= math.sqrt(n)
-            imag[i] /= math.sqrt(n)
-        for i in range(n):
-            output[i] = math.sqrt(real[i] * real[i] + imag[i] * imag[i])
-        return output
-
-    # ------------------------------------------------------------------
-    @staticmethod
-    def superpose(mask, support):
-        tmp = support.newInstance(True)
-        for x in range(support.getXDim()):
-            for y in range(support.getYDim()):
-                if not mask.getXYBoolean(x, y):
-                    tmp.setXYCByte(x, y, 0, 0)
-                    tmp.setXYCByte(x, y, 1, 0)
-                    tmp.setXYCByte(x, y, 2, 0)
-        return tmp
-
     @staticmethod
     def getAngleABC(a, b, c) -> float:
         ab = Point(b.x - a.x, b.y - a.y)
@@ -466,12 +219,12 @@ class Tools:
         if cos2 >= 1.0:
             alpha2 = 0.0
         elif cos2 <= -1.0:
-            alpha2 = 3.141592653589793
+            alpha2 = math.pi
         else:
             alpha2 = det_acos(cos2)
 
         rslt = alpha2 / 2.0
-        rs = rslt * 180.0 / 3.141592653589793
+        rs = rslt * 180.0 / math.pi
         if dot < 0.0:
             rs = 180.0 - rs
 

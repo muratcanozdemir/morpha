@@ -25,7 +25,6 @@ class RGB2Gray(Algorithm):
         if cdim != 3:
             raise GlobalException("The input must be a tristumulus RGB image")
 
-        # Elementwise linear combination -- vectorizes losslessly.
         rgb = self.input.getDoubleArray().reshape(ydim, xdim, cdim)
         gray = 0.299 * rgb[:, :, 0] + 0.587 * rgb[:, :, 1] + 0.114 * rgb[:, :, 2]
         self.output.setDoubleArray(gray.reshape(-1))

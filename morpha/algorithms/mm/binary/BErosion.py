@@ -44,9 +44,7 @@ class BErosion(Algorithm):
         hline = self.se.getHLine()
         vline = self.se.getVLine()
 
-        # As with BDilation's BOX path, this isn't the true O(n) van Herk
-        # algorithm -- still a per-pixel `_getMin` scan against the smaller
-        # hline/vline coordinate sets. Vectorizes the same way.
+        # A box is separable: a horizontal pass, then a vertical one.
         tmp = self._vectorizedMin(self.input.getBooleanArray(), hline.getCoords())
         result = self._vectorizedMin(tmp, vline.getCoords())
         self.output.setBooleanArray(result.reshape(-1))

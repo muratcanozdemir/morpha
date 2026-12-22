@@ -96,7 +96,7 @@ VALUES = {
     "red": 0.8,
     "coeffs": 5,
     "color": [255, 0, 0],
-    "connexity": 8,
+    "connectivity": 8,
     "constant": 0.25,
     "deviation": 0.1,
     "direction": 0,
@@ -105,6 +105,7 @@ VALUES = {
     "filteringStrategy": None,
     "filled": True,
     "flag": True,
+    "inverse": True,
     "fractionOfPerimeter": 0.2,
     "h": 10,
     "height": 5,
@@ -167,7 +168,6 @@ VALUES = {
     "valuation": 0,
     "wavelength": 4.0,
     "windowRadius": 2,
-    "connectivity": 8,
 }
 
 

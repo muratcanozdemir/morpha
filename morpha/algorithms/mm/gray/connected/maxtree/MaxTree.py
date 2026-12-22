@@ -12,7 +12,6 @@ import numpy as np
 from ......_validate import requireByteRange
 from ......_numerics import Point, trunc_div, trunc_mod
 from ......Algorithm import Algorithm
-from ......ByteImage import ByteImage
 from ......GlobalException import GlobalException
 from ......Image import Image
 from ......IntegerImage import IntegerImage
@@ -152,18 +151,9 @@ class MaxTree(Algorithm):
 
     # ------------------------------------------------------------------
     @staticmethod
-    def printTree(root: Node | None) -> None:
-        import sys
-
-        if root is not None:
-            print(f"I am pixel {root.level}", file=sys.stderr)
-            print(f"I have {len(root.children)} children", file=sys.stderr)
-            print(f"I have {len(root.pixels)} pixels", file=sys.stderr)
-            for childNode in root.children:
-                MaxTree.printTree(childNode)
-
-    @staticmethod
-    def tree2Image(root: Node, xdim: int, ydim: int) -> Image:
+    def tree2Image(root: Node, like: Image) -> Image:
+        """The levels of the tree as a single-channel image of the type of ``like``."""
+        xdim, ydim = like.getXDim(), like.getYDim()
         # A node's pixels include its subtree's, so children are written after it.
         values = [0] * (xdim * ydim)
         stack = [] if root is None else [root]
@@ -173,7 +163,7 @@ class MaxTree(Algorithm):
             for p in node.pixels:
                 values[p.x + xdim * p.y] = level
             stack.extend(reversed(node.children))
-        img = ByteImage(xdim, ydim, 1)
+        img = like.newInstance(xdim, ydim, 1)
         img.setByteArray(np.array(values, dtype=np.int64))
         return img
 

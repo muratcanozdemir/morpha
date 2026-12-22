@@ -43,7 +43,9 @@ class ZernikeMoment(Algorithm):
 
         diff = self.n - abs(self.m)
         if self.n < 0 or abs(self.m) > self.n or diff % 2 != 0:
-            raise ValueError(f"zer_mom: n = {self.n}, m = {self.m}, n - |m| = {diff}")
+            raise GlobalException(
+                f"n - |m| must be even and not negative, got n = {self.n}, m = {self.m}"
+            )
 
         # The centre of the image, between pixels where a side is even, so that mirrored and
         # rotated images have the same magnitudes.
@@ -62,7 +64,7 @@ class ZernikeMoment(Algorithm):
         p = self.input.getDoubleArray().reshape(self.ydim, self.xdim)[inside]
 
         r = np.zeros_like(r2)
-        for coef, exponent in self._zer_pol_R_terms(self.n, self.m):
+        for coef, exponent in self._radialTerms(self.n, self.m):
             r = r + coef * det_pow_arr(r2, exponent)
         arg = self.m * det_atan2_arr(y, x)
         v_real = r * det_cos_arr(arg)
@@ -74,11 +76,9 @@ class ZernikeMoment(Algorithm):
         self.moment = math.sqrt(real * real + imag * imag)
 
     @staticmethod
-    def _zer_pol_R_terms(n: int, m_in: int) -> list[tuple[float, float]]:
+    def _radialTerms(n: int, m_in: int) -> list[tuple[float, float]]:
         """``(coefficient, exponent of r**2)`` pairs of the radial polynomial."""
         m = abs(m_in)
-        if (n - m) % 2 != 0:
-            raise ValueError("zer_pol_R: n - |m| is odd")
         f = math.factorial
         return [
             (

@@ -6,7 +6,7 @@ import numpy as np
 
 from .....Algorithm import Algorithm
 from .....Image import Image
-from .FastGrayReconstruction import CONNEXITY4, FastGrayReconstruction
+from .FastGrayReconstruction import CONNECTIVITY4, FastGrayReconstruction
 
 
 class GFillHole(Algorithm):
@@ -27,7 +27,7 @@ class GFillHole(Algorithm):
         marker = image.newInstance(False)
         marker.setDoubleArray(seeds.reshape(-1))
         # 4-connected background, so that 8-connected contours enclose their interior.
-        self.output = FastGrayReconstruction.invoke(marker, image, CONNEXITY4, True)
+        self.output = FastGrayReconstruction.invoke(marker, image, CONNECTIVITY4, True)
 
     @staticmethod
     def invoke(image: Image) -> Image:

@@ -1,25 +1,21 @@
 """Geodesic morphology under a vector ordering."""
 
 from .MClosingByReconstruction import MClosingByReconstruction
-from .MClosingByReconstructionClassic import MClosingByReconstructionClassic
-from .MFastReconstruction import CONNEXITY4, CONNEXITY8, MFastReconstruction
+from .MFastReconstruction import CONNECTIVITY4, CONNECTIVITY8, MFastReconstruction
 from .MGeodesicDilation import MGeodesicDilation
 from .MGeodesicErosion import MGeodesicErosion
 from .MOpeningByReconstruction import MOpeningByReconstruction
-from .MOpeningByReconstructionClassic import MOpeningByReconstructionClassic
 from .MReconstructionByDilation import MReconstructionByDilation
 from .MReconstructionByErosion import MReconstructionByErosion
 
 __all__ = [
-    "CONNEXITY4",
-    "CONNEXITY8",
+    "CONNECTIVITY4",
+    "CONNECTIVITY8",
     "MClosingByReconstruction",
-    "MClosingByReconstructionClassic",
     "MFastReconstruction",
     "MGeodesicDilation",
     "MGeodesicErosion",
     "MOpeningByReconstruction",
-    "MOpeningByReconstructionClassic",
     "MReconstructionByDilation",
     "MReconstructionByErosion",
 ]

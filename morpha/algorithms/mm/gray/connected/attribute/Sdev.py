@@ -12,6 +12,7 @@ class Sdev(Attribute):
         self.threshold = threshold
 
     def test(self, pixels, img) -> bool:
+        self._requireGray(img)
         mean = 0.0
         sdev = 0.0
         for p in pixels:

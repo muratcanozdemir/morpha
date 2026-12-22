@@ -12,7 +12,7 @@ from ....Image import Image
 from ....util.se import FlatSE
 from ._flat import shifted_extremum
 
-_BYTE_TO_DOUBLE = 0.00392156862745098
+_BYTE_TO_DOUBLE = DoubleImage.byteToDouble
 
 
 class GLambdaLeveling(Algorithm):

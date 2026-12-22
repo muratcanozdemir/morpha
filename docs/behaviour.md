@@ -34,6 +34,11 @@
   of 1/255.
 - Attribute and area filters never remove the root of a component tree, which is
   the whole image.
+- Attribute, area and multivariate-gradient filters return the input's image
+  type. `Mean`, `Volume`, `Sdev`, `Entropy` and `InvariantMoment` raise on a colour
+  image; use their `Multi` forms.
+- `GrayFZ` and `ColorFZRGB` compare pixel values exactly. The quasi-flat zones
+  take their ranges in grey levels.
 - `CircularGranulometry` and its spatial forms use octagons, each open with
   respect to the smaller ones; `FlatSE.disk` elements are not.
 - `ComputeSEs(image, size, weight=0.25)`: a step costs `1 + weight * |difference

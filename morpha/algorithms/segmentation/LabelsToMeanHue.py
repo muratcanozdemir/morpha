@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+
 import numpy as np
 
 from ..._numerics import det_atan2_arr, det_cos_arr, det_sin_arr
@@ -10,7 +12,7 @@ from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
 
-TWO_PI = 6.283185307179586
+TWO_PI = math.tau
 
 
 class LabelsToMeanHue(Algorithm):

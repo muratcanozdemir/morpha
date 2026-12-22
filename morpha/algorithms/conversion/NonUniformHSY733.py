@@ -27,10 +27,8 @@ class NonUniformHSY733(Algorithm):
 
         self.output = self.input.newInstance(True)
 
-        # Elementwise per-pixel formula (bucket boundaries only ever depend on that pixel's
-        # own h/s/i) -- vectorizes losslessly. The 7 hue-bucket conditions are collectively
-        # exhaustive over all reals (each elif's upper bound is the next's lower bound, and
-        # the first condition covers everything outside [22, 330]).
+        # The 7 hue conditions are exhaustive: each upper bound is the next lower bound, and the
+        # first covers everything outside [22, 330].
         hsi = self.input.getByteArray().reshape(ydim, xdim, cdim)
         h, s, i = hsi[:, :, 0].astype(np.float64), hsi[:, :, 1], hsi[:, :, 2]
 

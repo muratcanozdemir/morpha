@@ -179,8 +179,7 @@ def test_the_families_agree_on_reconstructions(op, name):
     se = ELEMENTS[name]
     f = VALUES["uint8"]
     expected = getattr(ggeo, "G" + op).invoke(f, se)
-    for cls in (getattr(mgeo, "M" + op), getattr(mgeo, f"M{op}Classic")):
-        np.testing.assert_array_equal(cls.invoke(f, se, Lexico()), expected)
+    np.testing.assert_array_equal(getattr(mgeo, "M" + op).invoke(f, se, Lexico()), expected)
     pixels = np.where(M, 255, 0).astype(np.uint8)
     np.testing.assert_array_equal(
         getattr(bgeo, "B" + op).invoke(pixels, se), getattr(ggeo, "G" + op).invoke(pixels, se)

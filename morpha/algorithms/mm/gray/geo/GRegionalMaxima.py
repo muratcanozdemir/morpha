@@ -9,9 +9,9 @@ import numpy as np
 from .....Algorithm import Algorithm
 from .....DoubleImage import DoubleImage
 from .....Image import Image
-from .FastGrayReconstruction import CONNEXITY8, FastGrayReconstruction
+from .FastGrayReconstruction import CONNECTIVITY8, FastGrayReconstruction
 
-_BYTE_TO_DOUBLE = 0.00392156862745098
+_BYTE_TO_DOUBLE = DoubleImage.byteToDouble
 
 
 def regionalMaxima(image: Image, values: np.ndarray) -> Image:
@@ -26,7 +26,7 @@ def regionalMaxima(image: Image, values: np.ndarray) -> Image:
     mask.setDoubleArray(values)
     marker = DoubleImage(*shape)
     marker.setDoubleArray(np.nextafter(values, -np.inf))
-    rebuilt = FastGrayReconstruction.invoke(marker, mask, CONNEXITY8, False)
+    rebuilt = FastGrayReconstruction.invoke(marker, mask, CONNECTIVITY8, False)
 
     output = image.newInstance(False)
     output.setDoubleArray(np.where(values > rebuilt.getDoubleArray(), _BYTE_TO_DOUBLE, 0.0))

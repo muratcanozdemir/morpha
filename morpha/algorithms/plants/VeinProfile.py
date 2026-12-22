@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from ...DoubleImage import DoubleImage
+
 from ..._validate import requireAtLeast, requireForeground
 from ..._numerics import fdiv
 from ...Algorithm import Algorithm
@@ -37,7 +39,7 @@ class VeinProfile(Algorithm):
         requireAtLeast("initialLength", self.initialLength, 1)
         requireAtLeast("step", self.step, 0)
 
-        mask = Threshold.invoke(self.input, 0.00392156862745098)
+        mask = Threshold.invoke(self.input, DoubleImage.byteToDouble)
 
         outerBorders = BGradient.invoke(mask, FlatSE.square(7))
         outerBorders = Inversion.invoke(outerBorders)

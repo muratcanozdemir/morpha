@@ -10,13 +10,15 @@ scanning the full neighbourhood.
 
 from __future__ import annotations
 
+import math
+
 import warnings
 
 from ..._numerics import Point, det_cos, det_sin, round_offset, trunc_div
 from ...BooleanImage import BooleanImage
 from ..Distance import Distance
 
-TWO_PI = 6.283185307179586
+TWO_PI = math.tau
 
 
 class FlatSE(BooleanImage):

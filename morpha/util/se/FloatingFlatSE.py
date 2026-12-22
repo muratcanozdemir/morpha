@@ -5,9 +5,11 @@ by the ``mm/gray/floating`` operators.
 
 from __future__ import annotations
 
+import math
+
 from ..._numerics import Point2D, det_cos, det_sin, round_half_up
 
-TWO_PI = 6.283185307179586
+TWO_PI = math.tau
 
 
 class FloatingFlatSE:

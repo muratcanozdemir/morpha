@@ -10,7 +10,7 @@ from ..._numerics import Point, det_cos, det_exp, det_sin, fdiv, round_offset, t
 from ...DoubleImage import DoubleImage
 from ..Distance import Distance
 
-TWO_PI = 6.283185307179586
+TWO_PI = math.tau
 
 
 class NonFlatSE(DoubleImage):

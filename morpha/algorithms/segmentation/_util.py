@@ -12,13 +12,8 @@ def isSingle(x: int, y: int, xdim: int, ydim: int, img: Image) -> bool:
     """True if pixel ``(x, y)`` shares its label with none of its (up to 8)
     in-bounds neighbours.
 
-    Kept as a scalar, per-pixel function: ``MergeSingletons`` calls this
-    against its own ``self.output`` buffer while mutating that same buffer
-    in scan order, so a later call can observe an already-relabelled
-    neighbour from earlier in the same pass -- a whole-image vectorization
-    would have to read a stale snapshot instead. Not vectorizable there;
-    ``isSingleArray`` below is the whole-image form for callers (such as
-    ``NumberOfSingletons``) that only ever read an untouched label image.
+    ``MergeSingletons`` calls this on the buffer it is relabelling, so it reads the labels as they
+    are now; ``isSingleArray`` is the whole-image form.
     """
     p = img.getXYInt(x, y)
     for _x in range(x - 1, x + 2):

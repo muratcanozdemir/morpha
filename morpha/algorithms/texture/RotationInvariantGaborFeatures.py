@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+
 from ..._numerics import trunc_div
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
@@ -14,7 +16,7 @@ _ORIENTATIONS = [
     0.0,
     1.047197551196598,
     2.094395102393195,
-    3.141592653589793,
+    math.pi,
     4.188790204786391,
     5.235987755982989,
 ]

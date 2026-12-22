@@ -28,8 +28,6 @@ class YUV2RGB(Algorithm):
         if cdim != 3:
             raise GlobalException("The input must be a tristumulus YUV image")
 
-        # Elementwise linear combination + round/clamp -- vectorizes
-        # losslessly via the array-suffixed round_half_up_arr/trunc_int32_arr twins.
         yuv = self.input.getDoubleArray().reshape(ydim, xdim, cdim)
         Y, U, V = yuv[:, :, 0], yuv[:, :, 1], yuv[:, :, 2]
 

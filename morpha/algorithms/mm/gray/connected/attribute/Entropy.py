@@ -15,7 +15,7 @@ class Entropy(Attribute):
     def test(self, pixels, img) -> bool:
         histo = [0.0] * 256
         for p in pixels:
-            histo[img.getXYByte(p.x, p.y)] += 1.0
+            histo[self._level(img, p)] += 1.0
         for i in range(len(histo)):
             histo[i] /= len(pixels)
 
@@ -25,3 +25,8 @@ class Entropy(Attribute):
         if entropy < self.threshold:
             return False
         return True
+
+    def _level(self, img, p) -> int:
+        """The histogram bin, from 0 to 255, of pixel ``p``."""
+        self._requireGray(img)
+        return img.getXYByte(p.x, p.y)

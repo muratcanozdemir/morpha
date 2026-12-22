@@ -6,7 +6,7 @@ from .....Algorithm import Algorithm
 from .....Image import Image
 from .....util.se import FlatSE
 from ..GErosion import GErosion
-from .FastGrayReconstruction import CONNEXITY8, FastGrayReconstruction
+from .FastGrayReconstruction import CONNECTIVITY8, FastGrayReconstruction
 
 
 class GOpeningByReconstruction(Algorithm):
@@ -21,7 +21,7 @@ class GOpeningByReconstruction(Algorithm):
     def execute(self) -> None:
         marker = GErosion.invoke(self.input, self.se)
 
-        self.output = FastGrayReconstruction.invoke(marker, self.input, CONNEXITY8, False)
+        self.output = FastGrayReconstruction.invoke(marker, self.input, CONNECTIVITY8, False)
 
     @staticmethod
     def invoke(image: Image, se: FlatSE) -> Image:
