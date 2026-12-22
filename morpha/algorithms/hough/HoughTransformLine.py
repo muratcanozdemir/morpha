@@ -21,6 +21,10 @@ from ...util.se import FlatSE
 from ..mm.gray.GExternGradient import GExternGradient
 
 
+# Edge pixels that vote together.
+_BLOCK = 4096
+
+
 class HoughTransformLine(Algorithm):
     def __init__(self):
         super().__init__()
@@ -59,12 +63,15 @@ class HoughTransformLine(Algorithm):
             xs = X[mask]
             ys = Y[mask]
 
-            r = xs[:, None] * cos_arr[None, :] + ys[:, None] * sin_arr[None, :]
-            row_idx = np.clip(round_half_up_arr(r) + diag, 0, out_ydim - 1)
-            col_idx_full = np.broadcast_to(col_idx, r.shape)
-
-            flat = row_idx.ravel() * out_xdim + col_idx_full.ravel()
-            counts = np.bincount(flat, minlength=out_xdim * out_ydim)
+            # A block of edge pixels at a time: all of them at once would take 180 values
+            # each, gigabytes on a large image.
+            counts = np.zeros(out_xdim * out_ydim, dtype=np.int64)
+            for start in range(0, xs.size, _BLOCK):
+                block = slice(start, start + _BLOCK)
+                r = xs[block, None] * cos_arr[None, :] + ys[block, None] * sin_arr[None, :]
+                row_idx = np.clip(round_half_up_arr(r) + diag, 0, out_ydim - 1)
+                flat = row_idx * out_xdim + col_idx
+                counts += np.bincount(flat.ravel(), minlength=counts.size)
             full[:, :, c] = counts.reshape(out_ydim, out_xdim)
 
         self.output.setIntArray(full.reshape(-1))
