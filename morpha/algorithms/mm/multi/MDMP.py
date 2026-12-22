@@ -8,7 +8,7 @@ from ....Image import Image
 from ....util.ordering import AlgebraicOrdering
 from ....util.se import FlatSE
 from ...arithmetic.AbsSubtraction import AbsSubtraction
-from .geo.MFastReconstruction import CONNEXITY8, MFastReconstruction
+from .geo.MFastReconstruction import CONNECTIVITY8, MFastReconstruction
 from .MDilation import MDilation
 from .MErosion import MErosion
 
@@ -36,7 +36,7 @@ class MDMP(Algorithm):
         for i in range(self.size):
             marker = MErosion.invoke(marker, se, self.or_)
 
-            current = MFastReconstruction.invoke(marker, self.input, CONNEXITY8, False, self.or_)
+            current = MFastReconstruction.invoke(marker, self.input, CONNECTIVITY8, False, self.or_)
 
             self.output[self.size + i] = AbsSubtraction.invoke(previous, current)
 
@@ -47,7 +47,7 @@ class MDMP(Algorithm):
         for i in range(self.size):
             marker = MDilation.invoke(marker, se, self.or_)
 
-            current = MFastReconstruction.invoke(marker, self.input, CONNEXITY8, True, self.or_)
+            current = MFastReconstruction.invoke(marker, self.input, CONNECTIVITY8, True, self.or_)
 
             self.output[i] = AbsSubtraction.invoke(previous, current)
 

@@ -1,4 +1,6 @@
-"""Euclidean distance of each pixel from a reference colour in byte-scaled L*a*b*."""
+"""Euclidean distance of each pixel from a reference colour in L*a*b*, on the byte scale
+(L times 2.55, a and b plus 128) divided by 255.
+"""
 
 from __future__ import annotations
 
@@ -6,7 +8,6 @@ import math
 
 import numpy as np
 
-from ..._numerics import trunc_int32
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
 from ...GlobalException import GlobalException
@@ -35,28 +36,19 @@ class EuclideanDistanceFromLABColor(Algorithm):
         if cdim != 3:
             raise GlobalException("The input must be a tristumulus RGB image")
 
-        q = RGB2XYZ.convert(
-            trunc_int32(self.red * 255.0),
-            trunc_int32(self.green * 255.0),
-            trunc_int32(self.blue * 255.0),
+        # Neither side is rounded, so a pixel of the reference colour is at distance 0.
+        q = XYZ2LAB.convert(
+            *RGB2XYZ.convert(self.red * 255.0, self.green * 255.0, self.blue * 255.0)
         )
-        q = XYZ2LAB.convert(q[0], q[1], q[2])
-        q[0] = q[0] * 2.55 / 255.0
-        q[1] = (q[1] + 128.0) / 255.0
-        q[2] = (q[2] + 128.0) / 255.0
+        q = [q[0] * 2.55 / 255.0, (q[1] + 128.0) / 255.0, (q[2] + 128.0) / 255.0]
 
-        self.input = RGB2XYZ.invoke(self.input)
-        self.input = XYZ2LAB.invoke(self.input)
-        self.input = XYZ2LAB.scaleToByte(self.input)
-
-        # Same left-to-right 3-term accumulation as Distance.euclidean,
-        # vectorized -- see EuclideanDistanceFromRGBColor for the reasoning.
-        p = self.input.getDoubleArray().reshape(ydim, xdim, cdim)
-        e0 = p[:, :, 0] - q[0]
+        lab = XYZ2LAB.invoke(RGB2XYZ.invoke(self.input))
+        p = lab.getDoubleArray().reshape(ydim, xdim, cdim)
+        e0 = p[:, :, 0] * 2.55 / 255.0 - q[0]
         d0 = e0 * e0
-        e1 = p[:, :, 1] - q[1]
+        e1 = (p[:, :, 1] + 128.0) / 255.0 - q[1]
         d1 = e1 * e1
-        e2 = p[:, :, 2] - q[2]
+        e2 = (p[:, :, 2] + 128.0) / 255.0 - q[2]
         d2 = e2 * e2
         distance = np.sqrt(d0 + d1 + d2) / math.sqrt(3.0)
 

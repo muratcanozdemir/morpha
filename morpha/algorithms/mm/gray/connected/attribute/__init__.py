@@ -10,7 +10,6 @@ from .InvariantMoment import InvariantMoment
 from .Mean import Mean
 from .MultiEntropy import MultiEntropy
 from .MultiInvariantMoment import MultiInvariantMoment
-from .MultiSdev import MultiSdev
 from .Sdev import Sdev
 from .SphereRadius import SphereRadius
 from .Volume import Volume
@@ -26,7 +25,6 @@ __all__ = [
     "Mean",
     "MultiEntropy",
     "MultiInvariantMoment",
-    "MultiSdev",
     "Sdev",
     "SphereRadius",
     "Volume",

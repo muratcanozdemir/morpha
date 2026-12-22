@@ -10,7 +10,7 @@ from ....Image import Image
 from ....util.se import FlatSE
 from ...arithmetic.AbsSubtraction import AbsSubtraction
 from .GDilation import GDilation
-from .geo.FastGrayReconstruction import CONNEXITY8, FastGrayReconstruction
+from .geo.FastGrayReconstruction import CONNECTIVITY8, FastGrayReconstruction
 from .GErosion import GErosion
 
 
@@ -36,7 +36,7 @@ class GDMP(Algorithm):
         for i in range(self.size):
             marker = GErosion.invoke(marker, se)
 
-            current = FastGrayReconstruction.invoke(marker, self.input, CONNEXITY8, False)
+            current = FastGrayReconstruction.invoke(marker, self.input, CONNECTIVITY8, False)
 
             self.output[self.size + i] = AbsSubtraction.invoke(previous, current)
 
@@ -47,7 +47,7 @@ class GDMP(Algorithm):
         for i in range(self.size):
             marker = GDilation.invoke(marker, se)
 
-            current = FastGrayReconstruction.invoke(marker, self.input, CONNEXITY8, True)
+            current = FastGrayReconstruction.invoke(marker, self.input, CONNECTIVITY8, True)
 
             self.output[i] = AbsSubtraction.invoke(previous, current)
 

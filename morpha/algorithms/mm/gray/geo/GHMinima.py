@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+from .....DoubleImage import DoubleImage
+
 from .....Algorithm import Algorithm
 from .....GlobalException import GlobalException
 from .....Image import Image
-from .FastGrayReconstruction import CONNEXITY8, FastGrayReconstruction
+from .FastGrayReconstruction import CONNECTIVITY8, FastGrayReconstruction
 
-_BYTE_TO_DOUBLE = 0.00392156862745098
+_BYTE_TO_DOUBLE = DoubleImage.byteToDouble
 
 
 class GHMinima(Algorithm):
@@ -27,7 +29,7 @@ class GHMinima(Algorithm):
         fPlusH = self.input.newInstance(False)
         fPlusH.setDoubleArray(self.input.getDoubleArray() + self.h * _BYTE_TO_DOUBLE)
 
-        self.output = FastGrayReconstruction.invoke(fPlusH, self.input, CONNEXITY8, True)
+        self.output = FastGrayReconstruction.invoke(fPlusH, self.input, CONNECTIVITY8, True)
 
     @staticmethod
     def invoke(image: Image, h: int) -> Image:

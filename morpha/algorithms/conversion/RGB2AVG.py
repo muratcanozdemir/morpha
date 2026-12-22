@@ -25,7 +25,6 @@ class RGB2AVG(Algorithm):
         if cdim != 3:
             raise GlobalException("The input must be a tristumulus RGB image")
 
-        # Elementwise average -- vectorizes losslessly.
         rgb = self.input.getDoubleArray().reshape(ydim, xdim, cdim)
         avg = (rgb[:, :, 0] + rgb[:, :, 1] + rgb[:, :, 2]) / 3.0
         self.output.setDoubleArray(avg.reshape(-1))

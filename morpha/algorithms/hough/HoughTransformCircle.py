@@ -16,7 +16,7 @@ class HoughTransformCircle(Algorithm):
         super().__init__()
         self.output: Image | None = None
         self.input: Image | None = None
-        self.inputFields = "input,"
+        self.inputFields = "input"
         self.outputFields = "output"
 
     def execute(self) -> None:

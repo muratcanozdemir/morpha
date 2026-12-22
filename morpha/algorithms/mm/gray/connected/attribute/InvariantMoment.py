@@ -1,6 +1,9 @@
+"""Hu's moment invariants of the zone, of the chosen order, at least ``threshold``."""
+
 from __future__ import annotations
 
 from ......_numerics import det_pow
+from ......GlobalException import GlobalException
 from .Attribute import Attribute
 
 
@@ -15,10 +18,15 @@ class InvariantMoment(Attribute):
             return False
         return True
 
+    def _value(self, img, p) -> float:
+        """The intensity of pixel ``p``."""
+        self._requireGray(img)
+        return img.getXYDouble(p.x, p.y)
+
     def _moment(self, pixels, img, momentX: int, momentY: int) -> float:
         output = 0.0
         for p in pixels:
-            tmp = img.getXYDouble(p.x, p.y)
+            tmp = self._value(img, p)
             output += det_pow(float(p.x + 1), momentX) * det_pow(float(p.y + 1), momentY) * tmp
         return output
 
@@ -34,7 +42,7 @@ class InvariantMoment(Attribute):
 
         output = 0.0
         for p in pixels:
-            tmp = img.getXYDouble(p.x, p.y)
+            tmp = self._value(img, p)
             output += (
                 det_pow(p.x + 1 - centroidX, momentX) * det_pow(p.y + 1 - centroidY, momentY) * tmp
             )
@@ -42,7 +50,7 @@ class InvariantMoment(Attribute):
 
     def _spatialMoment(self, pixels, img, momentX: int, momentY: int) -> float:
         if momentX + momentY < 2:
-            raise ValueError("The sum of momentX and momentY must be >= 2")
+            raise GlobalException("The sum of momentX and momentY must be >= 2")
 
         muXY = self._centralMoment(pixels, img, momentX, momentY)
         m00 = self._moment(pixels, img, 0, 0)
@@ -55,7 +63,7 @@ class InvariantMoment(Attribute):
 
     def _invariantMoment(self, pixels, img, order: int) -> float:
         if order < 1 or order > 8:
-            raise ValueError("The order must be \\in [1,8]")
+            raise GlobalException("The order must be in [1, 8]")
 
         sm = self._spatialMoment
 

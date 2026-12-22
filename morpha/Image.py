@@ -281,7 +281,7 @@ class Image(ABC):
     def size(self) -> int:
         return self._pixels.size
 
-    # ------------------------------------------------------------------ Vectorisation hooks.
+    # ------------------------------------------------------------------ Whole-array access.
     @abstractmethod
     def getDoubleArray(self) -> np.ndarray:
         """Flat float64 array, elementwise equal to ``getDouble(i)``."""

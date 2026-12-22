@@ -31,12 +31,8 @@ class XYZ2LAB(Algorithm):
         if cdim != 3:
             raise GlobalException("The input must be a color image")
 
-        # Elementwise per-channel formula, each branch selected only by that pixel's own value
-        # -- vectorizes losslessly. The cube-root branch (a non-integer exponent) is only
-        # valid for Xfrac/Yfrac/Zfrac > 0, which the `> _THRESHOLD` guard ensures for the
-        # *selected* result, but np.where still evaluates both branches eagerly, so the power
-        # is computed under an errstate guard to silence the (discarded) invalid-value warning
-        # from the not-taken branch's <=0 inputs.
+        # The cube root is only valid above ``_THRESHOLD``, but np.where evaluates both branches, so
+        # the invalid-value warning of the discarded one is silenced.
         xyz = self.input.getDoubleArray().reshape(ydim, xdim, cdim)
         x_, y_, z_ = xyz[:, :, 0], xyz[:, :, 1], xyz[:, :, 2]
 

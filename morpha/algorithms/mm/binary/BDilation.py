@@ -3,7 +3,7 @@ any in-bounds SE-covered neighbour is true. A box SE takes the separable
 fast path (horizontal pass into a temp image, then a vertical pass), like
 ``GDilation``, but binary dilation needs no padding sentinel -- out-of-bounds
 neighbours are simply skipped, and a pixel with no in-bounds neighbour at all
-falls back to its own value (``getMax``'s ``touched`` flag).
+keeps its own value.
 """
 
 from __future__ import annotations
@@ -42,10 +42,7 @@ class BDilation(Algorithm):
         hline = self.se.getHLine()
         vline = self.se.getVLine()
 
-        # Despite the name, this "BOX" pass is not the true O(n) van Herk
-        # algorithm GDilation's BOX path uses -- it's still a per-pixel
-        # `_getMax` neighbourhood scan, just against the smaller 1-D
-        # hline/vline coordinate sets. Vectorizes with the same technique.
+        # A box is separable: a horizontal pass, then a vertical one.
         tmp = self._vectorizedMax(self.input.getBooleanArray(), hline.getCoords())
         result = self._vectorizedMax(tmp, vline.getCoords())
         self.output.setBooleanArray(result.reshape(-1))

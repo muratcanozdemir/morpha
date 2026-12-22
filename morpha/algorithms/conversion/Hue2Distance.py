@@ -26,8 +26,6 @@ class Hue2Distance(Algorithm):
         if cdim != 1:
             raise GlobalException("The input must be a greyscale hue image")
 
-        # Tools.hueDistance(hue, ref) = abs(ref-hue) if <= 0.5 else 1-that --
-        # a pure elementwise formula, vectorizes losslessly.
         hue = self.input.getDoubleArray()
         a = np.abs(self.refHue - hue)
         self.output.setDoubleArray(2.0 * np.where(a <= 0.5, a, 1.0 - a))

@@ -27,7 +27,6 @@ class RGB2YUV(Algorithm):
         if cdim != 3:
             raise GlobalException("The input must be a tristumulus RGB image")
 
-        # Elementwise linear combination -- vectorizes losslessly.
         rgb = self.input.getByteArray().reshape(ydim, xdim, cdim).astype(np.float64)
         N = rgb / 255.0
         rN, gN, bN = N[:, :, 0], N[:, :, 1], N[:, :, 2]

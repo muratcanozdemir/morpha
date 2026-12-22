@@ -4,10 +4,7 @@ from .AlgebraicOrdering import AlgebraicOrdering
 
 
 class CompositeOrdering(AlgebraicOrdering):
-    """Majority vote over exactly three sub-orderings.
-
-    Indexes ors[0..2] unconditionally.
-    """
+    """Majority vote over exactly three sub-orderings."""
 
     def __init__(self, ors):
         self.ors = ors

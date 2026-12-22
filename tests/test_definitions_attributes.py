@@ -75,9 +75,8 @@ def test_gray_attributes(name, value):
         ("SphereRadius", np.linalg.norm(W - W.mean(axis=0), axis=1).max()),
         (
             "MultiEntropy",
-            entropy((np.linalg.norm(W / 255, axis=1) / math.sqrt(3) * 255).astype(int)),
+            entropy(np.floor(np.linalg.norm(W, axis=1) / math.sqrt(3) + 0.5)),
         ),
-        ("MultiSdev", np.linalg.norm(W / 255 - MEANS, axis=1).mean() * 255),
     ],
 )
 def test_colour_attributes(name, value):

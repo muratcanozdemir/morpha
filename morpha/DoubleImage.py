@@ -65,7 +65,7 @@ class DoubleImage(Image):
         self._pixels[:] = p
 
     def fillInt(self, p: int) -> None:
-        self._pixels[:] = 0.00392156862745098 * p
+        self._pixels[:] = DoubleImage.byteToDouble * p
 
     def fillBoolean(self, p: bool) -> None:
         self._pixels[:] = 1.0 if p else 0.0
@@ -87,7 +87,7 @@ class DoubleImage(Image):
         return wrap_int32(round_half_up(255.0 * float(self._pixels[i])))
 
     def setByte(self, i: int, p: int) -> None:
-        self._pixels[i] = 0.00392156862745098 * p
+        self._pixels[i] = DoubleImage.byteToDouble * p
 
     def getDouble(self, i: int) -> float:
         return float(self._pixels[i])
@@ -106,7 +106,7 @@ class DoubleImage(Image):
         return wrap_int32_arr(round_half_up_arr(255.0 * self._pixels)).astype(np.int64)
 
     def setByteArray(self, a: np.ndarray) -> None:
-        self._pixels[:] = 0.00392156862745098 * np.asarray(a, np.float64)
+        self._pixels[:] = DoubleImage.byteToDouble * np.asarray(a, np.float64)
 
     def getBooleanArray(self) -> np.ndarray:
         return self._pixels > 0.0

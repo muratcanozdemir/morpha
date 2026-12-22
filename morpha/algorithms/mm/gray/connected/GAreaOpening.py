@@ -10,14 +10,12 @@ from __future__ import annotations
 import numpy as np
 
 from ..... import _accel
-from ....._validate import grayLevels
+from ....._validate import grayLevels, requireNoNaN
 from .....Algorithm import Algorithm
+from .....BooleanImage import BooleanImage
 from .....Image import Image
 from ....hierarchy.MaxTree import MaxTree
-from ....segmentation.Threshold import Threshold
 from ...binary.attribute.BAreaOpening import BAreaOpening
-
-_BYTE_TO_DOUBLE = 0.00392156862745098
 
 
 def areaFilter(image: Image, area: int, levels: int, closing: bool) -> Image:
@@ -51,31 +49,29 @@ class GAreaOpening(Algorithm):
         if self.levels != 256:
             self.output = areaFilter(self.input, self.area, self.levels, closing=False)
             return
+        requireNoNaN(self.input)
+        values = grayLevels(self.input, 256)
         self.output = self.input.newInstance(False)
-        cdim = self.output.getCDim()
+        xdim, ydim, cdim = self.output.getXDim(), self.output.getYDim(), self.output.getCDim()
         # The whole image always remains, so no area above its own removes more.
-        area = min(self.area, self.output.getXDim() * self.output.getYDim())
-        out = np.zeros(self.output.size(), dtype=np.int64).reshape(-1, cdim)
+        area = min(self.area, xdim * ydim)
+        values = values.reshape(-1, cdim)
+        out = np.zeros_like(values)
         for c in range(cdim):
-            channel = self.input.getChannel(c)
             if _accel.native is not None and type(area) is int:
-                out[:, c] = self._channelNative(channel, area)
+                out[:, c] = self._channelNative(values[:, c], xdim, ydim, area)
                 continue
+            stack = BooleanImage(xdim, ydim, 1)
             for t in range(256):
-                stack = Threshold.invoke(channel, _BYTE_TO_DOUBLE * t)
-                stack = BAreaOpening.invoke(stack, area)
-                out[stack.getBooleanArray(), c] = t
+                stack.setBooleanArray(values[:, c] >= t)
+                out[BAreaOpening.invoke(stack, area).getBooleanArray(), c] = t
         self.output.setByteArray(out.reshape(-1))
 
-    def _channelNative(self, channel: Image, area: int) -> np.ndarray:
+    def _channelNative(self, values: np.ndarray, xdim: int, ydim: int, area: int) -> np.ndarray:
         """The loop over thresholds in Rust (``src/area.rs``)."""
-        xdim, ydim = channel.getXDim(), channel.getYDim()
-        values = channel.getDoubleArray()
-        levels = np.zeros(values.size, dtype="<u2")
-        for t in range(256):
-            levels += (values - _BYTE_TO_DOUBLE * t) >= -1.0e-8  # as Threshold compares
+        counts = (values + 1).astype("<u2")  # the number of thresholds each pixel reaches
         result = _accel.native.gray_area_opening(
-            levels.tobytes(), xdim, ydim, _accel.clamp_i64(area)
+            counts.tobytes(), xdim, ydim, _accel.clamp_i64(area)
         )
         return np.frombuffer(result, dtype=np.uint8)
 

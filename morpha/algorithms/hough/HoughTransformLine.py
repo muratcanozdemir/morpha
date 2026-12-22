@@ -7,6 +7,8 @@ References:
 
 from __future__ import annotations
 
+import math
+
 import numpy as np
 
 from ..._numerics import det_cos_arr, det_sin_arr, round_half_up_arr
@@ -22,7 +24,7 @@ class HoughTransformLine(Algorithm):
         super().__init__()
         self.output: Image | None = None
         self.input: Image | None = None
-        self.inputFields = "input,"
+        self.inputFields = "input"
         self.outputFields = "output"
 
     def execute(self) -> None:
@@ -32,7 +34,7 @@ class HoughTransformLine(Algorithm):
 
         edges = GExternGradient.invoke(self.input, FlatSE.square(3))
 
-        phi2_arr = np.arange(180) * (3.141592653589793 / 180.0)
+        phi2_arr = np.arange(180) * (math.pi / 180.0)
         cos_arr = det_cos_arr(phi2_arr)
         sin_arr = det_sin_arr(phi2_arr)
 

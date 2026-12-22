@@ -10,6 +10,7 @@ class Mean(Attribute):
         self.threshold = threshold
 
     def test(self, pixels, img) -> bool:
+        self._requireGray(img)
         mean = 0.0
         for p in pixels:
             mean += img.getXYDouble(p.x, p.y)

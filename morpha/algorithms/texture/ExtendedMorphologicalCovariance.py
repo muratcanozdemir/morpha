@@ -115,7 +115,7 @@ class ExtendedMorphologicalCovariance(Algorithm):
 
         offset += 4 * size
 
-        self._locHistoOC(tmpsO, tmpsC, ses, offset)
+        self._locHistoOC(tmpsO, tmpsC, offset)
 
         offset += 2 * (size + 1)
 
@@ -304,9 +304,7 @@ class ExtendedMorphologicalCovariance(Algorithm):
             self.output[offset + k] += float(countsO[k])
             self.output[offset + size + k] += float(countsC[k])
 
-    def _locHistoOC(
-        self, tmpsO: list[Image], tmpsC: list[Image], ses: list[FlatSE], offset: int
-    ) -> None:
+    def _locHistoOC(self, tmpsO: list[Image], tmpsC: list[Image], offset: int) -> None:
         size = self.size
         original = self.input.getDoubleArray()
 

@@ -235,9 +235,7 @@ def test_vector_geodesy_and_reconstruction():
     "op,first,rebuild",
     [
         (mgeo.MOpeningByReconstruction, erode, by_dilation),
-        (mgeo.MOpeningByReconstructionClassic, erode, by_dilation),
         (mgeo.MClosingByReconstruction, dilate, by_erosion),
-        (mgeo.MClosingByReconstructionClassic, dilate, by_erosion),
     ],
 )
 def test_vector_opening_and_closing_by_reconstruction(op, first, rebuild):

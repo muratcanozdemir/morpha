@@ -12,7 +12,7 @@ from ...DoubleImage import DoubleImage
 from ...GlobalException import GlobalException
 from ...Image import Image
 
-TWO_PI = 6.283185307179586
+TWO_PI = math.tau
 
 
 class RGB2HSY(Algorithm):

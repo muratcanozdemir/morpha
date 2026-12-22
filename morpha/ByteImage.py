@@ -87,14 +87,14 @@ class ByteImage(Image):
         self._pixels[i] = level_to_byte(wrap_int32(p)) - 128
 
     def getDouble(self, i: int) -> float:
-        return 0.00392156862745098 * (int(self._pixels[i]) - -128)
+        return (1.0 / 255.0) * (int(self._pixels[i]) - -128)
 
     def setDouble(self, i: int, p: float) -> None:
         self._pixels[i] = _level(p)
 
     # ------------------------------------------------------------------
     def getDoubleArray(self) -> np.ndarray:
-        return 0.00392156862745098 * (self._pixels.astype(np.int64) + 128)
+        return (1.0 / 255.0) * (self._pixels.astype(np.int64) + 128)
 
     def setDoubleArray(self, a: np.ndarray) -> None:
         levels = round_half_up_arr(255.0 * np.asarray(a, np.float64) - 128.0)

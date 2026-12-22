@@ -31,10 +31,8 @@ class LAB2XYZ(Algorithm):
         if cdim != 3:
             raise GlobalException("The input must be a tristumulus LAB image")
 
-        # Elementwise per-channel formula, each branch selected only by that pixel's own value
-        # -- vectorizes losslessly. ``x**3.0`` (an integer-valued exponent) stays real for a
-        # negative base under numpy too, so no errstate guard is needed (unlike XYZ2LAB's
-        # non-integer cube root).
+        # ``x**3.0`` (an integer-valued exponent) stays real for a negative base, so no errstate
+        # guard is needed, unlike for the cube root in XYZ2LAB.
         lab = self.input.getDoubleArray().reshape(ydim, xdim, cdim)
         L, A, B = lab[:, :, 0], lab[:, :, 1], lab[:, :, 2]
 

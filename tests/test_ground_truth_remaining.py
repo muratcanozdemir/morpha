@@ -12,6 +12,7 @@ from morpha.algorithms import conversion, texture
 from morpha.algorithms.mm import multi
 from morpha.algorithms.io.LoadRAW import LoadRAW
 from morpha.algorithms.mm.gray.connected import attribute as attributes
+from morpha.algorithms.mm.multi.connected.attribute.MultiSdev import MultiSdev
 from morpha.algorithms.mm.gray.floating.FloatingCovariance import FloatingCovariance
 from morpha.algorithms.mm.gray.floating.FloatingOpeningBasedCovariance import (
     FloatingOpeningBasedCovariance,
@@ -71,7 +72,7 @@ def test_lab_distance_from_a_colour():
 
     f = RNG.integers(0, 256, (5, 6, 3)).astype(np.uint8)
     colour = np.array([int(v * 255) / 255 for v in rgb])
-    want = np.linalg.norm(np.floor(scaled(f / 255) + 0.5) - scaled(colour), axis=-1)
+    want = np.linalg.norm(scaled(f / 255) - scaled(colour), axis=-1)
     got = doubles(conversion.EuclideanDistanceFromLABColor.invoke(byte_image(f), *rgb))
     np.testing.assert_allclose(got, want / 255 / np.sqrt(3), atol=1e-4)
 
@@ -221,7 +222,7 @@ def test_vector_attributes():
     passes(attributes.GeometricVolume, np.prod(edges), image, points)
     passes(attributes.HyperRectangleEdgeDifference, np.ptp(edges), image, points)
     passes(attributes.SphereRadius, distance.max(), image, points)
-    passes(attributes.MultiSdev, distance.mean(), image, points)
+    passes(MultiSdev, distance.mean(), image, points)
 
 
 @pytest.mark.parametrize("order", range(1, 8))

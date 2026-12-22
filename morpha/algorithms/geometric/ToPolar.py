@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+
 import numpy as np
 
 from ..._numerics import det_cos_arr, det_sin_arr, trunc_div, trunc_int32_arr
@@ -38,7 +40,7 @@ class ToPolar(Algorithm):
         thetaIdx = np.arange(360, dtype=np.float64)
         rhoIdx = np.arange(diagonal, dtype=np.float64)
 
-        rad = thetaIdx * 3.141592653589793 / 180.0
+        rad = thetaIdx * math.pi / 180.0
         cosT = det_cos_arr(rad)
         sinT = det_sin_arr(rad)
 

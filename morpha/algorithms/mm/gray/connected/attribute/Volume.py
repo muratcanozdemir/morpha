@@ -10,6 +10,7 @@ class Volume(Attribute):
         self.threshold = threshold
 
     def test(self, pixels, img) -> bool:
+        self._requireGray(img)
         volume = 0
         for p in pixels:
             volume += img.getXYByte(p.x, p.y)

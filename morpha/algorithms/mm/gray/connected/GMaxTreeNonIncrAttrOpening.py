@@ -64,7 +64,7 @@ class GMaxTreeNonIncrAttrOpening(Algorithm):
         else:
             raise GlobalException("Invalid filtering strategy")
 
-        self.output = MaxTree.tree2Image(root, self.input.getXDim(), self.input.getYDim())
+        self.output = MaxTree.tree2Image(root, self.input)
 
     def _maxRule(self, node: Node) -> Node | None:
         if node.children:

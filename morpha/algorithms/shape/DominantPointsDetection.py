@@ -8,6 +8,8 @@ References:
 
 from __future__ import annotations
 
+from ...DoubleImage import DoubleImage
+
 import math
 
 import numpy as np
@@ -34,7 +36,9 @@ class DominantPointsDetection(Algorithm):
     def execute(self) -> None:
         if self.input.getCDim() != 1:
             raise GlobalException("Only single-channel images are supported")
-        mask = BOpening.invoke(Threshold.invoke(self.input, 0.00392156862745098), FlatSE.square(3))
+        mask = BOpening.invoke(
+            Threshold.invoke(self.input, DoubleImage.byteToDouble), FlatSE.square(3)
+        )
         contour = boundary(mask)
         if len(contour) < 3:
             self.output = [Point(x, y) for x, y in contour]

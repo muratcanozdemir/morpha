@@ -7,12 +7,11 @@ References:
 
 from __future__ import annotations
 
+from ..._validate import grayLevels
 from ...Algorithm import Algorithm
 from ...BooleanImage import BooleanImage
-from ...DoubleImage import DoubleImage
 from ...Image import Image
 from .Otsu import Otsu
-from .Threshold import Threshold
 
 
 class OtsuThreshold(Algorithm):
@@ -26,9 +25,8 @@ class OtsuThreshold(Algorithm):
 
     def execute(self) -> None:
         level = Otsu.invoke(self.input, self.levels)
-        step = DoubleImage.byteToDouble if self.levels == 256 else 1.0 / (self.levels - 1)
-        threshold = level * step
-        self.output = Threshold.invoke(self.input, threshold)
+        self.output = BooleanImage(self.input, False)
+        self.output.setBooleanArray(grayLevels(self.input, self.levels) >= level)
 
     @staticmethod
     def invoke(image: Image, levels: int = 256) -> BooleanImage:

@@ -2,10 +2,8 @@
 
 from __future__ import annotations
 
-import numpy as np
 
 from ....Algorithm import Algorithm
-from ....ByteImage import ByteImage
 from ....Image import Image
 from ....util.se import FlatSE
 from ..gray.GGradient import GGradient
@@ -27,10 +25,9 @@ class MMaxGradient(Algorithm):
         ydim = self.input.getYDim()
         cdim = self.input.getCDim()
 
-        self.output = ByteImage(xdim, ydim, 1)
-        gradientArr = gradient.getByteArray().reshape(ydim, xdim, cdim)
-        outArr = np.max(gradientArr, axis=-1)
-        self.output.setByteArray(outArr.reshape(-1))
+        self.output = self.input.newInstance(xdim, ydim, 1)
+        values = gradient.getDoubleArray().reshape(ydim, xdim, cdim)
+        self.output.setDoubleArray(values.max(axis=-1).reshape(-1))
 
     @staticmethod
     def invoke(image: Image, se: FlatSE) -> Image:

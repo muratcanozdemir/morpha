@@ -62,7 +62,7 @@ class Gabor(Algorithm):
     ) -> float:
         """Real part of the Gabor function: a Gaussian envelope times a cosine carrier."""
         envelope = det_exp(-(det_pow(x / sigma, 2.0) + det_pow(y * aspectRatio / sigma, 2.0)) / 2.0)
-        return envelope * det_cos(6.283185307179586 * x / waveLength + phaseOffset)
+        return envelope * det_cos(math.tau * x / waveLength + phaseOffset)
 
     def getKernel(self) -> NonFlatSE:
         """The zero-mean filter, summed over ``orientations``."""

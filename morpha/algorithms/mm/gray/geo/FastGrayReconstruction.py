@@ -17,22 +17,22 @@ from .....DoubleImage import DoubleImage
 from .....GlobalException import GlobalException
 from .....Image import Image
 
-CONNEXITY4 = 4
-CONNEXITY8 = 8
+CONNECTIVITY4 = 4
+CONNECTIVITY8 = 8
 
 
 class FastGrayReconstruction(Algorithm):
-    CONNEXITY4 = CONNEXITY4
-    CONNEXITY8 = CONNEXITY8
+    CONNECTIVITY4 = CONNECTIVITY4
+    CONNECTIVITY8 = CONNECTIVITY8
 
     def __init__(self):
         super().__init__()
         self.marker: Image | None = None
         self.mask: Image | None = None
-        self.connexity: int = CONNEXITY8
+        self.connectivity: int = CONNECTIVITY8
         self.inverse: bool = False
         self.output: Image | None = None
-        self.inputFields = "marker,mask,connexity,inverse"
+        self.inputFields = "marker,mask,connectivity,inverse"
         self.outputFields = "output"
 
         self.xdim = 0
@@ -41,7 +41,7 @@ class FastGrayReconstruction(Algorithm):
 
     def execute(self) -> None:
         requireSameDimensions(self.marker, self.mask)
-        if self.connexity not in (CONNEXITY4, CONNEXITY8):
+        if self.connectivity not in (CONNECTIVITY4, CONNECTIVITY8):
             raise GlobalException("The connectivity must be 4 or 8")
         requireNoNaN(self.marker, self.mask)
         # As the pixelwise minimum and maximum do: double if either argument is.
@@ -100,7 +100,7 @@ class FastGrayReconstruction(Algorithm):
             val = min(val, self.output.getXYCDouble(x - 1, y, c))
         if y > 0:
             val = min(val, self.output.getXYCDouble(x, y - 1, c))
-        if self.connexity == CONNEXITY4:
+        if self.connectivity == CONNECTIVITY4:
             return val
         if x > 0 and y > 0:
             val = min(val, self.output.getXYCDouble(x - 1, y - 1, c))
@@ -114,7 +114,7 @@ class FastGrayReconstruction(Algorithm):
             val = min(val, self.output.getXYCDouble(x + 1, y, c))
         if y < self.ydim - 1:
             val = min(val, self.output.getXYCDouble(x, y + 1, c))
-        if self.connexity == CONNEXITY4:
+        if self.connectivity == CONNECTIVITY4:
             return val
         if x < self.xdim - 1 and y < self.ydim - 1:
             val = min(val, self.output.getXYCDouble(x + 1, y + 1, c))
@@ -128,7 +128,7 @@ class FastGrayReconstruction(Algorithm):
             val = max(val, self.output.getXYCDouble(x - 1, y, c))
         if y > 0:
             val = max(val, self.output.getXYCDouble(x, y - 1, c))
-        if self.connexity == CONNEXITY4:
+        if self.connectivity == CONNECTIVITY4:
             return val
         if x > 0 and y > 0:
             val = max(val, self.output.getXYCDouble(x - 1, y - 1, c))
@@ -142,7 +142,7 @@ class FastGrayReconstruction(Algorithm):
             val = max(val, self.output.getXYCDouble(x + 1, y, c))
         if y < self.ydim - 1:
             val = max(val, self.output.getXYCDouble(x, y + 1, c))
-        if self.connexity == CONNEXITY4:
+        if self.connectivity == CONNECTIVITY4:
             return val
         if x < self.xdim - 1 and y < self.ydim - 1:
             val = max(val, self.output.getXYCDouble(x + 1, y + 1, c))
@@ -166,7 +166,7 @@ class FastGrayReconstruction(Algorithm):
             return True
         if y < self.ydim - 1 and self._checkFifo(x, y + 1, c, val, inverse):
             return True
-        if self.connexity == CONNEXITY4:
+        if self.connectivity == CONNECTIVITY4:
             return False
         if (
             x < self.xdim - 1
@@ -190,7 +190,7 @@ class FastGrayReconstruction(Algorithm):
             self._checkPixel(x + 1, y, c, f, val, inverse)
         if y < self.ydim - 1:
             self._checkPixel(x, y + 1, c, f, val, inverse)
-        if self.connexity == CONNEXITY4:
+        if self.connectivity == CONNECTIVITY4:
             return
         if x > 0 and y > 0:
             self._checkPixel(x - 1, y - 1, c, f, val, inverse)
@@ -221,5 +221,5 @@ class FastGrayReconstruction(Algorithm):
 
     # ------------------------------------------------------------------
     @staticmethod
-    def invoke(marker: Image, mask: Image, connexity: int, flag: bool) -> Image:
-        return FastGrayReconstruction().preprocess(marker, mask, connexity, flag)
+    def invoke(marker: Image, mask: Image, connectivity: int, inverse: bool) -> Image:
+        return FastGrayReconstruction().preprocess(marker, mask, connectivity, inverse)

@@ -8,7 +8,7 @@ from ..._validate import requireLabels
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
-from ...util.Tools import Tools
+from ...util.Distance import Distance
 from ._util import isSingle
 
 
@@ -53,7 +53,7 @@ class MergeSingletons(Algorithm):
                                 and _y <= self.ydim - 1
                                 and (_x != x or _y != y)
                             ):
-                                tmp = Tools.EuclideanDistance(p, self.original.getVXYByte(_x, _y))
+                                tmp = Distance.euclidean(p, self.original.getVXYByte(_x, _y))
                                 if tmp < distance:
                                     newLabel = self.output.getXYInt(_x, _y)
                                     distance = tmp

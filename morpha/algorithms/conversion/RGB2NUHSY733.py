@@ -12,7 +12,7 @@ from ...ByteImage import ByteImage
 from ...GlobalException import GlobalException
 from ...Image import Image
 
-TWO_PI = 6.283185307179586
+TWO_PI = math.tau
 
 
 class RGB2NUHSY733(Algorithm):
@@ -32,10 +32,6 @@ class RGB2NUHSY733(Algorithm):
 
         self.output = ByteImage(self.input, False)
 
-        # Elementwise per-pixel formula -- vectorizes losslessly, combining the RGB2HSY
-        # core-formula reasoning (mutually-exclusive/exhaustive hue branches,
-        # fdiv_arr/det_acos_arr NaN/zero-safe) with the NonUniformHSY733 bucket-quantization
-        # reasoning.
         rgb = self.input.getDoubleArray().reshape(ydim, xdim, cdim)
         r, g, b = rgb[:, :, 0], rgb[:, :, 1], rgb[:, :, 2]
 

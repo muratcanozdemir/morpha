@@ -7,27 +7,28 @@ from collections import deque
 from ....._validate import requireNoNaN, requireSameDimensions
 from ....._numerics import Point
 from .....Algorithm import Algorithm
+from .....DoubleImage import DoubleImage
 from .....GlobalException import GlobalException
 from .....Image import Image
 from .....util.ordering import AlgebraicOrdering
 
-CONNEXITY4 = 4
-CONNEXITY8 = 8
+CONNECTIVITY4 = 4
+CONNECTIVITY8 = 8
 
 
 class MFastReconstruction(Algorithm):
-    CONNEXITY4 = CONNEXITY4
-    CONNEXITY8 = CONNEXITY8
+    CONNECTIVITY4 = CONNECTIVITY4
+    CONNECTIVITY8 = CONNECTIVITY8
 
     def __init__(self):
         super().__init__()
         self.marker: Image | None = None
         self.mask: Image | None = None
-        self.connexity: int = CONNEXITY8
+        self.connectivity: int = CONNECTIVITY8
         self.inverse: bool = False
         self.output: Image | None = None
         self.or_: AlgebraicOrdering | None = None
-        self.inputFields = "marker,mask,connexity,inverse,or_"
+        self.inputFields = "marker,mask,connectivity,inverse,or_"
         self.outputFields = "output"
 
         self.xdim = 0
@@ -36,9 +37,13 @@ class MFastReconstruction(Algorithm):
     def execute(self) -> None:
         requireNoNaN(self.marker, self.mask)
         requireSameDimensions(self.marker, self.mask)
-        if self.connexity not in (CONNEXITY4, CONNEXITY8):
+        if self.connectivity not in (CONNECTIVITY4, CONNECTIVITY8):
             raise GlobalException("The connectivity must be 4 or 8")
-        self.output = self.marker.newInstance(True)
+        # Double if either argument is, so that no mask value is quantised.
+        if isinstance(self.mask, DoubleImage):
+            self.output = DoubleImage(self.marker, True)
+        else:
+            self.output = self.marker.newInstance(True)
 
         self.xdim = self.marker.getXDim()
         self.ydim = self.marker.getYDim()
@@ -80,7 +85,7 @@ class MFastReconstruction(Algorithm):
             val = self.or_.min(val, self.output.getVXYDouble(x - 1, y))
         if y > 0:
             val = self.or_.min(val, self.output.getVXYDouble(x, y - 1))
-        if self.connexity == CONNEXITY4:
+        if self.connectivity == CONNECTIVITY4:
             return val
         if x > 0 and y > 0:
             val = self.or_.min(val, self.output.getVXYDouble(x - 1, y - 1))
@@ -94,7 +99,7 @@ class MFastReconstruction(Algorithm):
             val = self.or_.min(val, self.output.getVXYDouble(x + 1, y))
         if y < self.ydim - 1:
             val = self.or_.min(val, self.output.getVXYDouble(x, y + 1))
-        if self.connexity == CONNEXITY4:
+        if self.connectivity == CONNECTIVITY4:
             return val
         if x < self.xdim - 1 and y < self.ydim - 1:
             val = self.or_.min(val, self.output.getVXYDouble(x + 1, y + 1))
@@ -108,7 +113,7 @@ class MFastReconstruction(Algorithm):
             val = self.or_.max(val, self.output.getVXYDouble(x - 1, y))
         if y > 0:
             val = self.or_.max(val, self.output.getVXYDouble(x, y - 1))
-        if self.connexity == CONNEXITY4:
+        if self.connectivity == CONNECTIVITY4:
             return val
         if x > 0 and y > 0:
             val = self.or_.max(val, self.output.getVXYDouble(x - 1, y - 1))
@@ -122,7 +127,7 @@ class MFastReconstruction(Algorithm):
             val = self.or_.max(val, self.output.getVXYDouble(x + 1, y))
         if y < self.ydim - 1:
             val = self.or_.max(val, self.output.getVXYDouble(x, y + 1))
-        if self.connexity == CONNEXITY4:
+        if self.connectivity == CONNECTIVITY4:
             return val
         if x < self.xdim - 1 and y < self.ydim - 1:
             val = self.or_.max(val, self.output.getVXYDouble(x + 1, y + 1))
@@ -149,7 +154,7 @@ class MFastReconstruction(Algorithm):
             return True
         if y < self.ydim - 1 and self._checkFifo(x, y + 1, val, inverse):
             return True
-        if self.connexity == CONNEXITY4:
+        if self.connectivity == CONNECTIVITY4:
             return False
         if x < self.xdim - 1 and y < self.ydim - 1 and self._checkFifo(x + 1, y + 1, val, inverse):
             return True
@@ -167,7 +172,7 @@ class MFastReconstruction(Algorithm):
             self._checkPixel(x + 1, y, f, val, inverse)
         if y < self.ydim - 1:
             self._checkPixel(x, y + 1, f, val, inverse)
-        if self.connexity == CONNEXITY4:
+        if self.connectivity == CONNECTIVITY4:
             return
         if x > 0 and y > 0:
             self._checkPixel(x - 1, y - 1, f, val, inverse)
@@ -197,6 +202,6 @@ class MFastReconstruction(Algorithm):
     # ------------------------------------------------------------------
     @staticmethod
     def invoke(
-        marker: Image, mask: Image, connexity: int, flag: bool, or_: AlgebraicOrdering
+        marker: Image, mask: Image, connectivity: int, inverse: bool, or_: AlgebraicOrdering
     ) -> Image:
-        return MFastReconstruction().preprocess(marker, mask, connexity, flag, or_)
+        return MFastReconstruction().preprocess(marker, mask, connectivity, inverse, or_)

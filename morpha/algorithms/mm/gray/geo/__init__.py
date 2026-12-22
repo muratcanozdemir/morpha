@@ -1,6 +1,6 @@
 """Geodesic grey-level morphology."""
 
-from .FastGrayReconstruction import CONNEXITY4, CONNEXITY8, FastGrayReconstruction
+from .FastGrayReconstruction import CONNECTIVITY4, CONNECTIVITY8, FastGrayReconstruction
 from .GBotHatByReconstruction import GBotHatByReconstruction
 from .GClosingByReconstruction import GClosingByReconstruction
 from .GFillHole import GFillHole
@@ -15,8 +15,8 @@ from .GRegionalMinima import GRegionalMinima
 from .GTopHatByReconstruction import GTopHatByReconstruction
 
 __all__ = [
-    "CONNEXITY4",
-    "CONNEXITY8",
+    "CONNECTIVITY4",
+    "CONNECTIVITY8",
     "FastGrayReconstruction",
     "GBotHatByReconstruction",
     "GClosingByReconstruction",

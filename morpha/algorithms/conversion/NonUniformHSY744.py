@@ -27,8 +27,6 @@ class NonUniformHSY744(Algorithm):
 
         self.output = self.input.newInstance(True)
 
-        # Elementwise per-pixel formula -- vectorizes losslessly, same
-        # exhaustive-bucket reasoning as NonUniformHSY733.
         hsi = self.input.getByteArray().reshape(ydim, xdim, cdim)
         h, s, i = hsi[:, :, 0].astype(np.float64), hsi[:, :, 1], hsi[:, :, 2]
 

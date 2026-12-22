@@ -213,6 +213,8 @@ def test_gray_area_opening_and_closing(cls, area, monkeypatch):
     rng = np.random.default_rng(11)
     for shape in [(1, 1, 1), (1, 9, 1), (9, 7, 1), (6, 5, 3)]:
         img = make(cls, *shape, rng)
+        if cls is DoubleImage:  # area filters take values in [0, 1]
+            img.setDoubleArray(np.clip(img.getDoubleArray(), 0.0, 1.0))
         for operator in (GAreaOpening, GAreaClosing):
             assert_same(monkeypatch, lambda: operator.invoke(img, area))
 
