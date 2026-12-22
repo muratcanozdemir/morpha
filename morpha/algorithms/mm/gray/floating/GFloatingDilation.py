@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from ....._typing import AnyImage
+from ....._typing import UNSET
 from ....._numerics import round_half_up
 from .....Algorithm import Algorithm
 from .....Image import Image
@@ -14,9 +16,9 @@ from .....util.Tools import Tools
 class GFloatingDilation(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: Image | None = None
-        self.input: Image | None = None
-        self.se: FloatingFlatSE | None = None
+        self.output: Image = UNSET
+        self.input: Image = UNSET
+        self.se: FloatingFlatSE = UNSET
         self.inputFields = "input,se"
         self.outputFields = "output"
         self.xdim = 0
@@ -84,5 +86,5 @@ class GFloatingDilation(Algorithm):
         self.output.setDoubleArray(result.reshape(-1))
 
     @staticmethod
-    def invoke(image: Image, se: FloatingFlatSE) -> Image:
+    def invoke(image: AnyImage, se: FloatingFlatSE) -> AnyImage:
         return GFloatingDilation().preprocess(image, se)

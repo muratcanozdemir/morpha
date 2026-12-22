@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._typing import UNSET
 from ..._validate import requireQuantisedHSY
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
@@ -19,8 +20,8 @@ from ...util.se import FlatSE
 class AutoCorrelogramHSY733(Algorithm):
     def __init__(self):
         super().__init__()
-        self.input: Image | None = None
-        self.output: list[float] | None = None
+        self.input: Image = UNSET
+        self.output: list[float] = UNSET
         self.inputFields = "input"
         self.outputFields = "output"
 
@@ -67,5 +68,5 @@ class AutoCorrelogramHSY733(Algorithm):
         self.output = output.reshape(-1).tolist()
 
     @staticmethod
-    def invoke(image: Image) -> list[float]:
+    def invoke(image: Image | np.ndarray) -> list[float]:
         return AutoCorrelogramHSY733().preprocess(image)

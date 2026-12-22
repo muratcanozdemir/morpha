@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from ....._typing import AnyImage
+from ....._typing import UNSET
 from .....Algorithm import Algorithm
 from .....Image import Image
 from .....util.ordering import AlgebraicOrdering
@@ -13,10 +15,10 @@ from .MFastReconstruction import CONNECTIVITY8, MFastReconstruction
 class MClosingByReconstruction(Algorithm):
     def __init__(self):
         super().__init__()
-        self.input: Image | None = None
-        self.se: FlatSE | None = None
-        self.output: Image | None = None
-        self.or_: AlgebraicOrdering | None = None
+        self.input: Image = UNSET
+        self.se: FlatSE = UNSET
+        self.output: Image = UNSET
+        self.or_: AlgebraicOrdering = UNSET
         self.inputFields = "input,se,or_"
         self.outputFields = "output"
 
@@ -26,5 +28,5 @@ class MClosingByReconstruction(Algorithm):
         self.output = MFastReconstruction.invoke(marker, self.input, CONNECTIVITY8, True, self.or_)
 
     @staticmethod
-    def invoke(image: Image, se: FlatSE, or_: AlgebraicOrdering) -> Image:
+    def invoke(image: AnyImage, se: FlatSE, or_: AlgebraicOrdering) -> AnyImage:
         return MClosingByReconstruction().preprocess(image, se, or_)

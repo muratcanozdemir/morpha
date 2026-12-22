@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import numpy as np
+from ..._typing import UNSET
 from ..._validate import requireForeground
 from ..._numerics import Point, fdiv
 from ...Algorithm import Algorithm
@@ -17,9 +19,9 @@ from ._background import erodeOnBackground
 class MorphologicalCovarianceFFT(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: list[float] | None = None
-        self.input: Image | None = None
-        self.len: int | None = None
+        self.output: list[float] = UNSET
+        self.input: Image = UNSET
+        self.len: int = UNSET
         self.inputFields = "input,len"
         self.outputFields = "output"
 
@@ -85,6 +87,6 @@ class MorphologicalCovarianceFFT(Algorithm):
                 )
 
     @staticmethod
-    def invoke(image: Image, length: int) -> list[float]:
+    def invoke(image: Image | np.ndarray, length: int) -> list[float]:
         requireForeground(image)
         return MorphologicalCovarianceFFT().preprocess(image, length)

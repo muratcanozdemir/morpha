@@ -11,6 +11,8 @@ import math
 
 import numpy as np
 
+from ..._typing import AnyImage
+from ..._typing import UNSET
 from ..._numerics import det_cos_arr, det_sin_arr, round_half_up_arr
 from ...Algorithm import Algorithm
 from ...Image import Image
@@ -22,8 +24,8 @@ from ..mm.gray.GExternGradient import GExternGradient
 class HoughTransformLine(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: Image | None = None
-        self.input: Image | None = None
+        self.output: Image = UNSET
+        self.input: Image = UNSET
         self.inputFields = "input"
         self.outputFields = "output"
 
@@ -68,5 +70,5 @@ class HoughTransformLine(Algorithm):
         self.output.setIntArray(full.reshape(-1))
 
     @staticmethod
-    def invoke(image: Image) -> Image:
+    def invoke(image: AnyImage) -> AnyImage:
         return HoughTransformLine().preprocess(image)

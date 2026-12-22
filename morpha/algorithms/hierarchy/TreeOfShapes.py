@@ -13,6 +13,7 @@ import heapq
 
 import numpy as np
 
+from ..._typing import UNSET
 from ...Algorithm import Algorithm
 from ...Image import Image
 from ._build import find, pixel_array
@@ -92,8 +93,8 @@ class TreeOfShapes(Algorithm):
 
     def __init__(self):
         super().__init__()
-        self.input: Image | None = None
-        self.output: ComponentTree | None = None
+        self.input: Image = UNSET
+        self.output: ComponentTree = UNSET
         self.inputFields = "input"
         self.outputFields = "output"
 
@@ -149,5 +150,5 @@ class TreeOfShapes(Algorithm):
         self.output = ComponentTree(parent, altitude, values.shape, values)
 
     @staticmethod
-    def invoke(image: Image) -> ComponentTree:
+    def invoke(image: Image | np.ndarray) -> ComponentTree:
         return TreeOfShapes().preprocess(image)

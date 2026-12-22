@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import math
 
+import numpy as np
+from ..._typing import UNSET
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -17,8 +19,8 @@ from ..mm.binary.geo.BFillHole import BFillHole
 class Dispersion(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: float | None = None
-        self.input: Image | None = None
+        self.output: float = UNSET
+        self.input: Image = UNSET
         self.inputFields = "input"
         self.outputFields = "output"
 
@@ -55,5 +57,5 @@ class Dispersion(Algorithm):
             self.output = 0.0
 
     @staticmethod
-    def invoke(img: Image) -> float:
+    def invoke(img: Image | np.ndarray) -> float:
         return Dispersion().preprocess(img)

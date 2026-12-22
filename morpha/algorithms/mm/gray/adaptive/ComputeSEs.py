@@ -15,6 +15,8 @@ import math
 
 import numpy as np
 
+from typing import cast
+from ....._typing import UNSET
 from ..... import _accel
 from ....._validate import requireAtLeast
 from .....Algorithm import Algorithm
@@ -27,10 +29,10 @@ from .....util.Tools import Tools
 class ComputeSEs(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: list[list[FlatSE]] | None = None
-        self.input: Image | None = None
-        self.size: int | None = None
-        self.weight: float | None = None
+        self.output: list[list[FlatSE]] = UNSET
+        self.input: Image = UNSET
+        self.size: int = UNSET
+        self.weight: float = UNSET
         self.inputFields = "input,size,weight"
         self.outputFields = "output"
 
@@ -50,7 +52,8 @@ class ComputeSEs(Algorithm):
         if self.cdim != 1:
             raise GlobalException("Only grayscale images are supported")
 
-        self.output = [[None] * self.ydim for _ in range(self.xdim)]
+        # filled in below, one element per pixel
+        self.output = cast("list[list[FlatSE]]", [[None] * self.ydim for _ in range(self.xdim)])
         if self._executeNative():
             return
         for y in range(self.ydim):
@@ -75,7 +78,7 @@ class ComputeSEs(Algorithm):
         )
         masks = np.frombuffer(raw, dtype=np.uint8).astype(bool)
         if n:
-            masks = masks.reshape(n, -1)
+            masks = masks.reshape((n, -1))
         for y in range(self.ydim):
             for x in range(self.xdim):
                 adaptedSE = FlatSE.square(self.size * 2 + 1)
@@ -112,5 +115,5 @@ class ComputeSEs(Algorithm):
 
     # ------------------------------------------------------------------
     @staticmethod
-    def invoke(image: Image, size: int, weight: float = 0.25) -> list[list[FlatSE]]:
+    def invoke(image: Image | np.ndarray, size: int, weight: float = 0.25) -> list[list[FlatSE]]:
         return ComputeSEs().preprocess(image, size, weight)

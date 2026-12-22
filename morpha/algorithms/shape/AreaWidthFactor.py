@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import numpy as np
+from ..._typing import UNSET
 from ..._validate import requireForeground
 from ..._numerics import fdiv
 from ...Algorithm import Algorithm
@@ -14,9 +16,9 @@ from ._util import bands
 class AreaWidthFactor(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: list[float] | None = None
-        self.input: Image | None = None
-        self.slides: int | None = None
+        self.output: list[float] = UNSET
+        self.input: Image = UNSET
+        self.slides: int = UNSET
         self.inputFields = "input, slides"
         self.outputFields = "output"
 
@@ -27,6 +29,6 @@ class AreaWidthFactor(Algorithm):
         self.output = [fdiv(Tools.volume(band, 0), area) for band in bands(self.input, self.slides)]
 
     @staticmethod
-    def invoke(img: Image, slides: int) -> list[float]:
+    def invoke(img: Image | np.ndarray, slides: int) -> list[float]:
         requireForeground(img)
         return AreaWidthFactor().preprocess(img, slides)

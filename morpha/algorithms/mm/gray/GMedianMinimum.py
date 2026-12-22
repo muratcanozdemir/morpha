@@ -4,17 +4,19 @@ from __future__ import annotations
 
 import numpy as np
 
-from ...Algorithm import Algorithm
-from ...Image import Image
-from ...util.se import FlatSE
+from ...._typing import AnyImage
+from ...._typing import UNSET
+from ....Algorithm import Algorithm
+from ....Image import Image
+from ....util.se import FlatSE
 
 
-class Weird(Algorithm):
+class GMedianMinimum(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: Image | None = None
-        self.input: Image | None = None
-        self.se: FlatSE | None = None
+        self.output: Image = UNSET
+        self.input: Image = UNSET
+        self.se: FlatSE = UNSET
         self.inputFields = "input,se"
         self.outputFields = "output"
         self.xdim = 0
@@ -28,10 +30,10 @@ class Weird(Algorithm):
         self.ydim = self.output.getYDim()
         self.cdim = self.output.getCDim()
 
-        result = self._vectorizedWeird(self.input.getDoubleArray(), self.se.getCoords())
+        result = self._filter(self.input.getDoubleArray(), self.se.getCoords())
         self.output.setDoubleArray(result.reshape(-1))
 
-    def _vectorizedWeird(self, img: np.ndarray, coords) -> np.ndarray:
+    def _filter(self, img: np.ndarray, coords) -> np.ndarray:
         img = img.reshape(self.ydim, self.xdim, self.cdim)
 
         stack = np.full((len(coords), self.ydim, self.xdim, self.cdim), np.nan, dtype=np.float64)
@@ -57,5 +59,5 @@ class Weird(Algorithm):
         return np.where(median > current, minimum, current)
 
     @staticmethod
-    def invoke(image: Image, se: FlatSE) -> Image:
-        return Weird().preprocess(image, se)
+    def invoke(image: AnyImage, se: FlatSE) -> AnyImage:
+        return GMedianMinimum().preprocess(image, se)

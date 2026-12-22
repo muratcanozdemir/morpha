@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from ....._typing import AnyImage
+from ....._typing import UNSET
 from .....DoubleImage import DoubleImage
 
 from .....Algorithm import Algorithm
@@ -15,9 +17,9 @@ _BYTE_TO_DOUBLE = DoubleImage.byteToDouble
 class GHMinima(Algorithm):
     def __init__(self):
         super().__init__()
-        self.input: Image | None = None
-        self.h: int | None = None
-        self.output: Image | None = None
+        self.input: Image = UNSET
+        self.h: int = UNSET
+        self.output: Image = UNSET
         self.inputFields = "input, h"
         self.outputFields = "output"
 
@@ -32,5 +34,5 @@ class GHMinima(Algorithm):
         self.output = FastGrayReconstruction.invoke(fPlusH, self.input, CONNECTIVITY8, True)
 
     @staticmethod
-    def invoke(image: Image, h: int) -> Image:
+    def invoke(image: AnyImage, h: int) -> AnyImage:
         return GHMinima().preprocess(image, h)

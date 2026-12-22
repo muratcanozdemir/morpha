@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import numpy as np
+from ..._typing import UNSET
 from ..._validate import requireForeground
 from ..._numerics import fdiv
 from ...Algorithm import Algorithm
@@ -15,8 +17,8 @@ from ..mm.binary.BInternGradient import BInternGradient
 class Compactness(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: float | None = None
-        self.input: Image | None = None
+        self.output: float = UNSET
+        self.input: Image = UNSET
         self.inputFields = "input"
         self.outputFields = "output"
 
@@ -33,6 +35,6 @@ class Compactness(Algorithm):
         self.output = fdiv(perimeter * perimeter, area)
 
     @staticmethod
-    def invoke(img: Image) -> float:
+    def invoke(img: Image | np.ndarray) -> float:
         requireForeground(img)
         return Compactness().preprocess(img)

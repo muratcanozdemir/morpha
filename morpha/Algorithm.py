@@ -18,7 +18,14 @@ import numpy as np
 from .GlobalException import GlobalException
 from .Image import Image
 
-_IMAGE_ANNOTATIONS = {"Image", "BooleanImage", "ByteImage", "DoubleImage", "IntegerImage"}
+_IMAGE_ANNOTATIONS = {
+    "AnyImage",
+    "Image",
+    "BooleanImage",
+    "ByteImage",
+    "DoubleImage",
+    "IntegerImage",
+}
 
 
 def _toArrays(result):
@@ -64,7 +71,7 @@ class Algorithm(ABC):
         super().__init_subclass__(**kwargs)
         invoke = cls.__dict__.get("invoke")
         if isinstance(invoke, staticmethod):
-            cls.invoke = staticmethod(_acceptingArrays(invoke.__func__))
+            setattr(cls, "invoke", staticmethod(_acceptingArrays(invoke.__func__)))
 
     def __init__(self):
         self.inputFields = ""

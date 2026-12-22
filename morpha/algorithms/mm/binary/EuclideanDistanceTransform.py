@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from ...._typing import AnyImage
+from ...._typing import UNSET
 from ....Algorithm import Algorithm
 from ....DoubleImage import DoubleImage
 from ....Image import Image
@@ -18,8 +20,8 @@ class EuclideanDistanceTransform(Algorithm):
 
     def __init__(self):
         super().__init__()
-        self.output: Image | None = None
-        self.input: Image | None = None
+        self.output: Image = UNSET
+        self.input: Image = UNSET
         self.inputFields = "input"
         self.outputFields = "output"
 
@@ -39,7 +41,7 @@ class EuclideanDistanceTransform(Algorithm):
         return _squaredDistanceToSources(~padded)[1:-1, 1:-1]
 
     @staticmethod
-    def invoke(image: Image) -> Image:
+    def invoke(image: AnyImage) -> AnyImage:
         return EuclideanDistanceTransform().preprocess(image)
 
 
@@ -65,7 +67,7 @@ def _squaredDistanceToSources(sources: np.ndarray) -> np.ndarray:
     squared = best.copy()
     candidate = np.empty_like(best)
     d = 1
-    while d < xdim and d * d < best.max():
+    while d < xdim and d * d < int(best.max()):
         np.add(squared, d * d, out=candidate)
         np.minimum(best[:, d:], candidate[:, :-d], out=best[:, d:])
         np.minimum(best[:, :-d], candidate[:, d:], out=best[:, :-d])

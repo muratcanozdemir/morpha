@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from ...._typing import AnyImage
+from ...._typing import UNSET
 from ....Algorithm import Algorithm
 from ....GlobalException import GlobalException
 from ....Image import Image
@@ -13,10 +15,10 @@ from ....util.se import FlatSE
 class GRankFilter(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: Image | None = None
-        self.input: Image | None = None
-        self.se: FlatSE | None = None
-        self.rank: int | None = None
+        self.output: Image = UNSET
+        self.input: Image = UNSET
+        self.se: FlatSE = UNSET
+        self.rank: int = UNSET
         self.inputFields = "input,se,rank"
         self.outputFields = "output"
         self.xdim = 0
@@ -50,5 +52,5 @@ class GRankFilter(Algorithm):
         return stack[rank]
 
     @staticmethod
-    def invoke(image: Image, se: FlatSE, rank: int) -> Image:
+    def invoke(image: AnyImage, se: FlatSE, rank: int) -> AnyImage:
         return GRankFilter().preprocess(image, se, rank)

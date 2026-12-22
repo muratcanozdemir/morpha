@@ -6,6 +6,8 @@ import math
 
 import numpy as np
 
+from ..._typing import AnyImage
+from ..._typing import UNSET
 from ..._numerics import det_acos, det_acos_arr, fdiv, fdiv_arr
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
@@ -18,8 +20,8 @@ TWO_PI = math.tau
 class RGB2HSY(Algorithm):
     def __init__(self):
         super().__init__()
-        self.input: Image | None = None
-        self.output: Image | None = None
+        self.input: Image = UNSET
+        self.output: Image = UNSET
         self.inputFields = "input"
         self.outputFields = "output"
 
@@ -78,5 +80,5 @@ class RGB2HSY(Algorithm):
         return hsy
 
     @staticmethod
-    def invoke(image: Image) -> Image:
+    def invoke(image: AnyImage) -> AnyImage:
         return RGB2HSY().preprocess(image)

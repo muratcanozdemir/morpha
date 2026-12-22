@@ -6,6 +6,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from ...._typing import AnyImage
+from ...._typing import UNSET
 from ...._numerics import det_exp_arr
 from ....Algorithm import Algorithm
 from ....ByteImage import ByteImage
@@ -18,16 +20,16 @@ from ..gray.GInternGradient import GInternGradient
 class MHSYMaxGradient(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: Image | None = None
-        self.input: Image | None = None
-        self.se: FlatSE | None = None
+        self.output: Image = UNSET
+        self.input: Image = UNSET
+        self.se: FlatSE = UNSET
         self.inputFields = "input,se"
         self.outputFields = "output"
 
         self.xdim = 0
         self.ydim = 0
-        self._lumGradient: Image | None = None
-        self._satGradient: Image | None = None
+        self._lumGradient: Image = UNSET
+        self._satGradient: Image = UNSET
 
     def execute(self) -> None:
         self.xdim = self.input.getXDim()
@@ -93,5 +95,5 @@ class MHSYMaxGradient(Algorithm):
         self.output.setDoubleArray(outerMax.reshape(-1))
 
     @staticmethod
-    def invoke(image: Image, se: FlatSE) -> Image:
+    def invoke(image: AnyImage, se: FlatSE) -> AnyImage:
         return MHSYMaxGradient().preprocess(image, se)

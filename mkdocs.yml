@@ -34,7 +34,6 @@ nav:
       - arithmetic: api/arithmetic.md
       - color: api/color.md
       - conversion: api/conversion.md
-      - experimental: api/experimental.md
       - features: api/features.md
       - flatzones: api/flatzones.md
       - frequential: api/frequential.md

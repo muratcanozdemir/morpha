@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._typing import AnyImage
+from ..._typing import UNSET
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
 from ...GlobalException import GlobalException
@@ -13,9 +15,9 @@ from ...Image import Image
 class Hue2Distance(Algorithm):
     def __init__(self):
         super().__init__()
-        self.input: Image | None = None
-        self.refHue: float | None = None
-        self.output: Image | None = None
+        self.input: Image = UNSET
+        self.refHue: float = UNSET
+        self.output: Image = UNSET
         self.inputFields = "input, refHue"
         self.outputFields = "output"
 
@@ -31,5 +33,5 @@ class Hue2Distance(Algorithm):
         self.output.setDoubleArray(2.0 * np.where(a <= 0.5, a, 1.0 - a))
 
     @staticmethod
-    def invoke(image: Image, refHue: float) -> Image:
+    def invoke(image: AnyImage, refHue: float) -> AnyImage:
         return Hue2Distance().preprocess(image, refHue)

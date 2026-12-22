@@ -27,8 +27,7 @@ def isSingle(x: int, y: int, xdim: int, ydim: int, img: Image) -> bool:
 
 def isSingleArray(img: Image) -> np.ndarray:
     xdim, ydim = img.getXDim(), img.getYDim()
-    requireLabels(img)
-    labels = img.getIntArray().reshape(ydim, xdim)
+    labels = requireLabels(img).getIntArray().reshape(ydim, xdim)
     hasSame = np.zeros((ydim, xdim), dtype=bool)
     for dy in (-1, 0, 1):
         for dx in (-1, 0, 1):
@@ -47,8 +46,7 @@ def isSingleArray(img: Image) -> np.ndarray:
 def labelFlatZones(img: Image) -> np.ndarray:
     """Label the 8-connected regions of equal value, from 0, as a ``[y][x]`` array."""
     xdim, ydim = img.getXDim(), img.getYDim()
-    requireLabels(img)
-    values = img.getIntArray().reshape(ydim, xdim)
+    values = requireLabels(img).getIntArray().reshape(ydim, xdim)
     zones = np.full((ydim, xdim), -1, dtype=np.int64)
     count = 0
     for y0 in range(ydim):

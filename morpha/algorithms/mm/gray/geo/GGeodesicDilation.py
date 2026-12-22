@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from ....._typing import AnyImage
+from ....._typing import UNSET
 from .....Algorithm import Algorithm
 from .....Image import Image
 from .....util.se import FlatSE
@@ -12,10 +14,10 @@ from ..GDilation import GDilation
 class GGeodesicDilation(Algorithm):
     def __init__(self):
         super().__init__()
-        self.inputImage: Image | None = None
-        self.mask: Image | None = None
-        self.se: FlatSE | None = None
-        self.output: Image | None = None
+        self.inputImage: Image = UNSET
+        self.mask: Image = UNSET
+        self.se: FlatSE = UNSET
+        self.output: Image = UNSET
         self.inputFields = "inputImage,se,mask"
         self.outputFields = "output"
 
@@ -23,5 +25,5 @@ class GGeodesicDilation(Algorithm):
         self.output = Minimum.invoke(GDilation.invoke(self.inputImage, self.se), self.mask)
 
     @staticmethod
-    def invoke(image: Image, se: FlatSE, mask: Image) -> Image:
+    def invoke(image: AnyImage, se: FlatSE, mask: AnyImage) -> AnyImage:
         return GGeodesicDilation().preprocess(image, se, mask)

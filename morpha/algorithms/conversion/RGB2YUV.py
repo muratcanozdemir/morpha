@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._typing import AnyImage
+from ..._typing import UNSET
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
 from ...GlobalException import GlobalException
@@ -13,8 +15,8 @@ from ...Image import Image
 class RGB2YUV(Algorithm):
     def __init__(self):
         super().__init__()
-        self.input: Image | None = None
-        self.output: Image | None = None
+        self.input: Image = UNSET
+        self.output: Image = UNSET
         self.inputFields = "input"
         self.outputFields = "output"
 
@@ -51,5 +53,5 @@ class RGB2YUV(Algorithm):
         ]
 
     @staticmethod
-    def invoke(image: Image) -> Image:
+    def invoke(image: AnyImage) -> AnyImage:
         return RGB2YUV().preprocess(image)

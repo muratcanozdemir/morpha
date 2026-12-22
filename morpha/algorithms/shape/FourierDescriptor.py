@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._typing import UNSET
 from ..._validate import requireAtLeast
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
@@ -14,9 +15,9 @@ from ._util import boundary, centroidDistances
 class FourierDescriptor(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: list[float] | None = None
-        self.input: Image | None = None
-        self.coeffs: int | None = None
+        self.output: list[float] = UNSET
+        self.input: Image = UNSET
+        self.coeffs: int = UNSET
         self.inputFields = "input, coeffs"
         self.outputFields = "output"
 
@@ -31,5 +32,5 @@ class FourierDescriptor(Algorithm):
         self.output = padded.tolist()
 
     @staticmethod
-    def invoke(img: Image, coeffs: int) -> list[float]:
+    def invoke(img: Image | np.ndarray, coeffs: int) -> list[float]:
         return FourierDescriptor().preprocess(img, coeffs)

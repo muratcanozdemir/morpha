@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import math
 
+from typing import cast
+from ..._typing import UNSET
 from ..._numerics import Point2D, det_cos, det_sin, round_half_up
 
 TWO_PI = math.tau
@@ -16,14 +18,14 @@ class FloatingFlatSE:
     __slots__ = ("center", "coords")
 
     def __init__(self):
-        self.center = None
-        self.coords = None
+        self.center: Point2D = UNSET
+        self.coords: list[Point2D] = UNSET
 
     @staticmethod
     def circle(radius: int, perimeter: int) -> "FloatingFlatSE":
         se = FloatingFlatSE()
         se.center = Point2D(0.0, 0.0)
-        se.coords = [None] * perimeter
+        se.coords = cast("list[Point2D]", [None] * perimeter)
         for i in range(perimeter):
             x = -1 * radius * det_sin(TWO_PI * i / perimeter)
             if abs(round_half_up(x) - x) <= 1.0e-8:

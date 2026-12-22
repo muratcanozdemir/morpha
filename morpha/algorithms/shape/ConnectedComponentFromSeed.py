@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import numpy as np
+from ..._typing import UNSET
 from ..._validate import neighbourhood
 from ..._numerics import Point
 from ...Algorithm import Algorithm
@@ -14,15 +16,15 @@ class ConnectedComponentFromSeed(Algorithm):
     def __init__(self):
         super().__init__()
         self.connectivity = 8
-        self.output: list[Point] | None = None
-        self.input: Image | None = None
-        self.seed: Point | None = None
+        self.output: list[Point] = UNSET
+        self.input: Image = UNSET
+        self.seed: Point = UNSET
         self.xdim = 0
         self.ydim = 0
-        self.temp: Image | None = None
-        self.temp2: Image | None = None
-        self.s: list[Point] | None = None
-        self.list2: list[Point] | None = None
+        self.temp: Image = UNSET
+        self.temp2: Image = UNSET
+        self.s: list[Point] = UNSET
+        self.list2: list[Point] = UNSET
         self.inputFields = "input, seed"
         self.outputFields = "output"
 
@@ -89,7 +91,7 @@ class ConnectedComponentFromSeed(Algorithm):
         return pixels
 
     @staticmethod
-    def invoke(img: Image, seed: Point, connectivity: int = 8) -> list[Point]:
+    def invoke(img: Image | np.ndarray, seed: Point, connectivity: int = 8) -> list[Point]:
         algorithm = ConnectedComponentFromSeed()
         algorithm.connectivity = connectivity
         return algorithm.preprocess(img, seed)

@@ -71,7 +71,7 @@ test = [
     "scikit-image>=0.26; python_version < '3.15'",
     "scipy>=1.16; python_version < '3.15'",
 ]
-lint = ["ruff>=0.17"]
+lint = ["mypy>=2.0", "ruff>=0.17"]
 docs = ["zensical>=0.1.7", "mkdocstrings-python>=2.0"]
 dev = [{ include-group = "test" }, { include-group = "lint" }]
 
@@ -121,3 +121,8 @@ select = ["E4", "E7", "E9", "F"]
 # The API uses camelCase names (getXYCDouble and friends), and `l` for label
 # variables.
 ignore = ["N802", "N803", "N806", "N815", "N818", "N999", "E741"]
+
+[tool.mypy]
+# typing_contract.py states what a caller's type checker infers from ``invoke``.
+files = ["morpha", "tests/typing_contract.py"]
+check_untyped_defs = true

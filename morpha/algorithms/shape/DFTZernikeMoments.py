@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import numpy as np
+from ..._typing import UNSET
 from ..._validate import requireForeground
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
@@ -14,8 +16,8 @@ from .ZernikeMoments import ZernikeMoments
 class DFTZernikeMoments(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: list[float] | None = None
-        self.input: Image | None = None
+        self.output: list[float] = UNSET
+        self.input: Image = UNSET
         self.inputFields = "input"
         self.outputFields = "output"
 
@@ -26,6 +28,6 @@ class DFTZernikeMoments(Algorithm):
         self.output = ZernikeMoments.invoke(spectrum)
 
     @staticmethod
-    def invoke(img: Image) -> list[float]:
+    def invoke(img: Image | np.ndarray) -> list[float]:
         requireForeground(img)
         return DFTZernikeMoments().preprocess(img)

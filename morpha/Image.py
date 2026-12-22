@@ -17,6 +17,7 @@ from abc import ABC, abstractmethod
 
 import numpy as np
 
+from ._typing import UNSET
 from .GlobalException import GlobalException
 from ._numerics import Point, round_half_up
 
@@ -27,14 +28,14 @@ class Image(ABC):
     __slots__ = ("name", "xdim", "ydim", "cdim", "_pixels")
 
     # Storage dtype, set by each concrete subclass.
-    _DTYPE: np.dtype = None
+    _DTYPE: type[np.generic]
 
     def __init__(self):
-        self.name = None
+        self.name: str | None = None
         self.xdim = 0
         self.ydim = 0
         self.cdim = 0
-        self._pixels = None
+        self._pixels: np.ndarray = UNSET
 
     # ------------------------------------------------------------------
     # Abstract accessors: flat-index views onto the storage

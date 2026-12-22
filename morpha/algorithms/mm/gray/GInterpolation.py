@@ -4,6 +4,9 @@
 
 from __future__ import annotations
 
+import numpy as np
+from typing import overload
+from ...._typing import UNSET
 from ...._numerics import det_pow, trunc_int32
 from ....Algorithm import Algorithm
 from ....GlobalException import GlobalException
@@ -14,10 +17,10 @@ from .GMedianImage import GMedianImage
 class GInterpolation(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: list[Image | None] | None = None
-        self.input1: Image | None = None
-        self.input2: Image | None = None
-        self.length: int | None = None
+        self.output: list[Image | None] = UNSET
+        self.input1: Image = UNSET
+        self.input2: Image = UNSET
+        self.length: int = UNSET
         self.inputFields = "input1, input2, length"
         self.outputFields = "output"
 
@@ -41,12 +44,22 @@ class GInterpolation(Algorithm):
         index = index1 + (index2 - index1) // 2
         if output[index] is not None:
             return
-        tmp = GMedianImage.invoke(output[index1], output[index2])
+        first, last = output[index1], output[index2]
+        assert first is not None and last is not None
+        tmp = GMedianImage.invoke(first, last)
         output[index] = tmp
 
         self._fillIntermediateFrames(output, index1, index)
         self._fillIntermediateFrames(output, index, index2)
 
+    @overload
     @staticmethod
-    def invoke(image: Image, image2: Image, length: int) -> list[Image | None]:
+    def invoke(image: Image, image2: Image, length: int) -> list[Image | None]: ...
+    @overload
+    @staticmethod
+    def invoke(image: np.ndarray, image2: np.ndarray, length: int) -> list[np.ndarray | None]: ...
+    @staticmethod
+    def invoke(
+        image: Image | np.ndarray, image2: Image | np.ndarray, length: int
+    ) -> list[Image | None] | list[np.ndarray | None]:
         return GInterpolation().preprocess(image, image2, length)

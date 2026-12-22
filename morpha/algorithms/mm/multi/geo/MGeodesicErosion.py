@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from ....._typing import AnyImage
+from ....._typing import UNSET
 from .....Algorithm import Algorithm
 from .....Image import Image
 from .....util.ordering import AlgebraicOrdering
@@ -13,11 +15,11 @@ from ..MErosion import MErosion
 class MGeodesicErosion(Algorithm):
     def __init__(self):
         super().__init__()
-        self.inputImage: Image | None = None
-        self.mask: Image | None = None
-        self.se: FlatSE | None = None
-        self.output: Image | None = None
-        self.or_: AlgebraicOrdering | None = None
+        self.inputImage: Image = UNSET
+        self.mask: Image = UNSET
+        self.se: FlatSE = UNSET
+        self.output: Image = UNSET
+        self.or_: AlgebraicOrdering = UNSET
         self.inputFields = "inputImage,se,mask,or_"
         self.outputFields = "output"
 
@@ -27,5 +29,5 @@ class MGeodesicErosion(Algorithm):
         )
 
     @staticmethod
-    def invoke(image: Image, se: FlatSE, mask: Image, or_: AlgebraicOrdering) -> Image:
+    def invoke(image: AnyImage, se: FlatSE, mask: AnyImage, or_: AlgebraicOrdering) -> AnyImage:
         return MGeodesicErosion().preprocess(image, se, mask, or_)

@@ -8,6 +8,8 @@ References:
 
 from __future__ import annotations
 
+import numpy as np
+from ..._typing import UNSET
 from ..._numerics import fdiv
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
@@ -27,10 +29,10 @@ VARIANCE = 2
 class AttributeProfile(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: list[float] | None = None
-        self.input: Image | None = None
-        self.criteria: list[Attribute] | None = None
-        self.valuation: int | None = None
+        self.output: list[float] = UNSET
+        self.input: Image = UNSET
+        self.criteria: list[Attribute] = UNSET
+        self.valuation: int = UNSET
         self.inputFields = "input,criteria,valuation"
         self.outputFields = "output"
 
@@ -75,6 +77,6 @@ class AttributeProfile(Algorithm):
 
     @staticmethod
     def invoke(
-        image: Image, criteria: list[Attribute], valuation: int | None = None
+        image: Image | np.ndarray, criteria: list[Attribute], valuation: int | None = None
     ) -> list[float]:
         return AttributeProfile().preprocess(image, criteria, valuation)

@@ -4,6 +4,9 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._typing import AnyImage
+from ..._validate import requireLabels
+from ..._typing import UNSET
 from ...Algorithm import Algorithm
 from ...BooleanImage import BooleanImage
 from ...GlobalException import GlobalException
@@ -19,8 +22,8 @@ _AREA_DIFF = 0.2
 class QFZBasedStableRegions(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: Image | None = None
-        self.input: Image | None = None
+        self.output: Image = UNSET
+        self.input: Image = UNSET
         self.inputFields = "input"
         self.outputFields = "output"
         self.xdim = 0
@@ -36,7 +39,9 @@ class QFZBasedStableRegions(Algorithm):
 
         # zones[s] = the flat zone of each pixel at scale s; area[s] = that zone's size.
         zones = [
-            GrayQFZ.invoke(self.input, i * 10, i * 10).getIntArray().reshape(self.ydim, self.xdim)
+            requireLabels(GrayQFZ.invoke(self.input, i * 10, i * 10))
+            .getIntArray()
+            .reshape(self.ydim, self.xdim)
             for i in range(1, _SCALE_COUNT + 1)
         ]
         area = np.array([np.bincount(z.ravel())[z] for z in zones], dtype=np.int64)
@@ -67,5 +72,5 @@ class QFZBasedStableRegions(Algorithm):
         self.output.setBooleanArray(painted.reshape(-1))
 
     @staticmethod
-    def invoke(image: Image) -> Image:
+    def invoke(image: AnyImage) -> AnyImage:
         return QFZBasedStableRegions().preprocess(image)

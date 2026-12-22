@@ -23,6 +23,7 @@ import math
 
 import numpy as np
 
+from ..._typing import UNSET
 from ..._validate import requireAtLeast
 from ..._numerics import fdiv
 from ...Algorithm import Algorithm
@@ -66,9 +67,9 @@ def _angleBetweenExtremes(stack: np.ndarray) -> np.ndarray:
 class ExtendedMorphologicalCovariance(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: list[float] | None = None
-        self.input: Image | None = None
-        self.size: int | None = None
+        self.output: list[float] = UNSET
+        self.input: Image = UNSET
+        self.size: int = UNSET
         self._imageSize: int = 0
         self.inputFields = "input, size"
         self.outputFields = "output"
@@ -93,10 +94,10 @@ class ExtendedMorphologicalCovariance(Algorithm):
 
         self._imageSize = self.input.getSize()
 
-        tmpsO: list[Image | None] = [None] * size
-        tmpsC: list[Image | None] = [None] * size
+        tmpsO: list[Image] = [UNSET] * size
+        tmpsC: list[Image] = [UNSET] * size
 
-        ses: list[FlatSE | None] = [None] * size
+        ses: list[FlatSE] = [UNSET] * size
         for i in range(1, size + 1):
             ses[i - 1] = FlatSE.circle(i)
 
@@ -149,8 +150,8 @@ class ExtendedMorphologicalCovariance(Algorithm):
         self, tmpsO2: list[list[Image]], tmpsC2: list[list[Image]], offset: int
     ) -> None:
         size = self.size
-        tmpsO = [None] * size
-        tmpsC = [None] * size
+        tmpsO: list[np.ndarray] = [UNSET] * size
+        tmpsC: list[np.ndarray] = [UNSET] * size
         for j in range(size):
             n = len(tmpsO2[j])
 
@@ -173,8 +174,8 @@ class ExtendedMorphologicalCovariance(Algorithm):
 
     def _ritVarVar(self, tmpsO2: list[list[Image]], tmpsC2: list[list[Image]], offset: int) -> None:
         size = self.size
-        tmpsO: list[Image] = [None] * size
-        tmpsC: list[Image] = [None] * size
+        tmpsO: list[Image] = [UNSET] * size
+        tmpsC: list[Image] = [UNSET] * size
         for j in range(size):
             tmpsO[j] = DoubleImage(self.input, False)
             tmpsC[j] = DoubleImage(self.input, False)
@@ -228,8 +229,8 @@ class ExtendedMorphologicalCovariance(Algorithm):
 
     def _ritMedMed(self, tmpsO2: list[list[Image]], tmpsC2: list[list[Image]], offset: int) -> None:
         size = self.size
-        tmpsO = [None] * size
-        tmpsC = [None] * size
+        tmpsO: list[np.ndarray] = [UNSET] * size
+        tmpsC: list[np.ndarray] = [UNSET] * size
         for j in range(size):
             n = len(tmpsO2[j])
 
@@ -255,8 +256,8 @@ class ExtendedMorphologicalCovariance(Algorithm):
     def _ritMinMin(self, tmpsO2: list[list[Image]], tmpsC2: list[list[Image]], offset: int) -> None:
         """Histograms of the winning scale after reducing both families over orientations by minimum."""
         size = self.size
-        tmpsO: list[Image] = [None] * size
-        tmpsC: list[Image] = [None] * size
+        tmpsO: list[Image] = [UNSET] * size
+        tmpsC: list[Image] = [UNSET] * size
         for i in range(size):
             n = len(tmpsO2[i])
             tmpsO[i] = tmpsO2[i][0]
@@ -281,8 +282,8 @@ class ExtendedMorphologicalCovariance(Algorithm):
     def _ritMaxMin(self, tmpsO2: list[list[Image]], tmpsC2: list[list[Image]], offset: int) -> None:
         """As ``_ritMinMin``, with the opening family reduced by maximum."""
         size = self.size
-        tmpsO: list[Image] = [None] * size
-        tmpsC: list[Image] = [None] * size
+        tmpsO: list[Image] = [UNSET] * size
+        tmpsC: list[Image] = [UNSET] * size
         for i in range(size):
             n = len(tmpsO2[i])
             tmpsO[i] = tmpsO2[i][0]
@@ -389,5 +390,5 @@ class ExtendedMorphologicalCovariance(Algorithm):
             self.output[offset + 3 * size + k] += float(countsC2[k])
 
     @staticmethod
-    def invoke(image: Image, size: int) -> list[float]:
+    def invoke(image: Image | np.ndarray, size: int) -> list[float]:
         return ExtendedMorphologicalCovariance().preprocess(image, size)

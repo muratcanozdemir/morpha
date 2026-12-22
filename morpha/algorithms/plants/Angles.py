@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._typing import UNSET
 from ..._numerics import Point, fdiv
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
@@ -17,8 +18,8 @@ from .PetioleRemoval import PetioleRemoval
 class Angles(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: list[float] | None = None
-        self.input: Image | None = None
+        self.output: list[float] = UNSET
+        self.input: Image = UNSET
         self.inputFields = "input"
         self.outputFields = "output"
 
@@ -70,5 +71,5 @@ class Angles(Algorithm):
         self.output[4] = fdiv(float(stalk.y - tip.y), float(right.x - left.x))
 
     @staticmethod
-    def invoke(img: Image) -> list[float]:
+    def invoke(img: Image | np.ndarray) -> list[float]:
         return Angles().preprocess(img)

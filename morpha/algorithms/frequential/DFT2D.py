@@ -6,6 +6,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from typing import overload
+from ..._typing import UNSET
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
 from ...GlobalException import GlobalException
@@ -15,9 +17,9 @@ from ...Image import Image
 class DFT2D(Algorithm):
     def __init__(self):
         super().__init__()
-        self.input: Image | None = None
-        self.shifted: bool | None = None
-        self.output: list[DoubleImage] | None = None
+        self.input: Image = UNSET
+        self.shifted: bool = UNSET
+        self.output: list[DoubleImage] = UNSET
         self.inputFields = "input, shifted"
         self.outputFields = "output"
 
@@ -37,6 +39,12 @@ class DFT2D(Algorithm):
             image.setDoubleArray(part.reshape(-1))
             self.output.append(image)
 
+    @overload
     @staticmethod
-    def invoke(image: Image, shifted: bool) -> list[DoubleImage]:
+    def invoke(image: Image, shifted: bool) -> list[DoubleImage]: ...
+    @overload
+    @staticmethod
+    def invoke(image: np.ndarray, shifted: bool) -> list[np.ndarray]: ...
+    @staticmethod
+    def invoke(image: Image | np.ndarray, shifted: bool) -> list[DoubleImage] | list[np.ndarray]:
         return DFT2D().preprocess(image, shifted)

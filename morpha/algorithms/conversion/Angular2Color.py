@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from ..._typing import AnyImage
+from ..._typing import UNSET
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
 from ...GlobalException import GlobalException
@@ -12,8 +14,8 @@ from .HSY2RGB import HSY2RGB
 class Angular2Color(Algorithm):
     def __init__(self):
         super().__init__()
-        self.input: Image | None = None
-        self.output: Image | None = None
+        self.input: Image = UNSET
+        self.output: Image = UNSET
         self.inputFields = "input"
         self.outputFields = "output"
 
@@ -36,5 +38,5 @@ class Angular2Color(Algorithm):
         self.output = HSY2RGB.invoke(self.output)
 
     @staticmethod
-    def invoke(image: Image) -> Image:
+    def invoke(image: AnyImage) -> AnyImage:
         return Angular2Color().preprocess(image)

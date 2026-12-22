@@ -31,6 +31,10 @@ jobs:
       - name: Ruff check
         run: uv run --locked --only-group lint ruff check .
 
+      # The package ships py.typed, so its annotations are part of the API.
+      - name: Type check
+        run: uv run --locked --group lint mypy
+
       # The Rust kernels (src/, built as morpha._native).
       - name: Rust format and lints
         run: |
@@ -99,3 +103,14 @@ jobs:
   dist:
     needs: [lint, test]
     uses: ./.github/workflows/python-wheels.yml
+
+  # The one check the main ruleset requires from this workflow, so that changing
+  # the matrices above does not mean editing the ruleset.
+  ci-ok:
+    if: always()
+    needs: [lint, test, dist]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every job succeeded
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped')
+        run: exit 1

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from ...._typing import AnyImage
+from ...._typing import UNSET
 from ....Algorithm import Algorithm
 from ....Image import Image
 from ._kernel import vector_extremum
@@ -12,10 +14,10 @@ from ....util.se import FlatSE
 class MDilation(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: Image | None = None
-        self.input: Image | None = None
-        self.se: FlatSE | None = None
-        self.or_: Ordering | None = None
+        self.output: Image = UNSET
+        self.input: Image = UNSET
+        self.se: FlatSE = UNSET
+        self.or_: Ordering = UNSET
         self.inputFields = "input,se,or_"
         self.outputFields = "output"
         self.xdim = 0
@@ -55,5 +57,5 @@ class MDilation(Algorithm):
         return self.or_.max(samples) if samples else img.getVXYDouble(x, y)
 
     @staticmethod
-    def invoke(image: Image, se: FlatSE, or_: Ordering) -> Image:
+    def invoke(image: AnyImage, se: FlatSE, or_: Ordering) -> AnyImage:
         return MDilation().preprocess(image, se, or_)

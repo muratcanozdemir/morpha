@@ -13,6 +13,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._typing import AnyImage
+from ..._typing import UNSET
 from ..._numerics import Point
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
@@ -61,10 +63,10 @@ def _suppress(gx: np.ndarray, gy: np.ndarray) -> np.ndarray:
 class Canny(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: Image | None = None
-        self.input: Image | None = None
-        self.lowThreshold: float | None = None
-        self.highThreshold: float | None = None
+        self.output: Image = UNSET
+        self.input: Image = UNSET
+        self.lowThreshold: float = UNSET
+        self.highThreshold: float = UNSET
         self.inputFields = "input,lowThreshold,highThreshold"
         self.outputFields = "output"
 
@@ -84,5 +86,5 @@ class Canny(Algorithm):
         self.output.setDoubleArray(edges.getDoubleArray())
 
     @staticmethod
-    def invoke(image: Image, lowThreshold: float, highThreshold: float) -> Image:
+    def invoke(image: AnyImage, lowThreshold: float, highThreshold: float) -> AnyImage:
         return Canny().preprocess(image, lowThreshold, highThreshold)

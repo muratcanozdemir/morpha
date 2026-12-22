@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from ...._typing import AnyImage
+from ...._typing import UNSET
 from ....Algorithm import Algorithm
 from ....Image import Image
 from ....util.se import FlatSE
@@ -12,9 +14,9 @@ from .BClosing import BClosing
 class BBotHat(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: Image | None = None
-        self.input: Image | None = None
-        self.se: FlatSE | None = None
+        self.output: Image = UNSET
+        self.input: Image = UNSET
+        self.se: FlatSE = UNSET
         self.inputFields = "input,se"
         self.outputFields = "output"
 
@@ -22,5 +24,5 @@ class BBotHat(Algorithm):
         self.output = AbsSubtraction.invoke(BClosing.invoke(self.input, self.se), self.input)
 
     @staticmethod
-    def invoke(image: Image, se: FlatSE) -> Image:
+    def invoke(image: AnyImage, se: FlatSE) -> AnyImage:
         return BBotHat().preprocess(image, se)

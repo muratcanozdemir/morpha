@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import numpy as np
+from ..._typing import UNSET
 from ..._validate import requireForeground
 from ..._numerics import fdiv
 from ...Algorithm import Algorithm
@@ -15,9 +17,9 @@ from ..mm.gray.GRankFilter import GRankFilter
 class SmoothnessFactor(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: float | None = None
-        self.input: Image | None = None
-        self.size: int | None = None
+        self.output: float = UNSET
+        self.input: Image = UNSET
+        self.size: int = UNSET
         self.inputFields = "input, size"
         self.outputFields = "output"
 
@@ -31,6 +33,6 @@ class SmoothnessFactor(Algorithm):
         self.output = fdiv(Tools.volume(filtered, 0), Tools.volume(self.input, 0))
 
     @staticmethod
-    def invoke(image: Image, size: int) -> float:
+    def invoke(image: Image | np.ndarray, size: int) -> float:
         requireForeground(image)
         return SmoothnessFactor().preprocess(image, size)

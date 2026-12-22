@@ -7,6 +7,8 @@ References:
 
 from __future__ import annotations
 
+import numpy as np
+from ..._typing import UNSET
 from ..._validate import requireForeground
 from ..._numerics import fdiv
 from ...Algorithm import Algorithm
@@ -29,10 +31,10 @@ FOURIER_MOMENT1 = 3
 class LineGranulometry(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: list[float] | None = None
-        self.input: Image | None = None
-        self.len: int | None = None
-        self.valuation: int | None = None
+        self.output: list[float] = UNSET
+        self.input: Image = UNSET
+        self.len: int = UNSET
+        self.valuation: int = UNSET
         self.inputFields = "input,len,valuation"
         self.outputFields = "output"
 
@@ -75,6 +77,6 @@ class LineGranulometry(Algorithm):
         raise GlobalException("Invalid valuation type")
 
     @staticmethod
-    def invoke(image: Image, length: int, valuation: int) -> list[float]:
+    def invoke(image: Image | np.ndarray, length: int, valuation: int) -> list[float]:
         requireForeground(image)
         return LineGranulometry().preprocess(image, length, valuation)

@@ -89,6 +89,10 @@ print(GDilation.invoke(pixels, FlatSE.square(3)).sum())  # 1800
 ```
 <!-- --8<-- [end:arrays] -->
 
+The annotations say the same, so a type checker infers an array from an array and an
+image from an image; pass both images of a two-image operator as the same kind to keep
+it that way.
+
 The dtype is read as by `from_numpy`: pass 16-bit intensities as floats, such as
 `array / 65535`. Histograms, Otsu, equalization and area openings and closings
 work on 256 grey levels unless given `levels=65536`; the component trees of
@@ -128,6 +132,7 @@ Needs [uv](https://docs.astral.sh/uv/) and a Rust toolchain.
 uv sync                  # builds the Rust extension
 uv run pytest
 uv run ruff check .
+uv run mypy
 cargo clippy --all-targets -- -D warnings
 python3 scripts/gen_api_docs.py && uv run --group docs zensical serve
 ```

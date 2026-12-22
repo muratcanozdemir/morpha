@@ -6,6 +6,8 @@ import math
 
 import numpy as np
 
+from ..._typing import AnyImage
+from ..._typing import UNSET
 from ..._numerics import det_atan2_arr, det_cos_arr, det_sin_arr
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
@@ -17,9 +19,9 @@ from ...util.se.FlatSE import FlatSE
 class OrientationMap(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: Image | None = None
-        self.input: Image | None = None
-        self.maskSize: int | None = None
+        self.output: Image = UNSET
+        self.input: Image = UNSET
+        self.maskSize: int = UNSET
         self._xdim: int = 0
         self._ydim: int = 0
         self.inputFields = "input, maskSize"
@@ -96,5 +98,5 @@ class OrientationMap(Algorithm):
             return (det_atan2_arr(tmp1, tmp2) + math.pi) / (2.0 * math.pi)
 
     @staticmethod
-    def invoke(image: Image, maskSize: int) -> Image:
+    def invoke(image: AnyImage, maskSize: int) -> AnyImage:
         return OrientationMap().preprocess(image, maskSize)

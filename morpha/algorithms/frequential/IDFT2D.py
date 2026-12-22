@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from typing import overload
+from ..._typing import UNSET
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
 from ...GlobalException import GlobalException
@@ -13,9 +15,9 @@ from ...Image import Image
 class IDFT2D(Algorithm):
     def __init__(self):
         super().__init__()
-        self.real: DoubleImage | None = None
-        self.imag: DoubleImage | None = None
-        self.output: Image | None = None
+        self.real: DoubleImage = UNSET
+        self.imag: DoubleImage = UNSET
+        self.output: Image = UNSET
         self.inputFields = "real, imag"
         self.outputFields = "output"
 
@@ -29,6 +31,14 @@ class IDFT2D(Algorithm):
         self.output = self.real.newInstance(False)
         self.output.setDoubleArray(np.fft.ifft2(spectrum, norm="ortho").real.reshape(-1))
 
+    @overload
     @staticmethod
-    def invoke(real: DoubleImage, imag: DoubleImage) -> Image:
+    def invoke(real: DoubleImage, imag: DoubleImage) -> Image: ...
+    @overload
+    @staticmethod
+    def invoke(real: np.ndarray, imag: np.ndarray) -> np.ndarray: ...
+    @staticmethod
+    def invoke(
+        real: DoubleImage | np.ndarray, imag: DoubleImage | np.ndarray
+    ) -> Image | np.ndarray:
         return IDFT2D().preprocess(real, imag)

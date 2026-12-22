@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from ...._typing import AnyImage
+from ...._typing import UNSET
 from ....Algorithm import Algorithm
 from ....Image import Image
 from ....util.ordering import Ordering
@@ -13,10 +15,10 @@ from .MClosing import MClosing
 class MBotHat(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: Image | None = None
-        self.input: Image | None = None
-        self.se: FlatSE | None = None
-        self.or_: Ordering | None = None
+        self.output: Image = UNSET
+        self.input: Image = UNSET
+        self.se: FlatSE = UNSET
+        self.or_: Ordering = UNSET
         self.inputFields = "input, se, or_"
         self.outputFields = "output"
 
@@ -26,5 +28,5 @@ class MBotHat(Algorithm):
         )
 
     @staticmethod
-    def invoke(image: Image, se: FlatSE, or_: Ordering) -> Image:
+    def invoke(image: AnyImage, se: FlatSE, or_: Ordering) -> AnyImage:
         return MBotHat().preprocess(image, se, or_)

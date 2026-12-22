@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._typing import UNSET
 from ..._validate import grayLevels
 from ...Algorithm import Algorithm
 from ...Image import Image
@@ -14,9 +15,9 @@ class Histogram(Algorithm):
     def __init__(self):
         super().__init__()
         self.levels = 256
-        self.output: list[float] | None = None
-        self.inputImage: Image | None = None
-        self.normalized: bool | None = None
+        self.output: list[float] = UNSET
+        self.inputImage: Image = UNSET
+        self.normalized: bool = UNSET
         self.inputFields = "inputImage,normalized"
         self.outputFields = "output"
 
@@ -36,7 +37,7 @@ class Histogram(Algorithm):
         self.output = counts.reshape(-1).tolist()
 
     @staticmethod
-    def invoke(image: Image, normalized: bool, levels: int = 256) -> list[float]:
+    def invoke(image: Image | np.ndarray, normalized: bool, levels: int = 256) -> list[float]:
         algorithm = Histogram()
         algorithm.levels = levels
         return algorithm.preprocess(image, normalized)

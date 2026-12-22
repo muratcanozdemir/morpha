@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._typing import UNSET
 from ..._interop import from_numpy
 from ...Algorithm import Algorithm
 from ...Image import Image
@@ -30,9 +31,9 @@ class LoadImage(Algorithm):
 
     def __init__(self):
         super().__init__()
-        self.output: Image | None = None
-        self.path: str | None = None
-        self.labels: bool | None = None
+        self.output: Image = UNSET
+        self.path: str = UNSET
+        self.labels: bool = UNSET
         self.inputFields = "path, labels"
         self.outputFields = "output"
 

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import numpy as np
+from ..._typing import UNSET
 from ...DoubleImage import DoubleImage
 
 from ..._validate import requireAtLeast, requireForeground
@@ -24,11 +26,11 @@ from ..segmentation.Threshold import Threshold
 class VeinProfile(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: list[float] | None = None
-        self.input: Image | None = None
-        self.size: int | None = None
-        self.initialLength: int | None = None
-        self.step: int | None = None
+        self.output: list[float] = UNSET
+        self.input: Image = UNSET
+        self.size: int = UNSET
+        self.initialLength: int = UNSET
+        self.step: int = UNSET
         self.inputFields = "input, size, initialLength, step"
         self.outputFields = "output"
 
@@ -58,6 +60,6 @@ class VeinProfile(Algorithm):
             self.output[i] = fdiv(Tools.volume(tmp, 0), originalVol)
 
     @staticmethod
-    def invoke(img: Image, size: int, initialLen: int, step: int) -> list[float]:
+    def invoke(img: Image | np.ndarray, size: int, initialLen: int, step: int) -> list[float]:
         requireForeground(img)
         return VeinProfile().preprocess(img, size, initialLen, step)

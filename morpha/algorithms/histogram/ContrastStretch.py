@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from ..._typing import AnyImage
+from ..._typing import UNSET
 from ...Algorithm import Algorithm
 from ...Image import Image
 
@@ -9,8 +11,8 @@ from ...Image import Image
 class ContrastStretch(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: Image | None = None
-        self.inputImage: Image | None = None
+        self.output: Image = UNSET
+        self.inputImage: Image = UNSET
         self.inputFields = "inputImage"
         self.outputFields = "output"
 
@@ -40,5 +42,5 @@ class ContrastStretch(Algorithm):
             self.output.setDoubleArray(doubles.reshape(-1))
 
     @staticmethod
-    def invoke(image: Image) -> Image:
+    def invoke(image: AnyImage) -> AnyImage:
         return ContrastStretch().preprocess(image)

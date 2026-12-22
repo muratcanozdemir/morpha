@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from ....._typing import AnyImage
+from ....._typing import UNSET
 from .....Algorithm import Algorithm
 from .....Image import Image
 from ....point.Inversion import Inversion
@@ -12,10 +14,10 @@ from .GMaxTreeNonIncrAttrOpening import GMaxTreeNonIncrAttrOpening
 class GMaxTreeNonIncrAttrClosing(Algorithm):
     def __init__(self):
         super().__init__()
-        self.input: Image | None = None
-        self.crit: Attribute | None = None
-        self.output: Image | None = None
-        self.filteringStrategy: int | None = None
+        self.input: Image = UNSET
+        self.crit: Attribute = UNSET
+        self.output: Image = UNSET
+        self.filteringStrategy: int = UNSET
         self.inputFields = "input, crit, filteringStrategy"
         self.outputFields = "output"
 
@@ -27,5 +29,5 @@ class GMaxTreeNonIncrAttrClosing(Algorithm):
         )
 
     @staticmethod
-    def invoke(image: Image, c: Attribute, filteringStrategy: int | None = None) -> Image:
+    def invoke(image: AnyImage, c: Attribute, filteringStrategy: int | None = None) -> AnyImage:
         return GMaxTreeNonIncrAttrClosing().preprocess(image, c, filteringStrategy)

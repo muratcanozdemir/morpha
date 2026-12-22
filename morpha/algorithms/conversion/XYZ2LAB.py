@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._typing import AnyImage
+from ..._typing import UNSET
 from ..._numerics import det_pow, det_pow_arr, round_half_up_arr, trunc_int32_arr
 from ...Algorithm import Algorithm
 from ...ByteImage import ByteImage
@@ -17,8 +19,8 @@ _THRESHOLD = 0.008855999999999999
 class XYZ2LAB(Algorithm):
     def __init__(self):
         super().__init__()
-        self.input: Image | None = None
-        self.output: Image | None = None
+        self.input: Image = UNSET
+        self.output: Image = UNSET
         self.inputFields = "input"
         self.outputFields = "output"
 
@@ -107,5 +109,5 @@ class XYZ2LAB(Algorithm):
         return bimg
 
     @staticmethod
-    def invoke(image: Image) -> Image:
+    def invoke(image: AnyImage) -> AnyImage:
         return XYZ2LAB().preprocess(image)

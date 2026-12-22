@@ -7,6 +7,8 @@ References:
 
 from __future__ import annotations
 
+import numpy as np
+from ..._typing import UNSET
 from ..._validate import requireForeground
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
@@ -19,8 +21,8 @@ ORDERS = [(n, m) for n in range(3, 11) for m in range(n % 2, n + 1, 2)]
 class ZernikeMoments(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: list[float] | None = None
-        self.input: Image | None = None
+        self.output: list[float] = UNSET
+        self.input: Image = UNSET
         self.inputFields = "input"
         self.outputFields = "output"
 
@@ -30,6 +32,6 @@ class ZernikeMoments(Algorithm):
         self.output = [ZernikeMoment.invoke(self.input, n, m) for n, m in ORDERS]
 
     @staticmethod
-    def invoke(img: Image) -> list[float]:
+    def invoke(img: Image | np.ndarray) -> list[float]:
         requireForeground(img)
         return ZernikeMoments().preprocess(img)

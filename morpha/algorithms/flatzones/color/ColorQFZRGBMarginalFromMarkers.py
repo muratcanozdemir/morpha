@@ -6,6 +6,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from ...._typing import AnyImage
+from ...._typing import UNSET
 from ....Algorithm import Algorithm
 from ....GlobalException import GlobalException
 from ....Image import Image
@@ -17,11 +19,11 @@ class ColorQFZRGBMarginalFromMarkers(Algorithm):
     def __init__(self):
         super().__init__()
         self.connectivity = 8
-        self.input: Image | None = None
-        self.alpha: int | None = None
-        self.omega: int | None = None
-        self.mask: Image | None = None
-        self.output: Image | None = None
+        self.input: Image = UNSET
+        self.alpha: int = UNSET
+        self.omega: int = UNSET
+        self.mask: Image = UNSET
+        self.output: Image = UNSET
         self.inputFields = "input,alpha,omega,mask"
         self.outputFields = "output"
 
@@ -42,7 +44,9 @@ class ColorQFZRGBMarginalFromMarkers(Algorithm):
         self.output.setIntArray(labels.ravel())
 
     @staticmethod
-    def invoke(img: Image, alpha: int, omega: int, mask: Image, connectivity: int = 8) -> Image:
+    def invoke(
+        img: AnyImage, alpha: int, omega: int, mask: AnyImage, connectivity: int = 8
+    ) -> AnyImage:
         algorithm = ColorQFZRGBMarginalFromMarkers()
         algorithm.connectivity = connectivity
         return algorithm.preprocess(img, alpha, omega, mask)

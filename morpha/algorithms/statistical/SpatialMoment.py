@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import numpy as np
+from ..._typing import UNSET
 from ..._validate import requireForeground
 from ..._numerics import det_pow, fdiv
 from ...Algorithm import Algorithm
@@ -14,10 +16,10 @@ from .Moment import Moment
 class SpatialMoment(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: list[float] | None = None
-        self.input: Image | None = None
-        self.momentX: int | None = None
-        self.momentY: int | None = None
+        self.output: list[float] = UNSET
+        self.input: Image = UNSET
+        self.momentX: int = UNSET
+        self.momentY: int = UNSET
         self.inputFields = "input, momentX, momentY"
         self.outputFields = "output"
 
@@ -36,6 +38,6 @@ class SpatialMoment(Algorithm):
             self.output[c] = fdiv(muXY[c], m00[c])
 
     @staticmethod
-    def invoke(input: Image, momentX: int, momentY: int) -> list[float]:
+    def invoke(input: Image | np.ndarray, momentX: int, momentY: int) -> list[float]:
         requireForeground(input)
         return SpatialMoment().preprocess(input, momentX, momentY)

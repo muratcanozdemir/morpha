@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._typing import UNSET
 from ..._validate import requireByteRange
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
@@ -20,8 +21,8 @@ from ...Image import Image
 class ColorStructureRGB64(Algorithm):
     def __init__(self):
         super().__init__()
-        self.input: Image | None = None
-        self.output: list[float] | None = None
+        self.input: Image = UNSET
+        self.output: list[float] = UNSET
         self.inputFields = "input"
         self.outputFields = "output"
 
@@ -55,5 +56,5 @@ class ColorStructureRGB64(Algorithm):
         self.output = (counts / ((ydim - wy + 1) * (xdim - wx + 1))).tolist()
 
     @staticmethod
-    def invoke(image: Image) -> list[float]:
+    def invoke(image: Image | np.ndarray) -> list[float]:
         return ColorStructureRGB64().preprocess(image)

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._typing import UNSET
 from ..._validate import requireSameDimensions
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
@@ -13,8 +14,8 @@ from ...Image import Image
 class ContrastRatio(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: float | None = None
-        self.input: Image | None = None
+        self.output: float = UNSET
+        self.input: Image = UNSET
         self.mask: Image | None = None
         self.inputFields = "input, mask"
         self.outputFields = "output"
@@ -31,5 +32,5 @@ class ContrastRatio(Algorithm):
         self.output = float(values.max() - values.min()) if values.size else 0.0
 
     @staticmethod
-    def invoke(img: Image, mask: Image | None = None) -> float:
+    def invoke(img: Image | np.ndarray, mask: Image | np.ndarray | None = None) -> float:
         return ContrastRatio().preprocess(img, mask)

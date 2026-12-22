@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import numpy as np
+from ..._typing import UNSET
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -17,8 +19,8 @@ SCALES = 8
 class MultiResolutionHistogram(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: list[float] | None = None
-        self.input: Image | None = None
+        self.output: list[float] = UNSET
+        self.input: Image = UNSET
         self.inputFields = "input"
         self.outputFields = "output"
 
@@ -48,5 +50,5 @@ class MultiResolutionHistogram(Algorithm):
                 self.output[SCALES * BINS + (i - 1) * BINS + j] = histo[j]
 
     @staticmethod
-    def invoke(image: Image) -> list[float]:
+    def invoke(image: Image | np.ndarray) -> list[float]:
         return MultiResolutionHistogram().preprocess(image)

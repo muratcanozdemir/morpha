@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._typing import UNSET
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -13,9 +14,9 @@ from ._util import boundary, centroidDistances
 class CentroidContourDistance(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: list[float] | None = None
-        self.input: Image | None = None
-        self.length: int | None = None
+        self.output: list[float] = UNSET
+        self.input: Image = UNSET
+        self.length: int = UNSET
         self.inputFields = "input, length"
         self.outputFields = "output"
 
@@ -32,5 +33,5 @@ class CentroidContourDistance(Algorithm):
         ).tolist()
 
     @staticmethod
-    def invoke(img: Image, length: int) -> list[float]:
+    def invoke(img: Image | np.ndarray, length: int) -> list[float]:
         return CentroidContourDistance().preprocess(img, length)

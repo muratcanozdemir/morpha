@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from ..._typing import AnyImage
+from ..._typing import UNSET
 from ..._numerics import det_pow_arr
 from ...Algorithm import Algorithm
 from ...Image import Image
@@ -10,9 +12,9 @@ from ...Image import Image
 class Power(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: Image | None = None
-        self.input: Image | None = None
-        self.power: float | None = None
+        self.output: Image = UNSET
+        self.input: Image = UNSET
+        self.power: float = UNSET
         self.inputFields = "input,power"
         self.outputFields = "output"
 
@@ -21,5 +23,5 @@ class Power(Algorithm):
         self.output.setDoubleArray(det_pow_arr(self.output.getDoubleArray(), self.power))
 
     @staticmethod
-    def invoke(image: Image, power: float) -> Image:
+    def invoke(image: AnyImage, power: float) -> AnyImage:
         return Power().preprocess(image, power)

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import numpy as np
+from ..._typing import UNSET
 from ..._validate import requireAtLeast
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
@@ -14,11 +16,11 @@ from .ConnectedComponents import ConnectedComponents
 class MultiScaleCCCount(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: list[int] | None = None
-        self.input: Image | None = None
-        self.length: int | None = None
-        self.step: int | None = None
-        self.startSize: int | None = None
+        self.output: list[int] = UNSET
+        self.input: Image = UNSET
+        self.length: int = UNSET
+        self.step: int = UNSET
+        self.startSize: int = UNSET
         self.inputFields = "input, length, step, startSize"
         self.outputFields = "output"
 
@@ -41,5 +43,5 @@ class MultiScaleCCCount(Algorithm):
         return len(CCs)
 
     @staticmethod
-    def invoke(img: Image, length: int, step: int, startSize: int) -> list[int]:
+    def invoke(img: Image | np.ndarray, length: int, step: int, startSize: int) -> list[int]:
         return MultiScaleCCCount().preprocess(img, length, step, startSize)

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._typing import UNSET
 from ..._validate import requireForeground
 from ..._numerics import fdiv
 from ...Algorithm import Algorithm
@@ -14,9 +15,9 @@ from ...Image import Image
 class NMSE(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: float | None = None
-        self.filtered: Image | None = None
-        self.original: Image | None = None
+        self.output: float = UNSET
+        self.filtered: Image = UNSET
+        self.original: Image = UNSET
         self.inputFields = "original, filtered"
         self.outputFields = "output"
 
@@ -31,6 +32,6 @@ class NMSE(Algorithm):
         )
 
     @staticmethod
-    def invoke(original: Image, filtered: Image) -> float:
+    def invoke(original: Image | np.ndarray, filtered: Image | np.ndarray) -> float:
         requireForeground(original)
         return NMSE().preprocess(original, filtered)

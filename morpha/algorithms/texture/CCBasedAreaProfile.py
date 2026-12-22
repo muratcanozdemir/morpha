@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import math
 
+import numpy as np
+from ..._typing import UNSET
 from ..._validate import requireAtLeast
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
@@ -15,9 +17,9 @@ from ..mm.gray.connected.maxtree.Node import Node
 class CCBasedAreaProfile(Algorithm):
     def __init__(self):
         super().__init__()
-        self.input: Image | None = None
-        self.size: int | None = None
-        self.output: list[float] | None = None
+        self.input: Image = UNSET
+        self.size: int = UNSET
+        self.output: list[float] = UNSET
         self._numberOfNodes: int = 0
         self.inputFields = "input, size"
         self.outputFields = "output"
@@ -54,5 +56,5 @@ class CCBasedAreaProfile(Algorithm):
             self._processNode(n)
 
     @staticmethod
-    def invoke(image: Image, size: int) -> list[float]:
+    def invoke(image: Image | np.ndarray, size: int) -> list[float]:
         return CCBasedAreaProfile().preprocess(image, size)

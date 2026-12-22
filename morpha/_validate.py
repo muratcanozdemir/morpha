@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import cast
+
 import numpy as np
 
 from .GlobalException import GlobalException
@@ -10,13 +12,14 @@ from .IntegerImage import IntegerImage
 from ._numerics import round_half_up_arr
 
 
-def requireLabels(img: Image) -> None:
-    """Raise unless ``img`` is a single-channel ``IntegerImage``."""
+def requireLabels(img: Image) -> IntegerImage:
+    """``img``, raising unless it is a single-channel ``IntegerImage``."""
     if not isinstance(img, IntegerImage) or img.getCDim() != 1:
         raise GlobalException(
             f"Expected a single-channel label image (IntegerImage), got {type(img).__name__} "
             f"with {img.getCDim()} channel(s)"
         )
+    return img
 
 
 def requireByteRange(img: Image) -> None:
@@ -85,11 +88,12 @@ def neighbourhood(connectivity: int) -> list:
     return Tools.N[:connectivity]
 
 
-def requireForeground(img: Image) -> None:
+def requireForeground(img: Image | np.ndarray) -> None:
     """Raise unless some pixel is foreground. Public ``invoke`` methods of the features that
     normalise by the image's content call this; composite features that meet an empty
     intermediate image call ``preprocess`` and keep the NaN for that entry."""
-    if not img.getBooleanArray().any():
+    # ``invoke`` arguments are images by the time it runs: arrays are converted on the way in.
+    if not cast(Image, img).getBooleanArray().any():
         raise GlobalException("Empty image: there is no foreground to measure")
 
 

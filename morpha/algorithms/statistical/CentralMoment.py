@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._typing import UNSET
 from ..._numerics import det_pow_arr
 from ...Algorithm import Algorithm
 from ...Image import Image
@@ -12,10 +13,10 @@ from ...Image import Image
 class CentralMoment(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: list[float] | None = None
-        self.input: Image | None = None
-        self.momentX: int | None = None
-        self.momentY: int | None = None
+        self.output: list[float] = UNSET
+        self.input: Image = UNSET
+        self.momentX: int = UNSET
+        self.momentY: int = UNSET
         self.inputFields = "input, momentX, momentY"
         self.outputFields = "output"
 
@@ -37,5 +38,5 @@ class CentralMoment(Algorithm):
             self.output.append(float((weight * f).sum()))
 
     @staticmethod
-    def invoke(input: Image, momentX: int, momentY: int) -> list[float]:
+    def invoke(input: Image | np.ndarray, momentX: int, momentY: int) -> list[float]:
         return CentralMoment().preprocess(input, momentX, momentY)

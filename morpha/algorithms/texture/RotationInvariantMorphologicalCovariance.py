@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import numpy as np
+from ..._typing import UNSET
 from ..._validate import requireForeground
 from ..._numerics import fdiv
 from ...Algorithm import Algorithm
@@ -33,11 +35,11 @@ FOURIER_KURTOSIS = 9
 class RotationInvariantMorphologicalCovariance(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: list[float] | None = None
-        self.input: Image | None = None
-        self.len: int | None = None
-        self.step: int | None = None
-        self.valuation: int | None = None
+        self.output: list[float] = UNSET
+        self.input: Image = UNSET
+        self.len: int = UNSET
+        self.step: int = UNSET
+        self.valuation: int = UNSET
         self.inputFields = "input,len,step,valuation"
         self.outputFields = "output"
 
@@ -60,7 +62,7 @@ class RotationInvariantMorphologicalCovariance(Algorithm):
 
             self.output[self.len + i - 1] = fdiv(self._valuation(tmp), originalValue)
 
-    def _valuation(self, img: Image | None) -> float:
+    def _valuation(self, img: Image) -> float:
         if self.valuation == VOLUME:
             return Tools.volume(img, 0)
         if self.valuation == VARIANCE:
@@ -91,6 +93,6 @@ class RotationInvariantMorphologicalCovariance(Algorithm):
         raise GlobalException("Invalid valuation type")
 
     @staticmethod
-    def invoke(image: Image, length: int, step: int, valuation: int) -> list[float]:
+    def invoke(image: Image | np.ndarray, length: int, step: int, valuation: int) -> list[float]:
         requireForeground(image)
         return RotationInvariantMorphologicalCovariance().preprocess(image, length, step, valuation)

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import numpy as np
+from ..._typing import UNSET
 from ..._validate import requireAtLeast
 from ..._numerics import fdiv, trunc_int32
 from ...Algorithm import Algorithm
@@ -14,9 +16,9 @@ from ..shape.DominantPointsDetection import DominantPointsDetection
 class DominantPointsCharacterization(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: list[float] | None = None
-        self.input: Image | None = None
-        self.bins: int | None = None
+        self.output: list[float] = UNSET
+        self.input: Image = UNSET
+        self.bins: int = UNSET
         self.inputFields = "input, bins"
         self.outputFields = "output"
 
@@ -49,5 +51,5 @@ class DominantPointsCharacterization(Algorithm):
             self.output[i] /= max(len(distances), 1)
 
     @staticmethod
-    def invoke(img: Image, bins: int) -> list[float]:
+    def invoke(img: Image | np.ndarray, bins: int) -> list[float]:
         return DominantPointsCharacterization().preprocess(img, bins)

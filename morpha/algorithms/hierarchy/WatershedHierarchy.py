@@ -8,6 +8,8 @@ References:
 
 from __future__ import annotations
 
+import numpy as np
+from ..._typing import UNSET
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -55,10 +57,10 @@ class WatershedHierarchy(Algorithm):
 
     def __init__(self):
         super().__init__()
-        self.input: Image | None = None
-        self.attribute: str | None = None
-        self.connectivity: int | None = None
-        self.output: ComponentTree | None = None
+        self.input: Image = UNSET
+        self.attribute: str = UNSET
+        self.connectivity: int = UNSET
+        self.output: ComponentTree = UNSET
         self.inputFields = "input, attribute, connectivity"
         self.outputFields = "output"
 
@@ -90,5 +92,7 @@ class WatershedHierarchy(Algorithm):
         self.output = ComponentTree(tree_parent, altitude, values.shape[:2], values)
 
     @staticmethod
-    def invoke(image: Image, attribute: str = "area", connectivity: int = 4) -> ComponentTree:
+    def invoke(
+        image: Image | np.ndarray, attribute: str = "area", connectivity: int = 4
+    ) -> ComponentTree:
         return WatershedHierarchy().preprocess(image, attribute, connectivity)

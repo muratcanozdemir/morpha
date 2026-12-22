@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from ..._typing import AnyImage
+from ..._typing import UNSET
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -12,8 +14,8 @@ from ..geometric.ToPolar import ToPolar
 class FPFT(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: Image | None = None
-        self.input: Image | None = None
+        self.output: Image = UNSET
+        self.input: Image = UNSET
         self.inputFields = "input"
         self.outputFields = "output"
 
@@ -26,5 +28,5 @@ class FPFT(Algorithm):
         self.output = FFT.invoke(ToPolar.invoke(magnitude), True, 2)[0]
 
     @staticmethod
-    def invoke(img: Image) -> Image:
+    def invoke(img: AnyImage) -> AnyImage:
         return FPFT().preprocess(img)

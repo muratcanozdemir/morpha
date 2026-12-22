@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from ...._typing import AnyImage
+from ...._typing import UNSET
 from ...._validate import requireNoNaN, requireSameDimensions
 from ....Algorithm import Algorithm
 from ....DoubleImage import DoubleImage
@@ -18,11 +20,11 @@ _BYTE_TO_DOUBLE = DoubleImage.byteToDouble
 class GLambdaLeveling(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: Image | None = None
-        self.lambda_: int | None = None
-        self.marker: Image | None = None
-        self.input: Image | None = None
-        self.se: FlatSE | None = None
+        self.output: Image = UNSET
+        self.lambda_: int = UNSET
+        self.marker: Image = UNSET
+        self.input: Image = UNSET
+        self.se: FlatSE = UNSET
         self.inputFields = "input,marker,se,lambda_"
         self.outputFields = "output"
         self.cdim = 0
@@ -66,5 +68,5 @@ class GLambdaLeveling(Algorithm):
         self.output.setDoubleArray(level.reshape(-1))
 
     @staticmethod
-    def invoke(image: Image, marker: Image, se: FlatSE, lambda_: int) -> Image:
+    def invoke(image: AnyImage, marker: AnyImage, se: FlatSE, lambda_: int) -> AnyImage:
         return GLambdaLeveling().preprocess(image, marker, se, lambda_)

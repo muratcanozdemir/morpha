@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._typing import AnyImage
+from ..._typing import UNSET
 from ..._validate import grayLevels
 from ...Algorithm import Algorithm
 from ...Image import Image
@@ -14,8 +16,8 @@ class Equalization(Algorithm):
     def __init__(self):
         super().__init__()
         self.levels = 256
-        self.output: Image | None = None
-        self.inputImage: Image | None = None
+        self.output: Image = UNSET
+        self.inputImage: Image = UNSET
         self.inputFields = "inputImage"
         self.outputFields = "output"
 
@@ -38,7 +40,7 @@ class Equalization(Algorithm):
         self.output.setDoubleArray(out.reshape(-1))
 
     @staticmethod
-    def invoke(image: Image, levels: int = 256) -> Image:
+    def invoke(image: AnyImage, levels: int = 256) -> AnyImage:
         algorithm = Equalization()
         algorithm.levels = levels
         return algorithm.preprocess(image)

@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from ....._typing import AnyImage
+from ....._typing import UNSET
 from ....._validate import requireSEGrid
 from .....Algorithm import Algorithm
 from .....GlobalException import GlobalException
@@ -15,9 +17,9 @@ from ._elements import elementPairs
 class AErosion(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: Image | None = None
-        self.input: Image | None = None
-        self.se: list[list[FlatSE]] | None = None
+        self.output: Image = UNSET
+        self.input: Image = UNSET
+        self.se: list[list[FlatSE]] = UNSET
         self.inputFields = "input,se"
         self.outputFields = "output"
         self.xdim = 0
@@ -47,5 +49,5 @@ class AErosion(Algorithm):
         self.output.setDoubleArray(np.where(np.isnan(result), img.reshape(-1), result))
 
     @staticmethod
-    def invoke(image: Image, se: list[list[FlatSE]]) -> Image:
+    def invoke(image: AnyImage, se: list[list[FlatSE]]) -> AnyImage:
         return AErosion().preprocess(image, se)

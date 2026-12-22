@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from typing import cast
 from ..._numerics import Point
 
 
@@ -16,7 +17,7 @@ def quickhull(points) -> list[Point]:
     if n < 3:
         return list(pts)
 
-    h: list[Point | None] = [None] * (2 * n)
+    h = cast("list[Point]", [None] * (2 * n))
     k = 0
     for i in range(n):
         while k >= 2 and _cross(h[k - 2], h[k - 1], pts[i]) <= 0:

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._typing import UNSET
 from ..._numerics import det_cos, det_sin
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
@@ -14,8 +15,8 @@ from ...util.Tools import Tools
 class AxisOfSymmetry(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: float | None = None
-        self.input: Image | None = None
+        self.output: float = UNSET
+        self.input: Image = UNSET
         self.inputFields = "input"
         self.outputFields = "output"
 
@@ -44,5 +45,5 @@ class AxisOfSymmetry(Algorithm):
         self.output = best
 
     @staticmethod
-    def invoke(img: Image) -> float:
+    def invoke(img: Image | np.ndarray) -> float:
         return AxisOfSymmetry().preprocess(img)

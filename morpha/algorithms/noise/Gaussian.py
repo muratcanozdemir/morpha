@@ -5,6 +5,8 @@ from __future__ import annotations
 import math
 import random
 
+from ..._typing import AnyImage
+from ..._typing import UNSET
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -13,9 +15,9 @@ from ...Image import Image
 class Gaussian(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: Image | None = None
-        self.input: Image | None = None
-        self.deviation: float | None = None
+        self.output: Image = UNSET
+        self.input: Image = UNSET
+        self.deviation: float = UNSET
         self.inputFields = "input, deviation"
         self.outputFields = "output"
 
@@ -30,5 +32,5 @@ class Gaussian(Algorithm):
             self.output.setDouble(i, p)
 
     @staticmethod
-    def invoke(image: Image, deviation: float) -> Image:
+    def invoke(image: AnyImage, deviation: float) -> AnyImage:
         return Gaussian().preprocess(image, deviation)

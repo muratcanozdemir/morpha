@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from ...._typing import AnyImage
+from ...._typing import UNSET
 from ....Algorithm import Algorithm
 from ....GlobalException import GlobalException
 from ....Image import Image
@@ -12,16 +14,16 @@ from ....util.se import FlatSE
 class MRankFilter(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: Image | None = None
-        self.input: Image | None = None
-        self.se: FlatSE | None = None
-        self.rank: int | None = None
-        self.or_: Ordering | None = None
+        self.output: Image = UNSET
+        self.input: Image = UNSET
+        self.se: FlatSE = UNSET
+        self.rank: int = UNSET
+        self.or_: Ordering = UNSET
         self.inputFields = "input,se,or_,rank"
         self.outputFields = "output"
         self.xdim = 0
         self.ydim = 0
-        self._pixelArray: list | None = None
+        self._pixelArray: list = UNSET
 
     def execute(self) -> None:
         self.output = self.input.newInstance(False)
@@ -56,5 +58,5 @@ class MRankFilter(Algorithm):
         return self.or_.rank(self._pixelArray, rank) if index > 0 else img.getVXYDouble(x, y)
 
     @staticmethod
-    def invoke(image: Image, se: FlatSE, or_: Ordering, rank: int) -> Image:
+    def invoke(image: AnyImage, se: FlatSE, or_: Ordering, rank: int) -> AnyImage:
         return MRankFilter().preprocess(image, se, or_, rank)

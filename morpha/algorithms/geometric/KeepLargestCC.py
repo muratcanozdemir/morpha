@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from collections import deque
 
+from ..._typing import AnyImage
+from ..._typing import UNSET
 from ..._validate import neighbourhood
 from ..._numerics import Point
 from ...Algorithm import Algorithm
@@ -16,10 +18,10 @@ class KeepLargestCC(Algorithm):
     def __init__(self):
         super().__init__()
         self.connectivity = 8
-        self.output: Image | None = None
-        self.input: Image | None = None
-        self.temp: Image | None = None
-        self.fifo: deque | None = None
+        self.output: Image = UNSET
+        self.input: Image = UNSET
+        self.temp: Image = UNSET
+        self.fifo: deque = UNSET
         self.inputFields = "input"
         self.outputFields = "output"
 
@@ -47,7 +49,7 @@ class KeepLargestCC(Algorithm):
             for y in range(ydim):
                 if self.input.getXYBoolean(x, y):
                     if not mask.getXYBoolean(x, y):
-                        newCC = []
+                        newCC: list[Point] = []
                         CCs.append(newCC)
 
                         r = Point(x, y)
@@ -92,7 +94,7 @@ class KeepLargestCC(Algorithm):
             self.output.setXYBoolean(p.x, p.y, True)
 
     @staticmethod
-    def invoke(image: Image, connectivity: int = 8) -> Image:
+    def invoke(image: AnyImage, connectivity: int = 8) -> AnyImage:
         algorithm = KeepLargestCC()
         algorithm.connectivity = connectivity
         return algorithm.preprocess(image)

@@ -7,6 +7,8 @@ made by the caller of ``BInternGradient`` propagates through to the erosion.
 
 from __future__ import annotations
 
+from ...._typing import AnyImage
+from ...._typing import UNSET
 from ....Algorithm import Algorithm
 from ....Image import Image
 from ....util.se import FlatSE
@@ -17,10 +19,10 @@ from .BErosion import BErosion
 class BInternGradient(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: Image | None = None
-        self.input: Image | None = None
-        self.se: FlatSE | None = None
-        self.flag: bool | None = None
+        self.output: Image = UNSET
+        self.input: Image = UNSET
+        self.se: FlatSE = UNSET
+        self.flag: bool = UNSET
         self.inputFields = "input, se, flag"
         self.outputFields = "output"
 
@@ -30,5 +32,5 @@ class BInternGradient(Algorithm):
         )
 
     @staticmethod
-    def invoke(image: Image, se: FlatSE, flag: bool = True) -> Image:
+    def invoke(image: AnyImage, se: FlatSE, flag: bool = True) -> AnyImage:
         return BInternGradient().preprocess(image, se, flag)

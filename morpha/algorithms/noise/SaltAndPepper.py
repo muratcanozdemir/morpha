@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import random
 
+from ..._typing import AnyImage
+from ..._typing import UNSET
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -12,9 +14,9 @@ from ...Image import Image
 class SaltAndPepper(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: Image | None = None
-        self.input: Image | None = None
-        self.probability: float | None = None
+        self.output: Image = UNSET
+        self.input: Image = UNSET
+        self.probability: float = UNSET
         self.inputFields = "input, probability"
         self.outputFields = "output"
 
@@ -30,5 +32,5 @@ class SaltAndPepper(Algorithm):
                     self.output.setDouble(i, 0.0)
 
     @staticmethod
-    def invoke(image: Image, probability: float) -> Image:
+    def invoke(image: AnyImage, probability: float) -> AnyImage:
         return SaltAndPepper().preprocess(image, probability)

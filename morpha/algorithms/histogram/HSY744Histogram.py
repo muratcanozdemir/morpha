@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._typing import UNSET
 from ..._validate import requireQuantisedHSY
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
@@ -13,9 +14,9 @@ from ...Image import Image
 class HSY744Histogram(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: list[float] | None = None
-        self.inputImage: Image | None = None
-        self.normalized: bool | None = None
+        self.output: list[float] = UNSET
+        self.inputImage: Image = UNSET
+        self.normalized: bool = UNSET
         self.inputFields = "inputImage,normalized"
         self.outputFields = "output"
 
@@ -41,5 +42,5 @@ class HSY744Histogram(Algorithm):
         self.output = counts.tolist()
 
     @staticmethod
-    def invoke(image: Image, normalized: bool) -> list[float]:
+    def invoke(image: Image | np.ndarray, normalized: bool) -> list[float]:
         return HSY744Histogram().preprocess(image, normalized)

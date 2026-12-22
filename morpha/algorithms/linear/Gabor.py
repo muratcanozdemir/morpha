@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import math
 
+from ..._typing import AnyImage
+from ..._typing import UNSET
 from ..._numerics import Point, det_cos, det_exp, det_log, det_pow, det_sin
 from ..._validate import requireAtLeast
 from ...Algorithm import Algorithm
@@ -28,15 +30,15 @@ MAX_ASPECT_RATIO = 1.0
 class Gabor(Algorithm):
     def __init__(self):
         super().__init__()
-        self.input: Image | None = None
-        self.orientations: list[float] | None = None
-        self.waveLength: float | None = None
-        self.phaseOffset: float | None = None
-        self.aspectRatio: float | None = None
-        self.bandwidth: float | None = None
-        self.width: int | None = None
-        self.height: int | None = None
-        self.output: Image | None = None
+        self.input: Image = UNSET
+        self.orientations: list[float] = UNSET
+        self.waveLength: float = UNSET
+        self.phaseOffset: float = UNSET
+        self.aspectRatio: float = UNSET
+        self.bandwidth: float = UNSET
+        self.width: int = UNSET
+        self.height: int = UNSET
+        self.output: Image = UNSET
         self.inputFields = (
             "input, waveLength, orientations, phaseOffset, aspectRatio, bandwidth, width, height"
         )
@@ -94,7 +96,7 @@ class Gabor(Algorithm):
 
     @staticmethod
     def invoke(
-        image: Image,
+        image: AnyImage,
         wavelength: float,
         orientations: list[float],
         phaseOffset: float,
@@ -102,7 +104,7 @@ class Gabor(Algorithm):
         bandwidth: float,
         width: int,
         height: int,
-    ) -> Image:
+    ) -> AnyImage:
         return Gabor().preprocess(
             image, wavelength, orientations, phaseOffset, aspectRatio, bandwidth, width, height
         )

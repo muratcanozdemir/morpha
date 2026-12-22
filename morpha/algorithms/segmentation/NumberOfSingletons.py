@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._typing import UNSET
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -14,7 +15,7 @@ class NumberOfSingletons(Algorithm):
     def __init__(self):
         super().__init__()
         self.output: int = 0
-        self.labels: Image | None = None
+        self.labels: Image = UNSET
         self.xdim = 0
         self.ydim = 0
         self.inputFields = "labels"
@@ -30,5 +31,5 @@ class NumberOfSingletons(Algorithm):
         self.output = int(np.count_nonzero(isSingleArray(self.labels)))
 
     @staticmethod
-    def invoke(labels: Image) -> int:
+    def invoke(labels: Image | np.ndarray) -> int:
         return NumberOfSingletons().preprocess(labels)

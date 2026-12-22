@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._typing import UNSET
 from ..._validate import requireAtLeast, requireByteRange
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
@@ -13,10 +14,10 @@ from ...Image import Image
 class CustomHistogram(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: list[float] | None = None
-        self.inputImage: Image | None = None
-        self.normalized: bool | None = None
-        self.bins: int | None = None
+        self.output: list[float] = UNSET
+        self.inputImage: Image = UNSET
+        self.normalized: bool = UNSET
+        self.bins: int = UNSET
         self.inputFields = "inputImage, normalized, bins"
         self.outputFields = "output"
 
@@ -44,5 +45,5 @@ class CustomHistogram(Algorithm):
         self.output = counts.reshape(-1).tolist()
 
     @staticmethod
-    def invoke(image: Image, normalized: bool, bins: int) -> list[float]:
+    def invoke(image: Image | np.ndarray, normalized: bool, bins: int) -> list[float]:
         return CustomHistogram().preprocess(image, normalized, bins)

@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._typing import AnyImage
+from ..._typing import UNSET
 from ..._validate import requireLabels
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
@@ -15,15 +17,15 @@ WSHED = 0
 class SuperposeBorders(Algorithm):
     def __init__(self):
         super().__init__()
-        self.labelImage: Image | None = None
-        self.baseImage: Image | None = None
-        self.outputImage: Image | None = None
-        self.color: list[int] | None = None
+        self.labelImage: Image = UNSET
+        self.baseImage: Image = UNSET
+        self.outputImage: Image = UNSET
+        self.color: list[int] = UNSET
         self.inputFields = "labelImage,baseImage,color"
         self.outputFields = "outputImage"
 
     def execute(self) -> None:
-        requireLabels(self.labelImage)
+        labelled = requireLabels(self.labelImage)
         if (
             self.labelImage.getCDim() != 1
             or self.labelImage.getXDim() != self.baseImage.getXDim()
@@ -43,7 +45,7 @@ class SuperposeBorders(Algorithm):
             )
         # labelImage is single-channel (a label map); getIntArray reshaped to
         # (yDim, xDim) matches getXYInt elementwise.
-        labels = self.labelImage.getIntArray().reshape(yDim, xDim)
+        labels = labelled.getIntArray().reshape(yDim, xDim)
         mask = labels == WSHED
 
         colorFill = self.outputImage.newInstance(False)
@@ -52,5 +54,5 @@ class SuperposeBorders(Algorithm):
         outView[mask] = colorFill.view3d()[mask]
 
     @staticmethod
-    def invoke(labels: Image, original: Image, color: list[int]) -> Image:
+    def invoke(labels: AnyImage, original: AnyImage, color: list[int]) -> AnyImage:
         return SuperposeBorders().preprocess(labels, original, color)

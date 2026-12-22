@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import math
 
+from ..._typing import AnyImage
+from ..._typing import UNSET
 from ..._numerics import Point, det_atan2
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
@@ -25,9 +27,9 @@ class Prewitt(Algorithm):
 
     def __init__(self):
         super().__init__()
-        self.output: Image | None = None
-        self.inputImage: Image | None = None
-        self.type: int | None = None
+        self.output: Image = UNSET
+        self.inputImage: Image = UNSET
+        self.type: int = UNSET
         self.inputFields = "inputImage,type"
         self.outputFields = "output"
 
@@ -68,5 +70,5 @@ class Prewitt(Algorithm):
             raise GlobalException("Unsupported operation type")
 
     @staticmethod
-    def invoke(image: Image, type: int) -> Image:
+    def invoke(image: AnyImage, type: int) -> AnyImage:
         return Prewitt().preprocess(image, type)

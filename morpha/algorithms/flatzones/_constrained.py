@@ -80,7 +80,7 @@ def constrained_zones(values: np.ndarray, dissimilarity, alpha, leaf, merge, con
     zone = [0] * n
     levels = [0] * n
     zones = 0
-    pending = [(node[r], None) for r in {find(i) for i in range(n)}]
+    pending: list[tuple] = [(node[r], None) for r in {find(i) for i in range(n)}]
     while pending:
         top, above = pending.pop()
         if stats[top] is None:

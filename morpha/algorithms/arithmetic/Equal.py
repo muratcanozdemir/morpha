@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._typing import UNSET
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -13,8 +14,8 @@ from ...util.Tools import Tools
 class Equal(Algorithm):
     def __init__(self):
         super().__init__()
-        self.input1: Image | None = None
-        self.input2: Image | None = None
+        self.input1: Image = UNSET
+        self.input2: Image = UNSET
         self.output: bool = True
         self.inputFields = "input1,input2"
         self.outputFields = "output"
@@ -32,5 +33,5 @@ class Equal(Algorithm):
             self.output = False
 
     @staticmethod
-    def invoke(image1: Image, image2: Image) -> bool:
+    def invoke(image1: Image | np.ndarray, image2: Image | np.ndarray) -> bool:
         return Equal().preprocess(image1, image2)

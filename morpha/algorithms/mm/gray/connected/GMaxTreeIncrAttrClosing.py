@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from ....._typing import AnyImage
+from ....._typing import UNSET
 from .....Algorithm import Algorithm
 from .....Image import Image
 from ....point.Inversion import Inversion
@@ -12,9 +14,9 @@ from .GMaxTreeIncrAttrOpening import GMaxTreeIncrAttrOpening
 class GMaxTreeIncrAttrClosing(Algorithm):
     def __init__(self):
         super().__init__()
-        self.input: Image | None = None
-        self.crit: Attribute | None = None
-        self.output: Image | None = None
+        self.input: Image = UNSET
+        self.crit: Attribute = UNSET
+        self.output: Image = UNSET
         self.inputFields = "input, crit"
         self.outputFields = "output"
 
@@ -24,5 +26,5 @@ class GMaxTreeIncrAttrClosing(Algorithm):
         )
 
     @staticmethod
-    def invoke(image: Image, c: Attribute) -> Image:
+    def invoke(image: AnyImage, c: Attribute) -> AnyImage:
         return GMaxTreeIncrAttrClosing().preprocess(image, c)

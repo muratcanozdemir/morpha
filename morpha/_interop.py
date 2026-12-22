@@ -37,6 +37,7 @@ def from_numpy(array) -> Image:
     cdim = array.shape[2] if array.ndim == 3 else 1
     flat = array.ravel(order="C")
 
+    image: Image
     if array.dtype == np.bool_:
         image = BooleanImage(width, height, cdim)
         image.setBooleanArray(flat)

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from ..._typing import AnyImage
+from ..._typing import UNSET
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -13,9 +15,9 @@ class Flip(Algorithm):
 
     def __init__(self):
         super().__init__()
-        self.output: Image | None = None
-        self.input: Image | None = None
-        self.direction: int | None = None
+        self.output: Image = UNSET
+        self.input: Image = UNSET
+        self.direction: int = UNSET
         self.inputFields = "input, direction"
         self.outputFields = "output"
 
@@ -36,5 +38,5 @@ class Flip(Algorithm):
         self.output.setDoubleArray(flipped.reshape(-1))
 
     @staticmethod
-    def invoke(image: Image, direction: int) -> Image:
+    def invoke(image: AnyImage, direction: int) -> AnyImage:
         return Flip().preprocess(image, direction)

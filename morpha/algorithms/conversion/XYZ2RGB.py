@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._typing import AnyImage
+from ..._typing import UNSET
 from ..._numerics import det_pow_arr, round_half_up_arr
 from ...Algorithm import Algorithm
 from ...ByteImage import ByteImage
@@ -29,8 +31,8 @@ def _encode(linear: np.ndarray) -> np.ndarray:
 class XYZ2RGB(Algorithm):
     def __init__(self):
         super().__init__()
-        self.input: Image | None = None
-        self.output: Image | None = None
+        self.input: Image = UNSET
+        self.output: Image = UNSET
         self.inputFields = "input"
         self.outputFields = "output"
 
@@ -50,5 +52,5 @@ class XYZ2RGB(Algorithm):
         return _encode(m[:, 0] * X + m[:, 1] * Y + m[:, 2] * Z).tolist()
 
     @staticmethod
-    def invoke(image: Image) -> Image:
+    def invoke(image: AnyImage) -> AnyImage:
         return XYZ2RGB().preprocess(image)

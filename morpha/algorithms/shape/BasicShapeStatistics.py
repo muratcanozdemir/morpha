@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._typing import UNSET
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -13,8 +14,8 @@ from ._util import boundary, centroidDistances
 class BasicShapeStatistics(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: list[float] | None = None
-        self.input: Image | None = None
+        self.output: list[float] = UNSET
+        self.input: Image = UNSET
         self.inputFields = "input"
         self.outputFields = "output"
 
@@ -32,5 +33,5 @@ class BasicShapeStatistics(Algorithm):
         ]
 
     @staticmethod
-    def invoke(img: Image) -> list[float]:
+    def invoke(img: Image | np.ndarray) -> list[float]:
         return BasicShapeStatistics().preprocess(img)

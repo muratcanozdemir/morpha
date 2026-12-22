@@ -6,6 +6,8 @@ import math
 
 import numpy as np
 
+from ..._typing import AnyImage
+from ..._typing import UNSET
 from ..._numerics import det_atan2_arr, det_cos_arr, det_sin_arr
 from ..._validate import requireLabels, requireSameDimensions
 from ...Algorithm import Algorithm
@@ -18,9 +20,9 @@ TWO_PI = math.tau
 class LabelsToMeanHue(Algorithm):
     def __init__(self):
         super().__init__()
-        self.labelImage: Image | None = None
-        self.original: Image | None = None
-        self.output: Image | None = None
+        self.labelImage: Image = UNSET
+        self.original: Image = UNSET
+        self.output: Image = UNSET
         self.inputFields = "labelImage,original"
         self.outputFields = "output"
 
@@ -30,11 +32,11 @@ class LabelsToMeanHue(Algorithm):
         if self.original.getCDim() != 1 or self.labelImage.getCDim() != 1:
             raise GlobalException("Only single-channel images are supported")
 
-        requireLabels(self.labelImage)
+        labelled = requireLabels(self.labelImage)
         requireSameDimensions(self.labelImage, self.original)
         self.output = self.original.newInstance(False)
 
-        labelsArr = self.labelImage.getIntArray().reshape(yDim, xDim).T.ravel()
+        labelsArr = labelled.getIntArray().reshape(yDim, xDim).T.ravel()
         # Renumber from 0, so negative or very large labels cost no extra memory.
         values, labelsArr = np.unique(labelsArr, return_inverse=True)
         nLabels = values.size
@@ -50,5 +52,5 @@ class LabelsToMeanHue(Algorithm):
         self.output.setDoubleArray(out.reshape(-1))
 
     @staticmethod
-    def invoke(labelImage: Image, original: Image) -> Image:
+    def invoke(labelImage: AnyImage, original: AnyImage) -> AnyImage:
         return LabelsToMeanHue().preprocess(labelImage, original)

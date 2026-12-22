@@ -6,6 +6,7 @@ from pathlib import Path
 
 import numpy as np
 
+from ..._typing import UNSET
 from ...Algorithm import Algorithm
 from ...BooleanImage import BooleanImage
 from ...ByteImage import ByteImage
@@ -32,8 +33,8 @@ class SaveImage(Algorithm):
 
     def __init__(self):
         super().__init__()
-        self.input: Image | None = None
-        self.path: str | None = None
+        self.input: Image = UNSET
+        self.path: str = UNSET
         self.outputFields = ""
         self.inputFields = "input, path"
 
@@ -65,5 +66,5 @@ class SaveImage(Algorithm):
         PILImage.fromarray(array).save(self.path)
 
     @staticmethod
-    def invoke(image: Image, path: str) -> None:
+    def invoke(image: Image | np.ndarray, path: str) -> None:
         SaveImage().preprocess(image, path)

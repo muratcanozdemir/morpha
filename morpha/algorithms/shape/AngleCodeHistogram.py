@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import math
 
+import numpy as np
+from ..._typing import UNSET
 from ..._numerics import Point
 from ..._validate import requireAtLeast
 from ...Algorithm import Algorithm
@@ -16,10 +18,10 @@ from ._util import boundary
 class AngleCodeHistogram(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: list[float] | None = None
-        self.input: Image | None = None
-        self.bins: int | None = None
-        self.fractionOfPerimeter: float | None = None
+        self.output: list[float] = UNSET
+        self.input: Image = UNSET
+        self.bins: int = UNSET
+        self.fractionOfPerimeter: float = UNSET
         self.inputFields = "input, bins, fractionOfPerimeter"
         self.outputFields = "output"
 
@@ -40,9 +42,9 @@ class AngleCodeHistogram(Algorithm):
                 raise GlobalException("The contour is too short to measure angles on")
             angle = Tools.getAngleABC(a, b, c)
             # Equal bins over [-180, 180] degrees, the last one closed.
-            self.output[min((angle + 180) * self.bins // 360, self.bins - 1)] += 1.0
+            self.output[int(min((angle + 180) * self.bins // 360, self.bins - 1))] += 1.0
         self.output = [v / max(len(keys), 1) for v in self.output]
 
     @staticmethod
-    def invoke(img: Image, bins: int, fractionOfPerimeter: float) -> list[float]:
+    def invoke(img: Image | np.ndarray, bins: int, fractionOfPerimeter: float) -> list[float]:
         return AngleCodeHistogram().preprocess(img, bins, fractionOfPerimeter)

@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._typing import AnyImage
+from ..._typing import UNSET
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -12,10 +14,10 @@ from ...Image import Image
 class HysteresisThreshold(Algorithm):
     def __init__(self):
         super().__init__()
-        self.output: Image | None = None
-        self.input: Image | None = None
-        self.lowThreshold: float | None = None
-        self.highThreshold: float | None = None
+        self.output: Image = UNSET
+        self.input: Image = UNSET
+        self.lowThreshold: float = UNSET
+        self.highThreshold: float = UNSET
         self.inputFields = "input,lowThreshold,highThreshold"
         self.outputFields = "output"
 
@@ -45,5 +47,5 @@ class HysteresisThreshold(Algorithm):
         self.output.setDoubleArray(result.reshape(-1))
 
     @staticmethod
-    def invoke(image: Image, lowThreshold: float, highThreshold: float) -> Image:
+    def invoke(image: AnyImage, lowThreshold: float, highThreshold: float) -> AnyImage:
         return HysteresisThreshold().preprocess(image, lowThreshold, highThreshold)

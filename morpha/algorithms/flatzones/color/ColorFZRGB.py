@@ -4,6 +4,8 @@ from 1 in column-major order of first appearance.
 
 from __future__ import annotations
 
+from ...._typing import AnyImage
+from ...._typing import UNSET
 from ....Algorithm import Algorithm
 from ....GlobalException import GlobalException
 from ....Image import Image
@@ -15,8 +17,8 @@ class ColorFZRGB(Algorithm):
     def __init__(self):
         super().__init__()
         self.connectivity = 8
-        self.input: Image | None = None
-        self.output: IntegerImage | None = None
+        self.input: Image = UNSET
+        self.output: IntegerImage = UNSET
         self.inputFields = "input"
         self.outputFields = "output"
 
@@ -26,7 +28,7 @@ class ColorFZRGB(Algorithm):
         self.output = exact_zones(self.input, self.connectivity)
 
     @staticmethod
-    def invoke(img: Image, connectivity: int = 8) -> Image:
+    def invoke(img: AnyImage, connectivity: int = 8) -> AnyImage:
         algorithm = ColorFZRGB()
         algorithm.connectivity = connectivity
         return algorithm.preprocess(img)

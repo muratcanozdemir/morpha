@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from ..._typing import UNSET
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -11,8 +12,8 @@ from ...IntegerImage import IntegerImage
 class Seg2Image(Algorithm):
     def __init__(self):
         super().__init__()
-        self.path: str | None = None
-        self.output: Image | None = None
+        self.path: str = UNSET
+        self.output: Image = UNSET
         self.inputFields = "path"
         self.outputFields = "output"
 

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from ....._typing import AnyImage
+from ....._typing import UNSET
 from .....Algorithm import Algorithm
 from .....Image import Image
 from .....util.se import FlatSE
@@ -11,10 +13,10 @@ from .BGeodesicErosion import BGeodesicErosion
 class BReconstructionByErosion(Algorithm):
     def __init__(self):
         super().__init__()
-        self.marker: Image | None = None
-        self.mask: Image | None = None
-        self.se: FlatSE | None = None
-        self.output: Image | None = None
+        self.marker: Image = UNSET
+        self.mask: Image = UNSET
+        self.se: FlatSE = UNSET
+        self.output: Image = UNSET
         self.inputFields = "marker,se,mask"
         self.outputFields = "output"
 
@@ -32,5 +34,5 @@ class BReconstructionByErosion(Algorithm):
                 break
 
     @staticmethod
-    def invoke(marker: Image, se: FlatSE, mask: Image) -> Image:
+    def invoke(marker: AnyImage, se: FlatSE, mask: AnyImage) -> AnyImage:
         return BReconstructionByErosion().preprocess(marker, se, mask)

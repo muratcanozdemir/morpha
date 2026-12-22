@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from ....._typing import AnyImage
+from ....._typing import UNSET
 from ..... import _accel
 from ....._validate import grayLevels, requireNoNaN
 from .....Algorithm import Algorithm
@@ -39,9 +41,9 @@ class GAreaOpening(Algorithm):
     def __init__(self):
         super().__init__()
         self.levels = 256
-        self.input: Image | None = None
-        self.area: int | None = None
-        self.output: Image | None = None
+        self.input: Image = UNSET
+        self.area: int = UNSET
+        self.output: Image = UNSET
         self.inputFields = "input, area"
         self.outputFields = "output"
 
@@ -69,6 +71,7 @@ class GAreaOpening(Algorithm):
 
     def _channelNative(self, values: np.ndarray, xdim: int, ydim: int, area: int) -> np.ndarray:
         """The loop over thresholds in Rust (``src/area.rs``)."""
+        assert _accel.native is not None
         counts = (values + 1).astype("<u2")  # the number of thresholds each pixel reaches
         result = _accel.native.gray_area_opening(
             counts.tobytes(), xdim, ydim, _accel.clamp_i64(area)
@@ -76,7 +79,7 @@ class GAreaOpening(Algorithm):
         return np.frombuffer(result, dtype=np.uint8)
 
     @staticmethod
-    def invoke(image: Image, area: int, levels: int = 256) -> Image:
+    def invoke(image: AnyImage, area: int, levels: int = 256) -> AnyImage:
         algorithm = GAreaOpening()
         algorithm.levels = levels
         return algorithm.preprocess(image, area)

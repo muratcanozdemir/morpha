@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from ...._typing import AnyImage
+from ...._typing import UNSET
 from ....Algorithm import Algorithm
 from ....DoubleImage import DoubleImage
 from ....GlobalException import GlobalException
@@ -22,8 +24,8 @@ class SignedEuclideanDistanceTransform(Algorithm):
 
     def __init__(self):
         super().__init__()
-        self.output: Image | None = None
-        self.input: Image | None = None
+        self.output: Image = UNSET
+        self.input: Image = UNSET
         self.inputFields = "input"
         self.outputFields = "output"
 
@@ -42,5 +44,5 @@ class SignedEuclideanDistanceTransform(Algorithm):
         self.output.setDoubleArray(out.reshape(-1))
 
     @staticmethod
-    def invoke(image: Image) -> Image:
+    def invoke(image: AnyImage) -> AnyImage:
         return SignedEuclideanDistanceTransform().preprocess(image)
