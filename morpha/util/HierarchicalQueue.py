@@ -1,7 +1,6 @@
-"""An array of FIFO queues indexed by priority level, used by the watershed and
-max-tree algorithms. Allocates every level up front, so ``size`` must cover
-the full value range; :class:`~morpha.util.HugeHierarchicalQueue.HugeHierarchicalQueue`
-is the sparse alternative for wide ranges.
+"""An array of FIFO queues indexed by priority level, used by
+``MaxTree``. Allocates every level up front, so ``size`` must cover
+the full value range.
 """
 
 from __future__ import annotations

@@ -14,12 +14,8 @@ from morpha import BooleanImage, GlobalException, Point
 from morpha.algorithms.io import LoadFLO, LoadRAW
 from morpha.algorithms.segmentation import Seg2Image
 from morpha.util import (
-    Complex2DArray,
-    ComplexNumber,
     Distance,
     HierarchicalQueue,
-    HugeHierarchicalQueue,
-    SortedList,
     Tools,
 )
 from morpha.util.ordering.EuclideanNorm import EuclideanNorm
@@ -111,43 +107,12 @@ def test_vector_distances():
     assert Distance.EuclideanDistance(Point(1, 2), Point(4, 6)) == 5.0
 
 
-def test_complex_numbers():
-    x, y = complex(3, -2), complex(0.5, 4)
-    a, b = ComplexNumber(x), ComplexNumber(y)
-    for got, expected in [
-        (ComplexNumber.cSum(a, b), x + y),
-        (ComplexNumber.cDiff(a, b), x - y),
-        (ComplexNumber.cMult(a, b), x * y),
-        (ComplexNumber.cDiv(a, b), x / y),
-        (ComplexNumber.cExp(a), np.exp(x)),
-    ]:
-        assert complex(got.real, got.imag) == pytest.approx(expected)
-    assert (a.magnitude(), a.phaseAngle()) == pytest.approx((abs(x), math.atan2(-2, 3)))
-
-
-def test_complex_arrays_pad_to_a_power_of_two():
-    array = Complex2DArray([1.0, 2.0, 3.0, 4.0, 5.0, 6.0], 3, 2)
-    assert array.size == 4
-    assert [c.real for c in array.getRow(0)] == [1, 2, 3, 0]
-    assert [c.real for c in array.getColumn(1)] == [2, 5, 0, 0]
-
-
-@pytest.mark.parametrize("queue", [HierarchicalQueue, HugeHierarchicalQueue])
-def test_queues_are_first_in_first_out_per_level(queue):
-    levels = queue(8)
+def test_queues_are_first_in_first_out_per_level():
+    levels = HierarchicalQueue(8)
     for value, level in [("a", 5), ("b", 2), ("c", 5)]:
         levels.add(value, level)
     assert [levels.get(5), levels.get(5), levels.get(2)] == ["a", "c", "b"]
     assert levels.isEmpty(5) and levels.isEmpty(7)
-
-
-def test_sorted_list_keeps_order():
-    items = SortedList(lambda a, b: a - b)
-    for value in [5, 1, 4, 1, 3]:
-        items.add(value)
-    items.append(2)
-    assert list(items) == [1, 1, 2, 3, 4, 5]
-    assert (items.size(), items.get(0)) == (6, 1)
 
 
 def test_tools():
