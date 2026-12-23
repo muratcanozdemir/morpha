@@ -19,7 +19,8 @@ def _steps(radius: int) -> list[FlatSE]:
 
 
 def _apply(image: Image, radius: int, first, second) -> Image:
-    steps = _steps(radius)
+    # A disc this large covers the image from every pixel, so a larger one gives the same result.
+    steps = _steps(min(radius, 2 * (image.getXDim() + image.getYDim())))
     for se in steps:
         image = first.invoke(image, se)
     for se in reversed(steps):

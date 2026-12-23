@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import numpy as np
 from ..._typing import UNSET
+from ..._validate import requireByteRange
 from ...Algorithm import Algorithm
+from ...ByteImage import ByteImage
 from ...GlobalException import GlobalException
 from ...Image import Image
 from ...util.se.FlatSE import FlatSE
@@ -30,9 +32,10 @@ class MultiResolutionHistogram(Algorithm):
             raise GlobalException("Only grayscale images are supported")
 
         self.output = [0.0] * (2 * SCALES * BINS)
-        tmp = self.input.newInstance(True)
-        for i in range(tmp.getSize()):
-            tmp.setByte(i, tmp.getByte(i) // 8)
+        requireByteRange(self.input)
+        # A ByteImage whatever the input: a BooleanImage could not hold the reduced levels.
+        tmp = ByteImage(self.input.getXDim(), self.input.getYDim(), 1)
+        tmp.setByteArray(self.input.getByteArray() // 8)
 
         for i in range(1, SCALES + 1):
             se = FlatSE.circle((i - 1) * 2 + 1)

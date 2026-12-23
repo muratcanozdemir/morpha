@@ -24,6 +24,10 @@ class GMedianMinimum(Algorithm):
         self.cdim = 0
 
     def execute(self) -> None:
+        if not self.se.getCoords():
+            # No neighbourhood, so no pixel has a median above it.
+            self.output = self.input.newInstance(True)
+            return
         self.output = self.input.newInstance(False)
 
         self.xdim = self.output.getXDim()

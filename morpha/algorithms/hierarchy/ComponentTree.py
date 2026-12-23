@@ -47,6 +47,8 @@ class ComponentTree:
 
     def members(self, node: int) -> np.ndarray:
         """Boolean ``(height, width)`` mask of the pixels of ``node``."""
+        if not 0 <= node < self.size:
+            raise GlobalException(f"node must be from 0 to {self.size - 1}, got {node}")
         inside = np.zeros(self.size, dtype=bool)
         inside[node] = True
         parent = self.parent.tolist()
