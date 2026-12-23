@@ -5,6 +5,7 @@ from __future__ import annotations
 import numpy as np
 from ..._typing import UNSET
 from ...Algorithm import Algorithm
+from ...GlobalException import GlobalException
 from ...Image import Image
 from ._util import labelFlatZones
 
@@ -19,6 +20,8 @@ class OSR(Algorithm):
         self.outputFields = "osr"
 
     def execute(self) -> None:
+        if not self.map.hasSameDimensionsAs(self.reference):
+            raise GlobalException("The arguments must have the same dimensions")
         zones = int(labelFlatZones(self.map).max()) + 1
         reference = int(labelFlatZones(self.reference).max()) + 1
         self.osr = zones / reference

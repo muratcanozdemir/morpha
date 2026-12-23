@@ -82,9 +82,10 @@ class Algorithm(ABC):
 
     def __init_subclass__(cls, **kwargs):
         super().__init_subclass__(**kwargs)
-        invoke = cls.__dict__.get("invoke")
-        if isinstance(invoke, staticmethod):
-            setattr(cls, "invoke", staticmethod(_acceptingArrays(invoke.__func__)))
+        for name in ("invoke", "invokeAll"):
+            method = cls.__dict__.get(name)
+            if isinstance(method, staticmethod):
+                setattr(cls, name, staticmethod(_acceptingArrays(method.__func__)))
 
     def __init__(self):
         self.inputFields = ""

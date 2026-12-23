@@ -79,6 +79,8 @@ class NonFlatSE(DoubleImage):
 
     @staticmethod
     def Gaussian(radius: int) -> "NonFlatSE":
+        if radius < 1:
+            radius = 1
         r = radius * 2 + 1
 
         dimg = DoubleImage(r, r, 1)

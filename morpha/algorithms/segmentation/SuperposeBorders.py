@@ -43,6 +43,8 @@ class SuperposeBorders(Algorithm):
             raise GlobalException(
                 "Color dimensions do not correspond to the original image's channel number."
             )
+        if not all(0 <= value <= 255 for value in self.color):
+            raise GlobalException("Color values must be from 0 to 255")
         # labelImage is single-channel (a label map); getIntArray reshaped to
         # (yDim, xDim) matches getXYInt elementwise.
         labels = labelled.getIntArray().reshape(yDim, xDim)

@@ -54,7 +54,7 @@ class PCA(Algorithm):
         return PCA().preprocess(input)
 
     @staticmethod
-    def invokeAll(input: Image) -> list:
+    def invokeAll(input: AnyImage) -> list:
         return PCA().preprocessAll(input)
 
     @staticmethod
