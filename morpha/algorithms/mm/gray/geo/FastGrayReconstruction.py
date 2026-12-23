@@ -10,8 +10,11 @@ from __future__ import annotations
 
 from collections import deque
 
+import numpy as np
+
 from ....._typing import AnyImage
 from ....._typing import UNSET
+from ..... import _accel
 from ....._validate import requireNoNaN, requireSameDimensions
 from ....._numerics import Point
 from .....Algorithm import Algorithm
@@ -56,6 +59,8 @@ class FastGrayReconstruction(Algorithm):
         self.ydim = self.marker.getYDim()
         self.cdim = self.marker.getCDim()
 
+        if self._executeNative():
+            return
         for c in range(self.cdim):
             f: deque[Point] = deque()
 
@@ -94,6 +99,32 @@ class FastGrayReconstruction(Algorithm):
                 self._checkNeighbours(
                     p.x, p.y, c, f, self.output.getXYCDouble(p.x, p.y, c), self.inverse
                 )
+
+    def _executeNative(self) -> bool:
+        """The same scans and queue in Rust (``src/reconstruct.rs``).
+
+        It works on doubles, so only where the output holds every value of the mask; with
+        another image type each pixel is rounded as it is written, which the Python does.
+        """
+        native = _accel.native
+        if native is None or type(self.output) is not type(self.mask):
+            return False
+        shape = (-1, self.cdim)
+        marker = self.marker.getDoubleArray().astype("<f8").reshape(shape)
+        mask = self.mask.getDoubleArray().astype("<f8").reshape(shape)
+        out = np.empty_like(marker)
+        for c in range(self.cdim):
+            raw = native.gray_reconstruction(
+                marker[:, c].tobytes(),
+                mask[:, c].tobytes(),
+                self.xdim,
+                self.ydim,
+                self.connectivity,
+                bool(self.inverse),
+            )
+            out[:, c] = np.frombuffer(raw, dtype="<f8")
+        self.output.setDoubleArray(out.reshape(-1))
+        return True
 
     # ------------------------------------------------------------------
     def _minForward(self, x: int, y: int, c: int) -> float:

@@ -19,9 +19,11 @@ use pyo3::types::PyBytes;
 mod amoeba;
 mod area;
 mod cm;
+mod components;
 mod detmath;
 mod meanshift;
 mod path;
+mod reconstruct;
 mod vector;
 mod watershed;
 
@@ -121,6 +123,66 @@ fn amoeba_masks<'py>(
 fn area_of(xdim: usize, ydim: usize) -> PyResult<usize> {
     xdim.checked_mul(ydim)
         .ok_or_else(|| PyValueError::new_err("image too large"))
+}
+
+fn read_values<const N: usize, T>(
+    name: &str,
+    bytes: &[u8],
+    n: usize,
+    from: fn([u8; N]) -> T,
+) -> PyResult<Vec<T>> {
+    check_len(name, bytes.len() / N, n)?;
+    Ok(bytes.as_chunks::<N>().0[..n]
+        .iter()
+        .map(|c| from(*c))
+        .collect())
+}
+
+/// `FastGrayReconstruction` of one channel.
+///
+/// `marker`, `mask`: `xdim * ydim` little-endian `f64`s without NaN. Returns
+/// as many.
+#[pyfunction]
+fn gray_reconstruction<'py>(
+    py: Python<'py>,
+    marker: &[u8],
+    mask: &[u8],
+    xdim: usize,
+    ydim: usize,
+    connectivity: u8,
+    inverse: bool,
+) -> PyResult<Bound<'py, PyBytes>> {
+    let n = area_of(xdim, ydim)?;
+    let marker = read_values("marker", marker, n, f64::from_le_bytes)?;
+    let mask = read_values("mask", mask, n, f64::from_le_bytes)?;
+    let out =
+        py.detach(|| reconstruct::reconstruct(&marker, &mask, xdim, ydim, connectivity, inverse));
+    let bytes: Vec<u8> = out.iter().flat_map(|v| v.to_le_bytes()).collect();
+    Ok(PyBytes::new(py, &bytes))
+}
+
+/// Connected components, see `components::components`.
+///
+/// `values`: `xdim * ydim` little-endian `i64`s. Returns the pixel indices and
+/// the component sizes, both as little-endian `u64`s.
+#[pyfunction]
+fn connected_components<'py>(
+    py: Python<'py>,
+    values: &[u8],
+    xdim: usize,
+    ydim: usize,
+    offsets: Vec<(i64, i64)>,
+    background: Option<i64>,
+) -> PyResult<(Bound<'py, PyBytes>, Bound<'py, PyBytes>)> {
+    let n = area_of(xdim, ydim)?;
+    let values = read_values("values", values, n, i64::from_le_bytes)?;
+    let (order, sizes) =
+        py.detach(|| components::components(&values, xdim, ydim, &offsets, background));
+    let bytes = |v: Vec<u64>| -> Vec<u8> { v.iter().flat_map(|x| x.to_le_bytes()).collect() };
+    Ok((
+        PyBytes::new(py, &bytes(order)),
+        PyBytes::new(py, &bytes(sizes)),
+    ))
 }
 
 /// `GAreaOpening` of one channel.
@@ -242,6 +304,8 @@ fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(watershed_channel, m)?)?;
     m.add_function(wrap_pyfunction!(vector_extremum, m)?)?;
     m.add_function(wrap_pyfunction!(mean_shift_modes, m)?)?;
+    m.add_function(wrap_pyfunction!(gray_reconstruction, m)?)?;
+    m.add_function(wrap_pyfunction!(connected_components, m)?)?;
     detmath::register(m)?;
     Ok(())
 }

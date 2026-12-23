@@ -23,9 +23,11 @@ from morpha.algorithms.mm.binary.attribute import BAreaClosing, BAreaOpening
 from morpha.algorithms.mm.binary.path import BPathOpening
 from morpha.algorithms.mm.gray.adaptive import ComputeSEs
 from morpha.algorithms.mm.gray.connected import GAreaClosing, GAreaOpening
+from morpha.algorithms.mm.gray.geo import FastGrayReconstruction
 from morpha.algorithms.mm.gray.path import GPathOpening
 from morpha.algorithms.mm.multi import MDilation, MErosion
 from morpha.algorithms.segmentation import MeanShift, Watershed
+from morpha.algorithms.shape import ConnectedComponents, GrayConnectedComponents
 from morpha.algorithms.segmentation.MeanShift import _luv, _modes
 from morpha.util.ordering import EuclideanNorm, Lexico, ReverseLexico
 from morpha.util.se.FlatSE import FlatSE
@@ -257,3 +259,48 @@ def test_mean_shift(monkeypatch, spatial, band):
         a, b = run_both(monkeypatch, lambda: _modes(colors, xdim, ydim, spatial, band))
         for native, pure in zip(a, b):
             assert native.tobytes() == pure.tobytes()
+
+
+@pytest.mark.parametrize("cls", TYPES)
+@pytest.mark.parametrize("inverse", [False, True])
+@pytest.mark.parametrize("connectivity", [4, 8])
+@pytest.mark.parametrize("shape", [(1, 1, 1), (1, 9, 1), (9, 1, 1), (23, 17, 1), (8, 7, 3)])
+def test_gray_reconstruction(monkeypatch, cls, inverse, connectivity, shape):
+    rng = np.random.default_rng([11, inverse, connectivity, *shape])
+    # Markers both below and above the mask, and masks with plateaus.
+    marker = make(cls, *shape, rng)
+    mask = make(cls, *shape, rng, density=0.8)
+    native, pure = run_both(
+        monkeypatch,
+        lambda: FastGrayReconstruction.invoke(marker, mask, connectivity, inverse),
+    )
+    assert_same_image(native, pure)
+
+
+@pytest.mark.parametrize("connectivity", [4, 8])
+@pytest.mark.parametrize("shape", [(1, 1), (1, 9), (9, 1), (23, 17), (40, 40)])
+@pytest.mark.parametrize("cls", TYPES)
+def test_connected_components(monkeypatch, cls, connectivity, shape):
+    rng = np.random.default_rng([12, connectivity, *shape])
+    image = make(cls, *shape, 1, rng, density=0.6)
+    native, pure = run_both(monkeypatch, lambda: ConnectedComponents.invoke(image, connectivity))
+    assert native == pure  # the same components, with their pixels in the same order
+    zones = gray(*shape, rng, levels=3)
+    native, pure = run_both(
+        monkeypatch, lambda: GrayConnectedComponents.invoke(zones, connectivity)
+    )
+    assert native == pure
+
+
+@pytest.mark.parametrize("inverse", [False, True])
+def test_gray_reconstruction_ties_and_mixed_types(monkeypatch, inverse):
+    rng = np.random.default_rng([13, inverse])
+    values = np.array([-np.inf, -0.0, 0.0, 0.5, 1.5, np.inf])
+    marker, mask = DoubleImage(19, 13, 1), DoubleImage(19, 13, 1)
+    marker.setDoubleArray(rng.choice(values, 19 * 13))
+    mask.setDoubleArray(rng.choice(values, 19 * 13))
+    for first, second in [(marker, mask), (gray(19, 13, rng), mask)]:
+        native, pure = run_both(
+            monkeypatch, lambda: FastGrayReconstruction.invoke(first, second, 8, inverse)
+        )
+        assert_same_image(native, pure)

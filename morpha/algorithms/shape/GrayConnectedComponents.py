@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import numpy as np
 from ..._typing import UNSET
+from ... import _accel
 from ..._validate import neighbourhood
 from ..._numerics import Point
 from ...Algorithm import Algorithm
 from ...BooleanImage import BooleanImage
 from ...GlobalException import GlobalException
 from ...Image import Image
+from ._components import componentsNative
 
 
 class GrayConnectedComponents(Algorithm):
@@ -34,6 +36,20 @@ class GrayConnectedComponents(Algorithm):
             raise GlobalException("Only single-channel images are supported")
         self.xdim = self.input.getXDim()
         self.ydim = self.input.getYDim()
+
+        if _accel.native is not None:
+            native = componentsNative(
+                np.array(
+                    [self.input.getXYInt(x, y) for y in range(self.ydim) for x in range(self.xdim)]
+                ),
+                self.xdim,
+                self.ydim,
+                neighbourhood(self.connectivity),
+                None,
+            )
+            assert native is not None
+            self.output = native
+            return
 
         self.output = []
 
