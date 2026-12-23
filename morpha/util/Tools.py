@@ -208,7 +208,7 @@ class Tools:
 
     # ------------------------------------------------------------------
     @staticmethod
-    def getAngleABC(a, b, c) -> float:
+    def getAngleABC(a, b, c) -> int:
         ab = Point(b.x - a.x, b.y - a.y)
         cb = Point(b.x - c.x, b.y - c.y)
 

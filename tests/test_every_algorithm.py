@@ -14,7 +14,7 @@ import numpy as np
 import pytest
 
 import morpha.algorithms
-from morpha import ByteImage, DoubleImage, GlobalException, IntegerImage, Point
+from morpha import BooleanImage, ByteImage, DoubleImage, GlobalException, IntegerImage, Point
 from morpha.algorithms.mm.gray.connected.attribute.Area import Area
 from morpha.algorithms.mm.multi.connected.attribute.MultiArea import MultiArea
 from morpha.Image import Image
@@ -80,6 +80,40 @@ def infinite(cdim: int, seed: int) -> DoubleImage:
     return image
 
 
+def boolean(seed: int) -> BooleanImage:
+    image = BooleanImage(13, 11, 1)
+    image.setBooleanArray(np.random.default_rng(seed).random(11 * 13) < 0.5)
+    return image
+
+
+def doubles(cdim: int, seed: int, values) -> DoubleImage:
+    image = DoubleImage(13, 11, cdim)
+    image.setDoubleArray(values(np.random.default_rng(seed), 11 * 13 * cdim))
+    return image
+
+
+def with_nan(rng: np.random.Generator, size: int) -> np.ndarray:
+    values = rng.random(size)
+    values[::5] = np.nan
+    return values
+
+
+def outside_unit_range(rng: np.random.Generator, size: int) -> np.ndarray:
+    return rng.random(size) * 20 - 10
+
+
+def huge(rng: np.random.Generator, size: int) -> np.ndarray:
+    return rng.choice([1e308, -1e308, 0.0, 1e-320], size)
+
+
+def extremes(seed: int) -> IntegerImage:
+    info = np.iinfo(np.int32)
+    image = IntegerImage(13, 11, 1)
+    values = np.random.default_rng(seed).choice([info.min, info.max, 0, -1, 5], 11 * 13)
+    image.setIntArray(values)
+    return image
+
+
 INPUTS = {
     "byte": lambda seed: noise(ByteImage, 1, seed=seed),
     "colour": lambda seed: noise(ByteImage, 3, seed=seed),
@@ -91,6 +125,14 @@ INPUTS = {
     "zero": lambda seed: ByteImage(13, 11, 1),
     "infinite": lambda seed: infinite(1, seed),
     "infinite colour": lambda seed: infinite(3, seed),
+    "boolean": boolean,
+    "extreme integers": extremes,
+    "nan": lambda seed: doubles(1, seed, with_nan),
+    "nan colour": lambda seed: doubles(3, seed, with_nan),
+    "outside [0, 1]": lambda seed: doubles(1, seed, outside_unit_range),
+    "huge": lambda seed: doubles(1, seed, huge),
+    "two channels": lambda seed: noise(ByteImage, 2, seed=seed),
+    "column": lambda seed: noise(ByteImage, 1, (7, 1), seed),
 }
 
 VALUES = {
@@ -277,6 +319,35 @@ def test_result_has_the_annotated_type(algorithm):
                 assert {type(v).__name__ for v in result} <= {annotated[5:-1]}
         elif annotated.endswith("Image"):
             assert isinstance(result, Image)
+
+
+def parameters(kind: str) -> list:
+    """``(algorithm, position, name)`` for every argument annotated ``kind``."""
+    return [
+        pytest.param(name, i, p.name, id=f"{name}-{p.name}")
+        for name, cls in ALGORITHMS.items()
+        for i, p in enumerate(inspect.signature(cls.invoke).parameters.values())
+        if str(p.annotation) == kind
+    ]
+
+
+@pytest.mark.parametrize("algorithm, position, name", parameters("float"))
+def test_nan_arguments_are_rejected(algorithm, position, name):
+    args = arguments(algorithm, INPUTS["byte"])
+    for nan in (float("nan"), np.float32("nan")):
+        args[position] = nan
+        with pytest.raises(GlobalException, match=f"{name} must not be NaN"):
+            ALGORITHMS[algorithm].invoke(*args)
+
+
+@pytest.mark.parametrize("value", [-1e308, -1.0, 0.0, 1e308, np.inf, -np.inf])
+@pytest.mark.parametrize("algorithm, position, name", parameters("float"))
+def test_extreme_arguments(algorithm, position, name, value):
+    args = arguments(algorithm, INPUTS["blob"])
+    args[position] = value
+    if algorithm == "geometric.Resample" and value == 1e308:
+        pytest.skip("asks for billions of pixels, which some machines can allocate")
+    assert run(algorithm, args) is not None
 
 
 def test_every_module_is_covered():

@@ -402,3 +402,46 @@ def test_a_size_too_large_to_hold_raises_memory_error():
     """The native kernel must report this, not abort the interpreter."""
     with pytest.raises(MemoryError):
         ComputeSEs.invoke(np.zeros((11, 13), np.uint8), 100_000_000)
+
+
+@pytest.mark.parametrize(
+    "path, arguments, name",
+    [
+        ("statistical.Moment", (-1, 0), "momentX"),
+        ("statistical.CentralMoment", (0, -1), "momentY"),
+        ("statistical.Normalize", (0.5, -0.1), "sdev"),
+        ("shape.DominantPointsDetection", (-1.0,), "epsilon"),
+        ("shape.AngleCodeHistogram", (8, -0.5), "fractionOfPerimeter"),
+    ],
+)
+def test_negative_orders_and_tolerances_raise(path, arguments, name):
+    with pytest.raises(GlobalException, match=f"{name} must be at least"):
+        algorithm(path).invoke(GRAY, *arguments)
+
+
+def test_nan_inside_a_list_argument_is_rejected():
+    with pytest.raises(GlobalException, match="orientations must not be NaN"):
+        algorithm("linear.Gabor").invoke(GRAY, 4.0, [0.0, np.nan], 0.0, 0.5, 1.0, 5, 5)
+
+
+@pytest.mark.parametrize("turns", [1, -2, 10**12])
+def test_rotation_ignores_whole_turns(turns):
+    rotate = algorithm("geometric.Rotation").invoke
+    pixels = np.arange(30, dtype=np.uint8).reshape(5, 6)
+    assert np.array_equal(rotate(pixels, 360.0 * turns + 30.0, 1), rotate(pixels, 30.0, 1))
+
+
+def test_angle_code_histogram_takes_at_most_every_contour_point():
+    histogram = algorithm("shape.AngleCodeHistogram").invoke
+    pixels = np.zeros((9, 9), np.uint8)
+    pixels[2:7, 2:7] = 255
+    assert histogram(pixels, 8, 1e308) == histogram(pixels, 8, 1.0)
+
+
+@pytest.mark.parametrize("scale", [1e101, 1e200, 1e308])
+def test_orientations_do_not_depend_on_the_scale_of_huge_pixels(scale):
+    pixels = np.random.default_rng(0).choice([-1.0, 0.0, 1.0], (9, 9))
+    pixels[0, 0] = 1.0
+    np.testing.assert_allclose(
+        OrientationMap.invoke(pixels * scale, 3), OrientationMap.invoke(pixels, 3), atol=1e-12
+    )

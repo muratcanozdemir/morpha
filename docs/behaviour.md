@@ -2,7 +2,11 @@
 
 - `invoke` raises on invalid input (usually `GlobalException`); it never returns
   `None` to signal an error. That includes an image with no pixels or no
-  channels, and a length, step or count too small to mean anything.
+  channels, a NaN argument, a negative standard deviation, tolerance or moment
+  order, and a length, step or count too small to mean anything.
+- Some too-small sizes are raised to the smallest usable one with a warning
+  instead: the sides of the `FlatSE` shapes and of `MeanFilter` are odd and at
+  least 3. A negative area or path length filters nothing.
 - A `BooleanImage` pixel reads as `True` = 255, 1.0 or the largest integer, and
   `False` = 0, 0.0 or the smallest integer.
 - A double written to a `ByteImage` or an `IntegerImage` is rounded to the

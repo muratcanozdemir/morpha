@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._validate import requireAtLeast
 from ..._typing import UNSET
 from ..._numerics import det_pow_arr
 from ...Algorithm import Algorithm
@@ -43,6 +44,8 @@ class Moment(Algorithm):
         self.outputFields = "output"
 
     def execute(self) -> None:
+        requireAtLeast("momentX", self.momentX, 0)
+        requireAtLeast("momentY", self.momentY, 0)
         self.output = _momentAllChannels(self.input, self.momentX, self.momentY)
 
     @staticmethod

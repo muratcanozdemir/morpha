@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._validate import requireAtLeast
 from ..._typing import UNSET
 from ..._numerics import det_pow_arr
 from ...Algorithm import Algorithm
@@ -21,6 +22,8 @@ class CentralMoment(Algorithm):
         self.outputFields = "output"
 
     def execute(self) -> None:
+        requireAtLeast("momentX", self.momentX, 0)
+        requireAtLeast("momentY", self.momentY, 0)
         xdim, ydim, cdim = self.input.getXDim(), self.input.getYDim(), self.input.getCDim()
         pixels = self.input.getDoubleArray().reshape(ydim, xdim, cdim)
         x = np.arange(xdim, dtype=np.float64)
