@@ -1,3 +1,5 @@
+"""One geodesic dilation: the dilation by ``se``, intersected with the mask read as binary."""
+
 from __future__ import annotations
 
 from ....._typing import AnyImage

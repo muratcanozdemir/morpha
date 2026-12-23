@@ -1,3 +1,5 @@
+"""Fills holes: the background that no 4-connected path joins to the edge of the image."""
+
 from __future__ import annotations
 
 import numpy as np

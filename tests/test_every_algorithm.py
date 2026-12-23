@@ -71,6 +71,15 @@ def blob() -> ByteImage:
     return image
 
 
+def infinite(cdim: int, seed: int) -> DoubleImage:
+    values = np.random.default_rng(seed).random(11 * 13 * cdim)
+    values[::5] = np.inf
+    values[2::7] = -np.inf
+    image = DoubleImage(13, 11, cdim)
+    image.setDoubleArray(values)
+    return image
+
+
 INPUTS = {
     "byte": lambda seed: noise(ByteImage, 1, seed=seed),
     "colour": lambda seed: noise(ByteImage, 3, seed=seed),
@@ -80,6 +89,8 @@ INPUTS = {
     "dot": lambda seed: noise(ByteImage, 1, (1, 1), seed),
     "line": lambda seed: noise(ByteImage, 1, (1, 7), seed),
     "zero": lambda seed: ByteImage(13, 11, 1),
+    "infinite": lambda seed: infinite(1, seed),
+    "infinite colour": lambda seed: infinite(3, seed),
 }
 
 VALUES = {

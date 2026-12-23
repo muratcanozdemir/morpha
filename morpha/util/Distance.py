@@ -1,3 +1,7 @@
+"""Distances and similarities between two vectors, such as histograms or pixels. ``cosine`` and
+``innerProduct`` grow with likeness; the others shrink.
+"""
+
 from __future__ import annotations
 
 import math

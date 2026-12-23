@@ -1,3 +1,7 @@
+"""Binary area closing: sets every 8-connected background component of fewer than ``area`` pixels,
+filling small holes and gaps. Each channel is filtered on its own.
+"""
+
 from __future__ import annotations
 
 import numpy as np

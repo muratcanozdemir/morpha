@@ -1,4 +1,10 @@
-"""(alpha, omega)-connected components (Soille, 2008) of an RGB image; both limits apply to every channel."""
+"""(alpha, omega)-connected components (Soille, 2008) of an RGB image; both limits apply to every
+channel.
+
+References:
+
+- Soille (2008), https://doi.org/10.1109/TPAMI.2007.70817
+"""
 
 from __future__ import annotations
 

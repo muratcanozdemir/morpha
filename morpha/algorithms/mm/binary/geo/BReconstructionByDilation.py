@@ -1,3 +1,7 @@
+"""Binary reconstruction by dilation: repeats the geodesic dilation by ``se`` under the mask until
+nothing changes.
+"""
+
 from __future__ import annotations
 
 from ....._typing import AnyImage

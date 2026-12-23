@@ -21,14 +21,12 @@ class Threshold(Algorithm):
 
     def execute(self) -> None:
         self.output = BooleanImage(self.input, False)
-        # Tools.cmpr(pixel, threshold) >= 0 is equivalent to
-        # (pixel - threshold) >= -1e-8: within the epsilon band cmpr returns
-        # 0 (kept), above it returns 1 (kept), below it returns -1 (dropped).
-        # NaN pixels compare False either way (cmpr's else-branch returns -1
-        # for a NaN diff since both epsilon-band comparisons are False, and
-        # NumPy's `>=` on NaN is also False), so no extra NaN handling needed.
+        # At least the threshold, within 1e-8. The first test is for infinities, whose
+        # difference is NaN; NaN pixels fail both.
         pixels = self.input.getDoubleArray()
-        self.output.setBooleanArray((pixels - self.threshold) >= -1.0e-8)
+        with np.errstate(invalid="ignore"):
+            near = (pixels - self.threshold) >= -1.0e-8
+        self.output.setBooleanArray((pixels >= self.threshold) | near)
 
     @overload
     @staticmethod

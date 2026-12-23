@@ -1,3 +1,5 @@
+"""One geodesic erosion: the erosion by ``se``, united with the mask read as binary."""
+
 from __future__ import annotations
 
 from ....._typing import AnyImage

@@ -1,5 +1,9 @@
-"""(alpha, omega)-connected components (Soille, 2008) of a hue image in [0, 1], with the circular distance. ``omega`` bounds the
-largest distance between any two pixels of a component.
+"""(alpha, omega)-connected components (Soille, 2008) of a hue image in [0, 1], with the circular
+distance. ``omega`` bounds the largest distance between any two pixels of a component.
+
+References:
+
+- Soille (2008), https://doi.org/10.1109/TPAMI.2007.70817
 """
 
 from __future__ import annotations

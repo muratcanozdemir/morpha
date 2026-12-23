@@ -1,3 +1,7 @@
+"""Closing by reconstruction: a dilation by ``se``, then a reconstruction by erosion over the input,
+the dual of the opening by reconstruction.
+"""
+
 from __future__ import annotations
 
 from ....._typing import AnyImage

@@ -1,3 +1,7 @@
+"""Binary reconstruction by erosion: repeats the geodesic erosion by ``se`` over the mask until
+nothing changes.
+"""
+
 from __future__ import annotations
 
 from ....._typing import AnyImage

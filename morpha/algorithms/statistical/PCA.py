@@ -6,7 +6,7 @@ import numpy as np
 
 from ..._typing import AnyImage
 from ..._typing import UNSET
-from ..._validate import requireNoNaN
+from ..._validate import requireFinite
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
 from ...Image import Image
@@ -24,7 +24,7 @@ class PCA(Algorithm):
         self.outputFields = "output, eigenvectors, eigenvalues, mean"
 
     def execute(self) -> None:
-        requireNoNaN(self.input)
+        requireFinite(self.input)
         cdim, xdim, ydim = self.input.getCDim(), self.input.getXDim(), self.input.getYDim()
         if cdim == 1:
             # The single component is the channel itself, uncentred.

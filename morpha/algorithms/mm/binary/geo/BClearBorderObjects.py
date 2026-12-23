@@ -1,3 +1,5 @@
+"""Removes the 8-connected foreground components that touch the edge of the image."""
+
 from __future__ import annotations
 
 import numpy as np

@@ -12,7 +12,7 @@
 //! little-endian integers), which numpy reads and writes without copies on
 //! the Python side.
 
-use pyo3::exceptions::PyValueError;
+use pyo3::exceptions::{PyMemoryError, PyValueError};
 use pyo3::prelude::*;
 use pyo3::types::PyBytes;
 
@@ -116,7 +116,9 @@ fn amoeba_masks<'py>(
         .iter()
         .map(|c| i64::from_le_bytes(*c))
         .collect();
-    let out = py.detach(|| amoeba::masks(&pix, xdim, ydim, size, weight));
+    let out = py
+        .detach(|| amoeba::masks(&pix, xdim, ydim, size, weight))
+        .map_err(|_| PyMemoryError::new_err("not enough memory for the structuring elements"))?;
     Ok(PyBytes::new(py, &out))
 }
 
