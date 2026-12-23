@@ -1,5 +1,35 @@
 # Changelog
 
+## [0.3.0](https://github.com/muratcanozdemir/morpha/compare/v0.2.0...v0.3.0) (2026-12-23)
+
+
+### ⚠ BREAKING CHANGES
+
+* morpha.algorithms.experimental is removed. Import AreaLimits from morpha.algorithms.mm.gray.connected, and use morpha.algorithms.mm.gray.GMedianMinimum in place of Weird.
+* `morpha.util` no longer has HugeHierarchicalQueue, SortedList, Complex2DArray or ComplexNumber. Use `heapq`, `bisect`, NumPy arrays and the built-in `complex` instead. HierarchicalQueue stays; MaxTree uses it.
+* `connexity` and `CONNEXITY4`/`CONNEXITY8` are now `connectivity` and `CONNECTIVITY4`/`CONNECTIVITY8`, and the reconstruction argument `flag` is now `inverse`. MOpeningByReconstructionClassic, MClosingByReconstructionClassic, the gray package's MultiSdev (use the multi package's), MaxTree.printTree and the unused or duplicate Tools functions are removed. Area filters raise on doubles outside [0, 1] instead of clipping.
+* MeanShift and ComputeSEs take new arguments, Canny thresholds and several outputs change, Speckle is renamed SaltAndPepper, and GrayFZ2, GrayConnectedComponents2, CircularWidthFactor2, CircularWidthFactor3, RegionalMomentsOfInertia2, HoughTransformLine2, SaliencyMapSlow and both MultiSdev2 attributes are removed.
+* AngularQFZ2, AngularQFZ5, AngularQFZ6, ColorQFZSoille, GrayQFZSoille, NormalizedWidthFactor and RotationInvariantGabor are removed, and Otsu raises on colour images.
+* ImageCentroid and Tools.centerOfGravity return a Point2D. The centroid-based shape features, ZernikeMoment and ZernikeMoments, and features built on circles give different numbers. ByteImage.getInt, setInt and IntegerImage.getByte, setByte use a different mapping. BFillHole returns the type of its input, and the gray reconstructions and levelings raise on NaN.
+
+### Features
+
+* type-check the package and move the experimental operators ([#26](https://github.com/muratcanozdemir/morpha/issues/26)) ([8f88b60](https://github.com/muratcanozdemir/morpha/commit/8f88b60b2cab2aa7383cd6d1fffec2fc3a3b63a2))
+
+
+### Bug Fixes
+
+* compare exact values, keep image types, and drop duplicate operators ([#24](https://github.com/muratcanozdemir/morpha/issues/24)) ([a3747e2](https://github.com/muratcanozdemir/morpha/commit/a3747e29437d53a0255e580143bf936a21630229))
+* correct sampling, thresholds and gradients, and compare with Python libraries ([#22](https://github.com/muratcanozdemir/morpha/issues/22)) ([41483d5](https://github.com/muratcanozdemir/morpha/commit/41483d5148eeeff25cfead5e4c7acaf197337a1c))
+* follow the cited papers, and compare with reference implementations ([#23](https://github.com/muratcanozdemir/morpha/issues/23)) ([66dcb84](https://github.com/muratcanozdemir/morpha/commit/66dcb8462fad3de70dc14c1393716b9f7e341920))
+* keep pixel values in reconstructions, extrema and leveling ([#20](https://github.com/muratcanozdemir/morpha/issues/20)) ([ce4cba8](https://github.com/muratcanozdemir/morpha/commit/ce4cba88fde7408e3886629f7f17b9f73b98ffbe))
+* remove utility classes that no algorithm uses ([#25](https://github.com/muratcanozdemir/morpha/issues/25)) ([161d8eb](https://github.com/muratcanozdemir/morpha/commit/161d8eba7269b64bf7967df4a1ef9bc733e8e862))
+
+
+### Performance Improvements
+
+* reconstruction and component labelling in Rust, Hough votes in blocks ([#27](https://github.com/muratcanozdemir/morpha/issues/27)) ([85cd554](https://github.com/muratcanozdemir/morpha/commit/85cd554ecc62b05f26a23f2825e823bb08622ce5))
+
 ## [0.2.0](https://github.com/muratcanozdemir/morpha/compare/v0.1.3...v0.2.0) (2026-12-20)
 
 
