@@ -36,6 +36,14 @@ fn check_len(name: &str, got: usize, want: usize) -> PyResult<()> {
     Ok(())
 }
 
+/// `data` as a Python `bytes`, raising `MemoryError` where `PyBytes::new` would panic.
+pub(crate) fn py_bytes<'py>(py: Python<'py>, data: &[u8]) -> PyResult<Bound<'py, PyBytes>> {
+    PyBytes::new_with(py, data.len(), |out| {
+        out.copy_from_slice(data);
+        Ok(())
+    })
+}
+
 /// Path-opening run lengths (`BPathOpening.path_run_lengths`).
 ///
 /// `mask`: `xdim * ydim` bytes, nonzero = foreground, index `x + xdim * y`.
@@ -55,7 +63,7 @@ fn path_run_lengths<'py>(
     let mask = &mask[..n];
     let out = py.detach(|| path::run_lengths(mask, xdim, ydim));
     let bytes: Vec<u8> = out.iter().flat_map(|v| v.to_le_bytes()).collect();
-    Ok(PyBytes::new(py, &bytes))
+    py_bytes(py, &bytes)
 }
 
 /// Pixels of the 8-connected foreground components smaller than `area`
@@ -78,7 +86,7 @@ fn small_components<'py>(
     check_len("mask", mask.len(), n)?;
     let mask = &mask[..n];
     let out = py.detach(|| area::small_components(mask, xdim, ydim, area));
-    Ok(PyBytes::new(py, &out))
+    py_bytes(py, &out)
 }
 
 /// Amoeba structuring-element masks (`ComputeSEs`).
@@ -119,7 +127,7 @@ fn amoeba_masks<'py>(
     let out = py
         .detach(|| amoeba::masks(&pix, xdim, ydim, size, weight))
         .map_err(|_| PyMemoryError::new_err("not enough memory for the structuring elements"))?;
-    Ok(PyBytes::new(py, &out))
+    py_bytes(py, &out)
 }
 
 fn area_of(xdim: usize, ydim: usize) -> PyResult<usize> {
@@ -160,7 +168,7 @@ fn gray_reconstruction<'py>(
     let out =
         py.detach(|| reconstruct::reconstruct(&marker, &mask, xdim, ydim, connectivity, inverse));
     let bytes: Vec<u8> = out.iter().flat_map(|v| v.to_le_bytes()).collect();
-    Ok(PyBytes::new(py, &bytes))
+    py_bytes(py, &bytes)
 }
 
 /// Connected components, see `components::components`.
@@ -181,10 +189,7 @@ fn connected_components<'py>(
     let (order, sizes) =
         py.detach(|| components::components(&values, xdim, ydim, &offsets, background));
     let bytes = |v: Vec<u64>| -> Vec<u8> { v.iter().flat_map(|x| x.to_le_bytes()).collect() };
-    Ok((
-        PyBytes::new(py, &bytes(order)),
-        PyBytes::new(py, &bytes(sizes)),
-    ))
+    Ok((py_bytes(py, &bytes(order))?, py_bytes(py, &bytes(sizes))?))
 }
 
 /// `GAreaOpening` of one channel.
@@ -208,7 +213,7 @@ fn gray_area_opening<'py>(
         .map(|c| u16::from_le_bytes(*c))
         .collect();
     let out = py.detach(|| area::gray_opening(&levels, xdim, ydim, area));
-    Ok(PyBytes::new(py, &out))
+    py_bytes(py, &out)
 }
 
 /// `Watershed` of one channel.
@@ -228,7 +233,7 @@ fn watershed_channel<'py>(
     let levels = &levels[..n];
     let out = py.detach(|| watershed::watershed(levels, xdim, ydim, connectivity));
     let bytes: Vec<u8> = out.iter().flat_map(|v| v.to_le_bytes()).collect();
-    Ok(PyBytes::new(py, &bytes))
+    py_bytes(py, &bytes)
 }
 
 /// Where each pixel's mean-shift climb ends (`MeanShift`).
@@ -257,8 +262,8 @@ fn mean_shift_modes<'py>(
     let (positions, modes) = py.detach(|| meanshift::modes(&colors, xdim, ydim, spatial, band));
     let bytes = |v: Vec<f64>| -> Vec<u8> { v.iter().flat_map(|x| x.to_le_bytes()).collect() };
     Ok((
-        PyBytes::new(py, &bytes(positions)),
-        PyBytes::new(py, &bytes(modes)),
+        py_bytes(py, &bytes(positions))?,
+        py_bytes(py, &bytes(modes))?,
     ))
 }
 
@@ -294,7 +299,7 @@ fn vector_extremum<'py>(
         .collect();
     let out = py.detach(|| vector::extremum(&pixels, (xdim, ydim, cdim), &offsets, order, maximum));
     let bytes: Vec<u8> = out.iter().flat_map(|v| v.to_le_bytes()).collect();
-    Ok(PyBytes::new(py, &bytes))
+    py_bytes(py, &bytes)
 }
 
 #[pymodule]

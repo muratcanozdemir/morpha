@@ -255,7 +255,8 @@ class FlatSE(BooleanImage):
         return se
 
     def getCoords(self):
-        """Set pixels as (dx, dy) offsets from the centre, centre first.
+        """Set pixels as (dx, dy) offsets from the centre, centre first. The centre may lie
+        outside the element, which only shifts the offsets.
 
         Cached after the first call. Callers must not mutate the returned Points.
         """
@@ -271,7 +272,9 @@ class FlatSE(BooleanImage):
         coords = cast("list[Point]", [None] * size)
 
         k = 0
-        if self.getXYBoolean(self.center.x, self.center.y):
+        cx, cy = self.center.x, self.center.y
+        # A flat index would wrap a centre outside the element onto another of its pixels.
+        if 0 <= cx < self.getXDim() and 0 <= cy < self.getYDim() and self.getXYBoolean(cx, cy):
             coords[k] = Point(0, 0)
             k += 1
         for x in range(self.getXDim()):

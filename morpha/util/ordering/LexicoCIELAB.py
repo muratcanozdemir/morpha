@@ -8,6 +8,7 @@ class LexicoCIELAB(AlgebraicOrdering):
     """Lightness first, then chroma magnitude, then a and b individually."""
 
     def compare(self, v1, v2) -> int:
+        self._requireChannels(v1, 3)
         tmp = Tools.cmpr(v1[0], v2[0])
         if tmp != 0:
             return tmp

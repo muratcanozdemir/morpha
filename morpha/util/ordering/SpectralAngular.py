@@ -18,6 +18,7 @@ class SpectralAngular(AlgebraicOrdering):
         self.ref = list(ref)
 
     def compare(self, v1, v2) -> int:
+        self._requireChannels(v1, len(self.ref))
         tmp = Tools.cmpr(self._angle(v1), self._angle(v2))
         return tmp if tmp != 0 else self.lex.compare(v1, v2)
 
