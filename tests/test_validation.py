@@ -15,6 +15,7 @@ from morpha import (
     Point,
     from_numpy,
 )
+from morpha.algorithms.arithmetic.Equal import Equal
 from morpha.algorithms.geometric import Crop, Resample, ToPolar
 from morpha.algorithms.histogram import Equalization, Histogram, Histogram2Image
 from morpha.algorithms.histogram.CustomHistogram import CustomHistogram
@@ -25,6 +26,9 @@ from morpha.algorithms.segmentation import LabelsToMeanValue, OtsuThreshold, Seg
 from morpha.algorithms.linear.Gabor import Gabor
 from morpha.algorithms.mm.gray.GLambdaLeveling import GLambdaLeveling
 from morpha.algorithms.mm.gray.geo.FastGrayReconstruction import FastGrayReconstruction
+from morpha.algorithms.mm.gray.GMedianImage import GMedianImage
+from morpha.algorithms.mm.gray.geo.GReconstructionByDilation import GReconstructionByDilation
+from morpha.algorithms.mm.gray.geo.GReconstructionByErosion import GReconstructionByErosion
 from morpha.algorithms.mm.multi.MLambdaLeveling import MLambdaLeveling
 from morpha.algorithms.mm.multi.geo.MFastReconstruction import MFastReconstruction
 from morpha.algorithms.plants.DominantPointsCharacterization import DominantPointsCharacterization
@@ -303,3 +307,68 @@ def test_leaf_angles_need_something_besides_the_stalk():
     img.setBooleanArray(line.ravel())
     with pytest.raises(GlobalException):
         Angles.invoke(img)
+
+
+def test_infinite_pixels_are_equal_to_themselves():
+    values = np.array([[0.5, np.inf, -np.inf]])
+    assert Equal.invoke(values, values.copy())
+    assert not Equal.invoke(values, -values)
+    assert not Equal.invoke(np.array([[np.nan]]), np.array([[np.nan]]))
+
+
+@pytest.mark.parametrize(
+    "invoke",
+    [
+        lambda img, mask: GReconstructionByDilation.invoke(img, FlatSE.square(3), mask),
+        lambda img, mask: GReconstructionByErosion.invoke(img, FlatSE.square(3), mask),
+        GMedianImage.invoke,
+    ],
+)
+def test_iterations_end_on_infinite_pixels(invoke):
+    img = np.zeros((5, 5))
+    img[2, 2] = np.inf
+    assert invoke(img, img.copy()).shape == img.shape
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "linear.Sobel",
+        "statistical.Mean",
+        "frequential.FFT",
+        "mm.gray.geo.GFillHole",
+        "mm.gray.connected.maxtree.MaxTree",
+        "flatzones.gray.GrayQFZ",
+    ],
+)
+def test_images_without_pixels_raise(path):
+    invoke = algorithm(path).invoke
+    arguments = (5,) if path.endswith("QFZ") else ()
+    with pytest.raises(GlobalException, match="no pixels"):
+        invoke(ByteImage(0, 0), *arguments)
+
+
+@pytest.mark.parametrize("ratio", [0.0, -1.0, float("nan"), float("inf")])
+def test_resample_needs_finite_positive_ratios(ratio):
+    for ratios in ((ratio, 1.0), (1.0, ratio)):
+        with pytest.raises(GlobalException, match="ratio"):
+            Resample.invoke(GRAY, *ratios, 0)
+
+
+@pytest.mark.parametrize(
+    "path, arguments",
+    [
+        ("texture.LineGranulometry", (-1, 1)),
+        ("texture.AreaGranulometry", (2, 0, 1)),
+        ("texture.CircularGranulometry", (0, 1, 1)),
+        ("texture.MorphologicalCovariance", (-1,)),
+        ("texture.MultiCircleFFTCovariance", (2, 1, 0)),
+        ("texture.SmoothnessFactor", (0,)),
+        ("mm.gray.floating.FloatingCovariance", (2, -1)),
+        ("shape.CircularWidthFactor", (0,)),
+        ("shape.MultiScaleCCCount", (2, -1, 3)),
+    ],
+)
+def test_sizes_and_counts_out_of_range_raise(path, arguments):
+    with pytest.raises(GlobalException, match="must be at least"):
+        algorithm(path).invoke(GRAY, *arguments)

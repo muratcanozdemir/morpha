@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..._validate import requireAtLeast
 from ..._typing import UNSET
 from ..._numerics import fdiv
 from ...Algorithm import Algorithm
@@ -22,6 +23,7 @@ class CircularWidthFactor(Algorithm):
         self.outputFields = "output"
 
     def execute(self) -> None:
+        requireAtLeast("slides", self.slides, 1)
         if self.input.getCDim() != 1:
             raise GlobalException("Only grayscale images are supported")
         xdim, ydim = self.input.getXDim(), self.input.getYDim()

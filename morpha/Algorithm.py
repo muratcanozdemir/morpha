@@ -46,6 +46,9 @@ def _acceptingArrays(invoke):
 
     @functools.wraps(invoke)
     def wrapper(*args, **kwargs):
+        for value in (*args, *kwargs.values()):
+            if isinstance(value, Image) and not value.getXDim() * value.getYDim():
+                raise GlobalException("The image has no pixels")
         if not any(isinstance(value, np.ndarray) for value in (*args, *kwargs.values())):
             return invoke(*args, **kwargs)
 

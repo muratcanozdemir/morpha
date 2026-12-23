@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 from ..._typing import UNSET
-from ..._validate import requireForeground
+from ..._validate import requireAtLeast, requireForeground
 from ..._numerics import Point, fdiv
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
@@ -43,6 +43,7 @@ class HorizontalMorphologicalCovariance(Algorithm):
         self.outputFields = "output"
 
     def execute(self) -> None:
+        requireAtLeast("length", self.len, 1)
         size = 2 * self.len
         self.output = [0.0] * size
         if self.input.getCDim() != 1:

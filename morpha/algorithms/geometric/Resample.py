@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+
 import numpy as np
 
 from ..._typing import AnyImage
@@ -28,7 +30,7 @@ class Resample(Algorithm):
         self.outputFields = "output"
 
     def execute(self) -> None:
-        if self.ratioX <= 0.0 or self.ratioY <= 0.0:
+        if not (0.0 < self.ratioX < math.inf and 0.0 < self.ratioY < math.inf):
             raise GlobalException("Invalid ratio value")
         if self.method != 1 and self.method != 0 and self.method != 2:
             raise GlobalException("Invalid interpolation method")

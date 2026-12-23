@@ -1,7 +1,8 @@
 # Behaviour notes
 
 - `invoke` raises on invalid input (usually `GlobalException`); it never returns
-  `None` to signal an error.
+  `None` to signal an error. That includes an image with no pixels, and a
+  length, step or count too small to mean anything.
 - A `BooleanImage` pixel reads as `True` = 255, 1.0 or the largest integer, and
   `False` = 0, 0.0 or the smallest integer.
 - A double written to a `ByteImage` or an `IntegerImage` is rounded to the

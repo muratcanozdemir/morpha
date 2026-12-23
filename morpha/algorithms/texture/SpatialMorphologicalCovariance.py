@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 from ..._typing import UNSET
-from ..._validate import requireForeground
+from ..._validate import requireAtLeast, requireForeground
 from ..._numerics import Point, fdiv
 from ...Algorithm import Algorithm
 from ...Image import Image
@@ -26,6 +26,7 @@ class SpatialMorphologicalCovariance(Algorithm):
         self.outputFields = "output"
 
     def execute(self) -> None:
+        requireAtLeast("length", self.len, 1)
         cdim = self.input.getCDim()
         size = self.len * 4 * cdim
         self.output = [0.0] * size

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import numpy as np
+from ....._validate import requireAtLeast
 from ....._typing import UNSET
 from .....GlobalException import GlobalException
 from .....Algorithm import Algorithm
@@ -24,6 +25,8 @@ class FloatingCovariance(Algorithm):
         self.outputFields = "output"
 
     def execute(self) -> None:
+        requireAtLeast("length", self.len, 1)
+        requireAtLeast("step", self.step, 1)
         cdim = self.input.getCDim()
         size = self.len * cdim
         self.output = [0.0] * size
