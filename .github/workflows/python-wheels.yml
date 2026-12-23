@@ -33,7 +33,6 @@ jobs:
         include:
           - { name: linux-x86_64, runner: ubuntu-latest, target: x86_64 }
           - { name: linux-aarch64, runner: ubuntu-24.04-arm, target: aarch64 }
-          - { name: macos-arm64, runner: macos-latest, target: aarch64 }
           - { name: windows-x86_64, runner: windows-latest, target: x64 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -42,7 +41,7 @@ jobs:
 
       # manylinux: auto builds Linux wheels in the manylinux container, so
       # they run on any glibc-based distro of that era or newer (ignored on
-      # macOS/Windows).
+      # Windows).
       - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
         with:
           target: ${{ matrix.target }}

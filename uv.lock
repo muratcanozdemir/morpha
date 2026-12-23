@@ -238,15 +238,12 @@ dependencies = [
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/3a/11/ac41629d93a10a8d79faf0cec961a785536f75393396f809347d9b36bc46/higra-0.6.13-cp312-cp312-macosx_10_13_x86_64.whl", hash = "sha256:aa1b6318672ebb87415ba0389059243fde0453a2bfb7d38dfe5489f429a76a9c", size = 7701486, upload-time = "2026-01-16T13:02:18.194Z" },
-    { url = "https://files.pythonhosted.org/packages/3e/90/fb4e440d37c4a03d3bce3522d715f87c436c9ffd6c3c861b357163cd46e7/higra-0.6.13-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:fecd196c551ac736bed53cf69bb19b9052d22122a36e297872fafca86b45a26f", size = 6134378, upload-time = "2026-01-16T12:55:22.208Z" },
     { url = "https://files.pythonhosted.org/packages/82/6a/27e323fe9186c74e3e9949629d04bceba76c3b99dd67ea9b3aaef66b5f7e/higra-0.6.13-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:bc560952fe9a6cec4482da3163e94592f95c93045a124176541d145c98f28a2d", size = 11591985, upload-time = "2026-01-16T12:58:54.959Z" },
     { url = "https://files.pythonhosted.org/packages/61/0e/82904a866a5e430622990cb9d344e6944fd65ab79cb310292a09e0ef7d23/higra-0.6.13-cp312-cp312-win_amd64.whl", hash = "sha256:71ecbf39621acc07b42c9468da4105946cee4016425b5f1edc82fc34ac0a2957", size = 5795626, upload-time = "2026-01-16T13:59:17.29Z" },
     { url = "https://files.pythonhosted.org/packages/c9/0f/09515a1b6fdef5235b0ab830efa0d7dac78a4b4fccd2088cd7d4eea96f24/higra-0.6.13-cp313-cp313-macosx_10_13_x86_64.whl", hash = "sha256:df0b605729012fb2edebb2fd7eed3810c9657d607bac2bd3cf1d6b5723962942", size = 7701704, upload-time = "2026-01-16T13:04:13.576Z" },
-    { url = "https://files.pythonhosted.org/packages/ea/24/d7e691ad846106c1730924f49597c824360a58ed510440a283d0552e3a2d/higra-0.6.13-cp313-cp313-macosx_11_0_arm64.whl", hash = "sha256:ced8e0c40ef5d89e2a8abea60409a2e7cf67477302795a769121e67f599c9b75", size = 6134369, upload-time = "2026-01-16T13:06:04.963Z" },
     { url = "https://files.pythonhosted.org/packages/42/39/4af36b2460a080b4301fd9ca6c7fa8b97c96030a14bf1c928a2c07cd603f/higra-0.6.13-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:b38257cd3f922aaaced79563543df64e732239942161231867ea9398f2e9161a", size = 11593680, upload-time = "2026-01-16T12:59:02.201Z" },
     { url = "https://files.pythonhosted.org/packages/e6/b2/d1f2e3ed0870c5bc6b127a2ab917af0dd1233700d2503c67f4173f778725/higra-0.6.13-cp313-cp313-win_amd64.whl", hash = "sha256:493235a159c82c917abc17281cf4275dcb57fb1b213b3dbfdc1f81873c64e1e2", size = 5795756, upload-time = "2026-01-16T14:24:35.841Z" },
     { url = "https://files.pythonhosted.org/packages/b3/fb/38055e1d344194a2e7be424df01095ee1a6c35954fbef9ab43e18192ed5d/higra-0.6.13-cp314-cp314-macosx_10_15_x86_64.whl", hash = "sha256:5263825befa6c6fe44a31fb833556dad43705458fc84b5a10a1414085105c4a8", size = 7703640, upload-time = "2026-01-16T13:06:13.566Z" },
-    { url = "https://files.pythonhosted.org/packages/56/40/08894ca6f158ee99ff73ba3462896f800fa1e9a6b52f42e43744385043f9/higra-0.6.13-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:57f7cc4edc40ea303fcd5fbfa69eb7f1f6f1b3c809e1aead6cec7452bd9c4db4", size = 6137653, upload-time = "2026-01-16T13:06:13.943Z" },
     { url = "https://files.pythonhosted.org/packages/50/f4/0b48f34c2460d3c610dc949859269a96703857d0fc1bb80e7cd0489f6e25/higra-0.6.13-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:32bf7b4f4c09b93ddd6a4d04fcdd386cd99f252fc7659894fd76d26763be9d2b", size = 11596599, upload-time = "2026-01-16T12:59:22.332Z" },
     { url = "https://files.pythonhosted.org/packages/db/55/14b2952b1f95a583114ac1afb4a2aca2c7d3d6bc8dd665561e1e5ce76b54/higra-0.6.13-cp314-cp314-win_amd64.whl", hash = "sha256:e69010b737ee669cdbe3ba1a99acb88abb51e3f10bae8f13d40948151ad803a9", size = 5886137, upload-time = "2026-01-16T15:12:56.85Z" },
     { url = "https://files.pythonhosted.org/packages/41/10/bd607a9a7d1d9087d7bb8571abdca04926d01ea9cf1ae6592c3429c585c5/higra-0.6.13-cp314-cp314t-win_amd64.whl", hash = "sha256:d653d140730c3da53a0d3bbdfbd1c8e2fa567eaba3b6c66bedcb6563da977ce6", size = 6066745, upload-time = "2026-01-16T15:12:58.918Z" },
@@ -424,15 +421,12 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/62/e1/4e6c6568a4efd2e91472238159cc675ccb1cd842643ba44d03f3c61f2632/mahotas-1.4.19.tar.gz", hash = "sha256:3d820f12497aba0bc962343b80b8d4620739e010f3ad0bbdd0390fccbdb1d9a0", size = 1542375, upload-time = "2026-09-23T10:52:53.017Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/29/11/8fc53f41166019e6e5c9c2476b9b884ca6e2212340ce0b8b9c87b506207e/mahotas-1.4.19-cp312-cp312-macosx_10_13_x86_64.whl", hash = "sha256:9c40321637211b54389cee685d27bee89ba3f62655b757765319983bc3d33c6d", size = 1862614, upload-time = "2026-09-22T22:49:04.365Z" },
-    { url = "https://files.pythonhosted.org/packages/39/bd/88edb5493ca2932c73f6e8044e3e4e773414feb9eb0aa6bbe0d72516e5b1/mahotas-1.4.19-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:3d2a93c3f020a1ebdb13f8da46eb7332ab28df5e6f53e9e8d863e835c192dcae", size = 1783098, upload-time = "2026-09-22T22:49:06.157Z" },
     { url = "https://files.pythonhosted.org/packages/97/de/c57a1081e4f5c917ab7fbac429cc29657799a94f19242adc6a083a692a05/mahotas-1.4.19-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:e51a897d1dae68e4cc7cfa4ec8456e9e33603c3a71ca07307e793fd81e3be4b6", size = 1879374, upload-time = "2026-09-22T22:49:08.622Z" },
     { url = "https://files.pythonhosted.org/packages/ad/26/097597787a6b0db265d6e5cbb90881fe9d2ecebf1bbf063450d112da4524/mahotas-1.4.19-cp312-cp312-win_amd64.whl", hash = "sha256:433e731bdd281bac3225d9589c75e9f86c71427b1e9035b2c74925e31b1a3ebc", size = 1939178, upload-time = "2026-09-22T22:49:11.175Z" },
     { url = "https://files.pythonhosted.org/packages/d8/a4/b1cc089bad705cc0eff7ae6755674aeffd3f76195f6215d487cde86f68cf/mahotas-1.4.19-cp313-cp313-macosx_10_13_x86_64.whl", hash = "sha256:361be042deb8173615bd0ce352017e47769c43781fa7ec0fa6ccc990ea045e3d", size = 1862643, upload-time = "2026-09-22T22:49:13.536Z" },
-    { url = "https://files.pythonhosted.org/packages/9b/98/641fde6bf04a8675cb313506c82d3920fcb0e5a953893ecadeda5119e3aa/mahotas-1.4.19-cp313-cp313-macosx_11_0_arm64.whl", hash = "sha256:697a3a51d8630ba2e9bf4834b94326ee0fa1b5eef9d82de9c6e5be8eb5c78946", size = 1783143, upload-time = "2026-09-22T22:49:15.819Z" },
     { url = "https://files.pythonhosted.org/packages/d3/51/8484111187c14683642c0ac8aea3ca97ec4907351f6bec969789ad9fd1a9/mahotas-1.4.19-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:0315ae7665d1eacd10757b4c813d48f495ecd6f6f17c4f33822159c131a500d8", size = 1879403, upload-time = "2026-09-22T22:49:18.137Z" },
     { url = "https://files.pythonhosted.org/packages/ba/9e/7fd7dd0a4873b68b204aed48f197ae3ad379cccaab6f4415ff478f8e5649/mahotas-1.4.19-cp313-cp313-win_amd64.whl", hash = "sha256:150fa6592bb30fbf0a5412223c8025f1eb10d86b00444f8782766685c2a388c2", size = 1939176, upload-time = "2026-09-22T22:49:20.42Z" },
     { url = "https://files.pythonhosted.org/packages/bc/4b/648f0e9b2d4d87f2b3b59cea2cda018e89fba4aa7a4c8f33f80e7f356214/mahotas-1.4.19-cp314-cp314-macosx_10_15_x86_64.whl", hash = "sha256:d0c3a681eb1790fae6b89ecc2700b8c0b782a0eab03908a6d62d8d85b78d079b", size = 1864579, upload-time = "2026-09-22T22:49:22.972Z" },
-    { url = "https://files.pythonhosted.org/packages/ac/b4/16ece72a04ee80d8bda83a19b3eaa2b4cc55e3edc4628504b5012a75b410/mahotas-1.4.19-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:13810b2a944994ae646e6b57d2df26ec0543ce65807451bbc1477bf8d8054243", size = 1783856, upload-time = "2026-09-22T22:49:24.922Z" },
     { url = "https://files.pythonhosted.org/packages/0d/83/66d526216b953966cdcfe94013e62aed652168823a5eeafbe5512761e74f/mahotas-1.4.19-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:8c545f530cbafdd5173d9d2ceda6a31605d21fde914a70aa4fcbd2f547d484f3", size = 1879938, upload-time = "2026-09-22T22:49:26.968Z" },
     { url = "https://files.pythonhosted.org/packages/ca/d8/ea72022a04226aa6226e3edf8cab4c489268116d45704a402771abae88c4/mahotas-1.4.19-cp314-cp314-win_amd64.whl", hash = "sha256:cf98d214901255f5bdad2aeeb0b03666db9357a6e9780cae981c5f0dabd5a102", size = 1968232, upload-time = "2026-09-22T22:49:29.094Z" },
 ]
@@ -666,8 +660,8 @@ io = [
 
 [package.dev-dependencies]
 dev = [
-    { name = "higra", marker = "(python_full_version < '3.15' and platform_machine == 'AMD64') or (python_full_version < '3.15' and platform_machine == 'arm64') or (python_full_version < '3.15' and platform_machine == 'x86_64')" },
-    { name = "mahotas", marker = "(python_full_version < '3.15' and platform_machine == 'AMD64') or (python_full_version < '3.15' and platform_machine == 'arm64') or (python_full_version < '3.15' and platform_machine == 'x86_64')" },
+    { name = "higra", marker = "(python_full_version < '3.15' and platform_machine == 'AMD64') or (python_full_version < '3.15' and platform_machine == 'x86_64')" },
+    { name = "mahotas", marker = "(python_full_version < '3.15' and platform_machine == 'AMD64') or (python_full_version < '3.15' and platform_machine == 'x86_64')" },
     { name = "mypy" },
     { name = "networkx", marker = "python_full_version < '3.15'" },
     { name = "pillow", marker = "python_full_version < '3.15'" },
@@ -687,8 +681,8 @@ lint = [
     { name = "ruff" },
 ]
 test = [
-    { name = "higra", marker = "(python_full_version < '3.15' and platform_machine == 'AMD64') or (python_full_version < '3.15' and platform_machine == 'arm64') or (python_full_version < '3.15' and platform_machine == 'x86_64')" },
-    { name = "mahotas", marker = "(python_full_version < '3.15' and platform_machine == 'AMD64') or (python_full_version < '3.15' and platform_machine == 'arm64') or (python_full_version < '3.15' and platform_machine == 'x86_64')" },
+    { name = "higra", marker = "(python_full_version < '3.15' and platform_machine == 'AMD64') or (python_full_version < '3.15' and platform_machine == 'x86_64')" },
+    { name = "mahotas", marker = "(python_full_version < '3.15' and platform_machine == 'AMD64') or (python_full_version < '3.15' and platform_machine == 'x86_64')" },
     { name = "networkx", marker = "python_full_version < '3.15'" },
     { name = "pillow", marker = "python_full_version < '3.15'" },
     { name = "pytest" },
@@ -707,8 +701,8 @@ provides-extras = ["io"]
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "higra", marker = "(python_full_version < '3.15' and platform_machine == 'AMD64') or (python_full_version < '3.15' and platform_machine == 'arm64') or (python_full_version < '3.15' and platform_machine == 'x86_64')", specifier = ">=0.6.13" },
-    { name = "mahotas", marker = "(python_full_version < '3.15' and platform_machine == 'AMD64') or (python_full_version < '3.15' and platform_machine == 'arm64') or (python_full_version < '3.15' and platform_machine == 'x86_64')", specifier = ">=1.4.18" },
+    { name = "higra", marker = "(python_full_version < '3.15' and platform_machine == 'AMD64') or (python_full_version < '3.15' and platform_machine == 'x86_64')", specifier = ">=0.6.13" },
+    { name = "mahotas", marker = "(python_full_version < '3.15' and platform_machine == 'AMD64') or (python_full_version < '3.15' and platform_machine == 'x86_64')", specifier = ">=1.4.18" },
     { name = "mypy", specifier = ">=2.0" },
     { name = "networkx", marker = "python_full_version < '3.15'", specifier = ">=3.4" },
     { name = "pillow", marker = "python_full_version < '3.15'", specifier = ">=11" },
@@ -728,8 +722,8 @@ lint = [
     { name = "ruff", specifier = ">=0.17" },
 ]
 test = [
-    { name = "higra", marker = "(python_full_version < '3.15' and platform_machine == 'AMD64') or (python_full_version < '3.15' and platform_machine == 'arm64') or (python_full_version < '3.15' and platform_machine == 'x86_64')", specifier = ">=0.6.13" },
-    { name = "mahotas", marker = "(python_full_version < '3.15' and platform_machine == 'AMD64') or (python_full_version < '3.15' and platform_machine == 'arm64') or (python_full_version < '3.15' and platform_machine == 'x86_64')", specifier = ">=1.4.18" },
+    { name = "higra", marker = "(python_full_version < '3.15' and platform_machine == 'AMD64') or (python_full_version < '3.15' and platform_machine == 'x86_64')", specifier = ">=0.6.13" },
+    { name = "mahotas", marker = "(python_full_version < '3.15' and platform_machine == 'AMD64') or (python_full_version < '3.15' and platform_machine == 'x86_64')", specifier = ">=1.4.18" },
     { name = "networkx", marker = "python_full_version < '3.15'", specifier = ">=3.4" },
     { name = "pillow", marker = "python_full_version < '3.15'", specifier = ">=11" },
     { name = "pytest", specifier = ">=9.2" },
