@@ -36,7 +36,8 @@ class Rotation(Algorithm):
             raise GlobalException("Unsupported interpolation type")
         if not math.isfinite(self.theta):
             raise GlobalException("The angle must be a finite number")
-        theta = self.theta * math.pi / 180.0
+        # Whole turns go first, exactly: a huge angle would overflow in the product.
+        theta = math.fmod(self.theta, 360.0) * math.pi / 180.0
         cos, sin = det_cos(theta), det_sin(theta)
         # The tolerance keeps rounding noise (cos 90 degrees = 6e-17) from adding a row.
         newX = math.ceil(xdim * abs(cos) + ydim * abs(sin) - 1e-9)

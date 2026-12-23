@@ -36,6 +36,12 @@ def _toArrays(result):
     return result
 
 
+def _holdsNaN(value) -> bool:
+    if isinstance(value, (list, tuple)):
+        return any(_holdsNaN(item) for item in value)
+    return isinstance(value, (float, np.floating)) and bool(np.isnan(value))
+
+
 def _acceptingArrays(invoke):
     signature = inspect.signature(invoke)
     images = [
@@ -49,6 +55,10 @@ def _acceptingArrays(invoke):
         for value in (*args, *kwargs.values()):
             if isinstance(value, Image) and not value.getSize():
                 raise GlobalException("The image has no pixels")
+        if any(_holdsNaN(value) for value in (*args, *kwargs.values())):
+            bound = signature.bind(*args, **kwargs)
+            name = next(n for n, v in bound.arguments.items() if _holdsNaN(v))
+            raise GlobalException(f"{name} must not be NaN")
         if not any(isinstance(value, np.ndarray) for value in (*args, *kwargs.values())):
             return invoke(*args, **kwargs)
 

@@ -59,6 +59,11 @@ class OrientationMap(Algorithm):
         """Centred-difference gradient of the interior pixels, as orientation and magnitude."""
         inputArr = self.input.getDoubleArray().reshape(self._ydim, self._xdim)
 
+        # Orientations don't depend on the scale, and squares of huge differences overflow.
+        peak = float(np.abs(inputArr).max())
+        if peak > 1e100:
+            inputArr = inputArr / peak
+
         theta_arr = np.zeros((self._ydim, self._xdim), dtype=np.float64)
         mod_arr = np.zeros((self._ydim, self._xdim), dtype=np.float64)
 

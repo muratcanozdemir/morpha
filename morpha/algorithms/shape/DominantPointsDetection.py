@@ -8,6 +8,7 @@ References:
 
 from __future__ import annotations
 
+from ..._validate import requireAtLeast
 from ..._typing import UNSET
 from ...DoubleImage import DoubleImage
 
@@ -37,6 +38,7 @@ class DominantPointsDetection(Algorithm):
     def execute(self) -> None:
         if self.input.getCDim() != 1:
             raise GlobalException("Only single-channel images are supported")
+        requireAtLeast("epsilon", self.epsilon, 0)
         mask = BOpening.invoke(
             Threshold.invoke(self.input, DoubleImage.byteToDouble), FlatSE.square(3)
         )

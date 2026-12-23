@@ -32,7 +32,9 @@ class AngleCodeHistogram(Algorithm):
         points = [Point(x, y) for x, y in boundary(self.input)]
         if not math.isfinite(self.fractionOfPerimeter):
             raise GlobalException("fractionOfPerimeter must be a finite number")
-        wanted = int(self.fractionOfPerimeter * len(points))
+        requireAtLeast("fractionOfPerimeter", self.fractionOfPerimeter, 0)
+        # Every point is the most there is to take, whatever the fraction.
+        wanted = int(min(self.fractionOfPerimeter, 1.0) * len(points))
         step = max(len(points) // wanted, 1) if wanted > 0 else len(points) + 1
         keys = points[::step]
         self.output = [0.0] * self.bins

@@ -103,7 +103,7 @@ def requireForeground(img: Image | np.ndarray) -> None:
         raise GlobalException("Empty image: there is no foreground to measure")
 
 
-def requireAtLeast(name: str, value: int, minimum: int) -> None:
+def requireAtLeast(name: str, value: float, minimum: float) -> None:
     """Raise unless ``value >= minimum``."""
     if value < minimum:
         raise GlobalException(f"{name} must be at least {minimum}, got {value}")

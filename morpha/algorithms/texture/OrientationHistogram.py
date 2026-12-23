@@ -41,8 +41,6 @@ class OrientationHistogram(Algorithm):
         orientation = np.where(orientation == 1.0, orientation - 1.0e-8, orientation)
 
         idx = np.floor(orientation * self.bins).astype(np.int64)
-        if idx.size and int(idx.max()) >= self.bins:
-            raise IndexError("list index out of range")
         counts = np.bincount(idx, minlength=self.bins)
         for i in range(self.bins):
             self.output[i] = float(counts[i])

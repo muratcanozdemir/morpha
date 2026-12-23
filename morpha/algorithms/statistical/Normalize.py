@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 from typing import overload
+from ..._validate import requireAtLeast
 from ..._typing import UNSET
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
@@ -24,6 +25,7 @@ class Normalize(Algorithm):
     def execute(self) -> None:
         if self.input.getCDim() != 1:
             raise GlobalException("Only grayscale images are supported")
+        requireAtLeast("sdev", self.sdev, 0)
         self.output = DoubleImage(self.input, True)
         values = self.input.getDoubleArray()
         deviation = float(values.std())

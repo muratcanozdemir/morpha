@@ -64,10 +64,10 @@ class Angles(Algorithm):
 
         self.output = [0.0] * 5
 
-        self.output[0] = abs(Tools.getAngleABC(left, tip, right))
-        self.output[1] = abs(Tools.getAngleABC(stalk, left, tip))
-        self.output[2] = abs(Tools.getAngleABC(right, stalk, left))
-        self.output[3] = abs(Tools.getAngleABC(tip, right, stalk))
+        self.output[0] = float(abs(Tools.getAngleABC(left, tip, right)))
+        self.output[1] = float(abs(Tools.getAngleABC(stalk, left, tip)))
+        self.output[2] = float(abs(Tools.getAngleABC(right, stalk, left)))
+        self.output[3] = float(abs(Tools.getAngleABC(tip, right, stalk)))
         self.output[4] = fdiv(float(stalk.y - tip.y), float(right.x - left.x))
 
     @staticmethod
