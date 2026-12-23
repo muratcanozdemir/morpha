@@ -16,6 +16,7 @@ class BitMix(AlgebraicOrdering):
         self.s2 = [[0] * 8 for _ in range(3)]
 
     def compare(self, v1, v2) -> int:
+        self._requireChannels(v1, 3)
         for i in range(3):
             self.p1[i] = wrap_int32(round_half_up(v1[i] * 255.0))
             self.p2[i] = wrap_int32(round_half_up(v2[i] * 255.0))

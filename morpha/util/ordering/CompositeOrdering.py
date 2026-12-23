@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from ...GlobalException import GlobalException
 from .AlgebraicOrdering import AlgebraicOrdering
 
 
@@ -7,6 +8,8 @@ class CompositeOrdering(AlgebraicOrdering):
     """Majority vote over exactly three sub-orderings."""
 
     def __init__(self, ors):
+        if len(ors) != 3:
+            raise GlobalException(f"CompositeOrdering takes three orderings, got {len(ors)}")
         self.ors = ors
 
     def compare(self, v1, v2) -> int:

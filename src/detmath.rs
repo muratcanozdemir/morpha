@@ -151,9 +151,9 @@ fn read_f64s(b: &[u8]) -> PyResult<Vec<f64>> {
     Ok(chunks.iter().map(|c| f64::from_le_bytes(*c)).collect())
 }
 
-fn write_f64s<'py>(py: Python<'py>, v: impl Iterator<Item = f64>) -> Bound<'py, PyBytes> {
+fn write_f64s<'py>(py: Python<'py>, v: impl Iterator<Item = f64>) -> PyResult<Bound<'py, PyBytes>> {
     let bytes: Vec<u8> = v.flat_map(f64::to_le_bytes).collect();
-    PyBytes::new(py, &bytes)
+    crate::py_bytes(py, &bytes)
 }
 
 macro_rules! unary {
@@ -168,7 +168,7 @@ macro_rules! unary {
             #[pyfunction]
             fn $arr<'py>(py: Python<'py>, x: &[u8]) -> PyResult<Bound<'py, PyBytes>> {
                 let v = read_f64s(x)?;
-                Ok(write_f64s(py, v.into_iter().map(super::$name)))
+                write_f64s(py, v.into_iter().map(super::$name))
             }
         )*
 
@@ -220,7 +220,7 @@ mod py {
     #[pyfunction]
     pub fn pow_arr<'py>(py: Python<'py>, x: &[u8], y: f64) -> PyResult<Bound<'py, PyBytes>> {
         let v = read_f64s(x)?;
-        Ok(write_f64s(py, v.into_iter().map(|a| super::pow(a, y))))
+        write_f64s(py, v.into_iter().map(|a| super::pow(a, y)))
     }
 
     #[pyfunction]
@@ -235,10 +235,7 @@ mod py {
         if vy.len() != vx.len() {
             return Err(PyValueError::new_err("y and x differ in length"));
         }
-        Ok(write_f64s(
-            py,
-            vy.into_iter().zip(vx).map(|(a, b)| super::atan2(a, b)),
-        ))
+        write_f64s(py, vy.into_iter().zip(vx).map(|(a, b)| super::atan2(a, b)))
     }
 }
 

@@ -29,7 +29,11 @@
   saturate at 255, and `DistanceTransform` counts pixels outside the image as
   background; `EuclideanDistanceTransform` returns exact, uncapped doubles.
 - A pixel whose structuring element lies wholly outside the image keeps its
-  value. That needs an element without its centre.
+  value. That needs an element without its centre, or with its centre outside
+  its own grid, which shifts the element.
+- `BitMix` and `LexicoCIELAB` order vectors of three channels, `CustomLexico`
+  and `SpectralAngular` those of as many channels as their `channelOrder` or
+  `ref`; on any other number they raise.
 - The binary geodesic operators, `BFillHole` and `BClearBorderObjects` read
   every argument as binary, so their results are binary too.
 - The reconstructions first limit the marker to the mask, keep the pixel values

@@ -5,10 +5,18 @@ from __future__ import annotations
 from abc import abstractmethod
 from functools import cmp_to_key
 
+from ...GlobalException import GlobalException
 from .Ordering import Ordering
 
 
 class AlgebraicOrdering(Ordering):
+    def _requireChannels(self, v, channels: int) -> None:
+        """Raise unless the vector ``v`` has ``channels`` entries."""
+        if len(v) != channels:
+            raise GlobalException(
+                f"{type(self).__name__} compares vectors of {channels} channels, got {len(v)}"
+            )
+
     @abstractmethod
     def compare(self, v1, v2) -> int: ...
 
