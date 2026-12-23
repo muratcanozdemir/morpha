@@ -1,3 +1,7 @@
+"""Binary images. A pixel reads as ``True`` = 255, 1.0 or the largest int32, and ``False`` = 0, 0.0
+or the smallest; a number written to one is true where it is above the level of ``False``.
+"""
+
 from __future__ import annotations
 
 import numpy as np

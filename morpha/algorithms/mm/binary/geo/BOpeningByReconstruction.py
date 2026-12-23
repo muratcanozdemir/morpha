@@ -1,3 +1,7 @@
+"""Opening by reconstruction: an erosion by ``se``, then a reconstruction by dilation under the
+input, which restores the whole of every component that the erosion did not remove.
+"""
+
 from __future__ import annotations
 
 from ....._typing import AnyImage

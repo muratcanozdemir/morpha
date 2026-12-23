@@ -1,3 +1,8 @@
+"""Distance from each foreground pixel to the background, in steps of the chessboard
+(``CHESSBOARD``) or city-block (``CITYBLOCK``) metric, as a byte that saturates at 255. Pixels
+outside the image count as background. Each channel is measured on its own.
+"""
+
 from __future__ import annotations
 
 from ...._typing import AnyImage

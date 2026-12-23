@@ -12,6 +12,10 @@ pub enum Order {
 
 /// `Tools.cmpr`: equal within 1e-8, and NaN counts as smaller.
 fn cmpr(a: f64, b: f64) -> Ordering {
+    // Infinities are equal too, though their difference is NaN.
+    if a == b {
+        return Ordering::Equal;
+    }
     let d = a - b;
     if (-1.0e-8..=1.0e-8).contains(&d) {
         Ordering::Equal

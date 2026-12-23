@@ -8,6 +8,7 @@ import numpy as np
 
 from ..._typing import AnyImage
 from ..._typing import UNSET
+from ..._validate import requireFinite
 from ..._numerics import det_atan2_arr, det_cos_arr, det_sin_arr
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
@@ -32,6 +33,7 @@ class OrientationMap(Algorithm):
             raise GlobalException("The input image must be grayscale")
         if self.maskSize < 3:
             raise GlobalException("Invalid mask size")
+        requireFinite(self.input)
 
         self._xdim = self.input.getXDim()
         self._ydim = self.input.getYDim()

@@ -42,18 +42,22 @@ from morpha.algorithms.shape.MultiScaleCCCount import MultiScaleCCCount
 from morpha.algorithms.geometric.Rotation import Rotation
 from morpha.algorithms.mm.gray.adaptive import ComputeSEs
 from morpha.algorithms.noise import Gaussian, SaltAndPepper
+from morpha.algorithms.mm.gray import GDilation
+from morpha.algorithms.segmentation.Threshold import Threshold
+from morpha.algorithms.texture.OrientationHistogram import OrientationHistogram
+from morpha.algorithms.texture.OrientationMap import OrientationMap
+from morpha.util.se.FlatSE import FlatSE
+from morpha.util.Tools import Tools
 from morpha.algorithms.plants import Angles, VeinProfile
 from morpha.algorithms.texture.OrderedAngularVolumesHistogram import (
     OrderedAngularVolumesHistogram,
 )
 from morpha.algorithms.statistical.ContrastRatio import ContrastRatio
 from morpha.algorithms.texture.CCBasedAreaProfile import CCBasedAreaProfile
-from morpha.algorithms.texture.OrientationHistogram import OrientationHistogram
 from morpha.algorithms.texture.ExtendedMorphologicalCovariance import (
     ExtendedMorphologicalCovariance,
 )
 from morpha.util.ordering.Lexico import Lexico
-from morpha.util.se.FlatSE import FlatSE
 
 
 def algorithm(path):
@@ -372,3 +376,29 @@ def test_resample_needs_finite_positive_ratios(ratio):
 def test_sizes_and_counts_out_of_range_raise(path, arguments):
     with pytest.raises(GlobalException, match="must be at least"):
         algorithm(path).invoke(GRAY, *arguments)
+
+
+def test_image_with_no_channels_is_rejected():
+    with pytest.raises(GlobalException, match="no pixels"):
+        GDilation.invoke(ByteImage(3, 3, 0), FlatSE.square(3))
+
+
+@pytest.mark.parametrize("value", [np.inf, -np.inf])
+def test_infinity_equals_itself(value):
+    assert Tools.cmpr(value, value) == 0
+    assert Threshold.invoke(np.array([[value]]), value)[0, 0]
+
+
+@pytest.mark.parametrize("operator", [OrientationMap, OrientationHistogram])
+def test_orientations_need_finite_pixels(operator):
+    pixels = np.zeros((5, 5))
+    pixels[2, 2] = np.inf
+    args = (pixels, 3) if operator is OrientationMap else (pixels, 4, 3)
+    with pytest.raises(GlobalException, match="infinite"):
+        operator.invoke(*args)
+
+
+def test_a_size_too_large_to_hold_raises_memory_error():
+    """The native kernel must report this, not abort the interpreter."""
+    with pytest.raises(MemoryError):
+        ComputeSEs.invoke(np.zeros((11, 13), np.uint8), 100_000_000)

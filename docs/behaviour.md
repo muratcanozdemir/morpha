@@ -1,8 +1,8 @@
 # Behaviour notes
 
 - `invoke` raises on invalid input (usually `GlobalException`); it never returns
-  `None` to signal an error. That includes an image with no pixels, and a
-  length, step or count too small to mean anything.
+  `None` to signal an error. That includes an image with no pixels or no
+  channels, and a length, step or count too small to mean anything.
 - A `BooleanImage` pixel reads as `True` = 255, 1.0 or the largest integer, and
   `False` = 0, 0.0 or the smallest integer.
 - A double written to a `ByteImage` or an `IntegerImage` is rounded to the
@@ -22,7 +22,8 @@
 - `ConvexHull` draws the hull edges as digital lines, so it may include pixels
   that touch the exact hull from outside.
 - `DistanceTransform`, `FeatureTransform` and other byte-valued distances
-  saturate at 255; `EuclideanDistanceTransform` returns exact, uncapped doubles.
+  saturate at 255, and `DistanceTransform` counts pixels outside the image as
+  background; `EuclideanDistanceTransform` returns exact, uncapped doubles.
 - A pixel whose structuring element lies wholly outside the image keeps its
   value. That needs an element without its centre.
 - The binary geodesic operators, `BFillHole` and `BClearBorderObjects` read
@@ -72,7 +73,9 @@
 - Histograms, max-tree filters, `GPathOpening` and `Watershed` read pixels as
   bytes, so a `DoubleImage` outside [0, 1] raises. Rescale it first. Where an algorithm
   takes `levels`, another number divides [0, 1] that finely.
-- The vectorial reconstructions, `MLambdaLeveling` and `PCA` raise on NaN.
+- The vectorial reconstructions and `MLambdaLeveling` raise on NaN. `PCA`,
+  `OrientationMap` and `OrientationHistogram` raise on NaN and on infinities.
+- An infinite pixel equals itself, so reconstructions on such images end.
 - Features that normalise by the image's content, such as moments,
   granulometries, covariances and width factors, raise on an image with no
   foreground. A single entry can still be NaN, where one scale of a filtered

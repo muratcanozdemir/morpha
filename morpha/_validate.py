@@ -53,6 +53,12 @@ def requireNoNaN(*images: Image) -> None:
         raise GlobalException("The image holds NaN values")
 
 
+def requireFinite(*images: Image) -> None:
+    """Raise if a pixel is NaN or infinite, where differences of pixels must be numbers."""
+    if not all(np.isfinite(img.getDoubleArray()).all() for img in images):
+        raise GlobalException("The image holds NaN or infinite values")
+
+
 def requireQuantisedHSY(pixels: np.ndarray, levels: tuple[int, int, int], source: str) -> None:
     """Raise unless each channel of ``[y][x][c]`` pixels is below its number of levels."""
     if np.any((pixels < 0) | (pixels >= np.asarray(levels))):

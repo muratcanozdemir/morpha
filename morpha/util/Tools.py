@@ -1,3 +1,7 @@
+"""Helpers shared by the algorithms: the neighbour offsets, comparison within an epsilon, vector
+arithmetic and geometry on points.
+"""
+
 from __future__ import annotations
 
 import math
@@ -46,6 +50,8 @@ class Tools:
     @staticmethod
     def cmpr(d1: float, d2: float) -> int:
         """Three-way compare with an absolute epsilon of 1e-8."""
+        if d1 == d2:  # infinities too, whose difference is NaN
+            return 0
         diff = d1 - d2
         if -1.0e-8 <= diff <= 1.0e-8:
             return 0

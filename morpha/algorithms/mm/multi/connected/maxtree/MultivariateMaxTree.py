@@ -1,4 +1,9 @@
-"""Max-tree of the vector ranks, by union-find (Najman and Couprie, 2006)."""
+"""Max-tree of the vector ranks, by union-find (Najman and Couprie, 2006).
+
+References:
+
+- Najman and Couprie (2006), https://doi.org/10.1109/TIP.2006.877518
+"""
 
 from __future__ import annotations
 

@@ -1,3 +1,8 @@
+"""Distance from each background pixel to the nearest foreground pixel, in steps of the chessboard
+(``CHESSBOARD``) or city-block (``CITYBLOCK``) metric, as a byte that saturates at 255. Foreground
+pixels are 0, as is a channel with no foreground.
+"""
+
 from __future__ import annotations
 
 import numpy as np

@@ -4,7 +4,7 @@
 //! bit for bit.
 
 use std::cmp::Reverse;
-use std::collections::BinaryHeap;
+use std::collections::{BinaryHeap, TryReserveError};
 
 const N: [(i64, i64); 8] = [
     (1, 0),
@@ -30,14 +30,23 @@ pub fn se_side(s: i64) -> i64 {
 }
 
 /// `size` is at least 1 and `weight` finite and not negative.
-pub fn masks(pix: &[i64], xdim: usize, ydim: usize, size: i64, weight: f64) -> Vec<u8> {
+pub fn masks(
+    pix: &[i64],
+    xdim: usize,
+    ydim: usize,
+    size: i64,
+    weight: f64,
+) -> Result<Vec<u8>, TryReserveError> {
     let n = xdim * ydim;
     let side = se_side(size * 2 + 1);
     let ss = (side * side) as usize;
     let (xd, yd) = (xdim as i64, ydim as i64);
     let limit = size as f64;
 
-    let mut out = vec![0u8; n * ss];
+    // Too large a request is an error to report, not a reason to abort.
+    let mut out = Vec::new();
+    out.try_reserve_exact(n * ss)?;
+    out.resize(n * ss, 0u8);
     let mut cost = vec![f64::INFINITY; n];
     let mut reached: Vec<usize> = Vec::new();
     // Costs are not negative, so their bits sort as their values do.
@@ -79,5 +88,5 @@ pub fn masks(pix: &[i64], xdim: usize, ydim: usize, size: i64, weight: f64) -> V
         }
         reached.clear();
     }
-    out
+    Ok(out)
 }

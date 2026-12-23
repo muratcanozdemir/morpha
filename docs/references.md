@@ -133,7 +133,7 @@ Used by `hierarchy.TreeOfShapes`.
 
 Building the component tree in quasi-linear time. IEEE TIP 15, 3531-3539. [doi:10.1109/TIP.2006.877518](https://doi.org/10.1109/TIP.2006.877518)
 
-Used by `hierarchy.MaxTree`.
+Used by `hierarchy.MaxTree`, `mm.multi.connected.maxtree.MultivariateMaxTree`.
 
 ## Najman and Schmitt (1996)
 
@@ -163,7 +163,7 @@ Used by `mm.gray.connected.GMaxTreeNonIncrAttrOpening`, `mm.gray.connected.maxtr
 
 Constrained connectivity for hierarchical image partitioning and simplification. IEEE TPAMI 30, 1132-1145. [doi:10.1109/TPAMI.2007.70817](https://doi.org/10.1109/TPAMI.2007.70817)
 
-Used by `hierarchy.AlphaTree`, `hierarchy.OmegaTree`, `flatzones.gray.GrayQFZ`.
+Used by `hierarchy.AlphaTree`, `hierarchy.OmegaTree`, `flatzones.gray.GrayQFZ`, `flatzones.angular.AngularQFZ`, `flatzones.multi.QFZMultiMarginal`, `flatzones.color.ColorQFZRGBMarginal`.
 
 ## Stehling, Nascimento and Falcao (2002)
 
@@ -181,7 +181,7 @@ Used by `statistical.ZernikeMoment`, `shape.ZernikeMoments`.
 
 Morphological grayscale reconstruction in image analysis. IEEE TIP 2, 176-201. [doi:10.1109/83.217222](https://doi.org/10.1109/83.217222)
 
-Used by `mm.gray.geo.FastGrayReconstruction`.
+Used by `mm.gray.geo.FastGrayReconstruction`, `mm.multi.geo.MFastReconstruction`.
 
 ## Vincent (1994)
 

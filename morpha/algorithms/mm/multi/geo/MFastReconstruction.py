@@ -1,4 +1,9 @@
-"""Hybrid reconstruction (Vincent, 1993) under a total vector ordering."""
+"""Hybrid reconstruction (Vincent, 1993) under a total vector ordering.
+
+References:
+
+- Vincent (1993), https://doi.org/10.1109/83.217222
+"""
 
 from __future__ import annotations
 
