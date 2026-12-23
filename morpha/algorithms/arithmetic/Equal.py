@@ -28,7 +28,8 @@ class Equal(Algorithm):
         p2 = self.input2.getDoubleArray()
         with np.errstate(invalid="ignore"):
             diff = p1 - p2
-        mismatch = ~((diff >= -Tools.epsilon) & (diff <= Tools.epsilon))
+        # Infinities are equal to themselves, though their difference is NaN.
+        mismatch = ~((p1 == p2) | (np.abs(diff) <= Tools.epsilon))
         if mismatch.any():
             self.output = False
 

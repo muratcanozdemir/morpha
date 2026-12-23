@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 from ..._typing import UNSET
-from ..._validate import requireForeground
+from ..._validate import requireAtLeast, requireForeground
 from ..._numerics import fdiv
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
@@ -29,6 +29,9 @@ class MultiCircleFFTCovariance(Algorithm):
         self.outputFields = "output"
 
     def execute(self) -> None:
+        requireAtLeast("length", self.len, 1)
+        requireAtLeast("step", self.step, 1)
+        requireAtLeast("howManyCircles", self.howManyCircles, 1)
         cdim = self.input.getCDim()
         size = self.len * self.howManyCircles * 2
         self.output = [0.0] * size

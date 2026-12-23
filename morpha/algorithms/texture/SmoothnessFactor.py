@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 from ..._typing import UNSET
-from ..._validate import requireForeground
+from ..._validate import requireAtLeast, requireForeground
 from ..._numerics import fdiv
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
@@ -24,6 +24,7 @@ class SmoothnessFactor(Algorithm):
         self.outputFields = "output"
 
     def execute(self) -> None:
+        requireAtLeast("size", self.size, 1)
         if self.input.getCDim() != 1:
             raise GlobalException("The input image must be grayscale")
 

@@ -29,6 +29,7 @@ class MultiScaleCCCount(Algorithm):
             raise GlobalException("Only single-channel images are supported")
 
         requireAtLeast("length", self.length, 1)
+        requireAtLeast("step", self.step, 0)
         self.output = [0] * self.length
 
         tmp = BOpening.invoke(self.input, FlatSE.square(self.startSize))
