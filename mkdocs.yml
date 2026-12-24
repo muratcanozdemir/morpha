@@ -27,6 +27,10 @@ nav:
   - Project description: index.md
   - Installation: installation.md
   - Quick start: quickstart.md
+  - Demos:
+      - Morphology: demos/morphology.md
+      - Area filtering: demos/area-filtering.md
+      - Watershed: demos/watershed.md
   - Behaviour notes: behaviour.md
   - API reference:
       - core: api/core.md
@@ -55,6 +59,12 @@ nav:
       - texture: api/texture.md
   - References: references.md
   - Release history: changelog.md
+
+# The look and top bar shared by the project sites of muratcanozdemir.github.io.
+extra_css:
+  - https://muratcanozdemir.github.io/theme/v1/mkdocs-material.css
+extra_javascript:
+  - https://muratcanozdemir.github.io/theme/v1/bar.js
 
 markdown_extensions:
   - admonition
