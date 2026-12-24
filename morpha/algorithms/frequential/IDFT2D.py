@@ -28,7 +28,7 @@ class IDFT2D(Algorithm):
         spectrum = self.real.getDoubleArray().reshape(shape) + 1j * (
             self.imag.getDoubleArray().reshape(shape)
         )
-        self.output = self.real.newInstance(False)
+        self.output = DoubleImage(self.real, False)
         self.output.setDoubleArray(np.fft.ifft2(spectrum, norm="ortho").real.reshape(-1))
 
     @overload

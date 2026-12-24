@@ -34,14 +34,13 @@ class CircularWidthFactor(Algorithm):
         distance = np.sqrt(
             (X - centroid.x) * (X - centroid.x) + (Y - centroid.y) * (Y - centroid.y)
         )
-        rings = [
-            fdiv(
+        rings = np.zeros(self.slides)  # up front: too many slides fail here, not in the loop
+        for i in range(self.slides):
+            rings[i] = fdiv(
                 float(pixels[distance <= radius * (i + 1) / self.slides + 1e-9].sum()),
                 float(pixels.sum()),
             )
-            for i in range(self.slides)
-        ]
-        self.output = rings
+        self.output = rings.tolist()
 
     @staticmethod
     def invoke(img: Image | np.ndarray, slides: int) -> list[float]:

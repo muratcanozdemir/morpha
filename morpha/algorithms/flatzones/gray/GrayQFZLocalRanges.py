@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from ...._typing import AnyImage
 from ...._typing import UNSET
+from ...._validate import requireByteRange
 from ....Algorithm import Algorithm
 from ....ByteImage import ByteImage
 from ....GlobalException import GlobalException
@@ -29,6 +30,7 @@ class GrayQFZLocalRanges(Algorithm):
             raise GlobalException("Only grayscale images are supported")
         if not (0 <= self.alpha <= 255 and 0 <= self.omega <= 255):
             raise GlobalException("Arguments out of range.")
+        requireByteRange(self.input)
         xdim, ydim = self.input.getXDim(), self.input.getYDim()
         values = self.input.getByteArray().reshape(ydim, xdim, self.input.getCDim()).astype("int64")
         _, levels = marginal_zones(values, self.alpha, self.omega, self.connectivity)

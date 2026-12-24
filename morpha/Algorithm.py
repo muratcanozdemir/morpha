@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import functools
 import inspect
+import numbers
 from abc import ABC, abstractmethod
 
 import numpy as np
@@ -42,12 +43,25 @@ def _holdsNaN(value) -> bool:
     return isinstance(value, (float, np.floating)) and bool(np.isnan(value))
 
 
+def _requireIntegers(signature: inspect.Signature, names: list[str], args, kwargs) -> None:
+    """Raise if one of the arguments ``names`` is given something other than an integer."""
+    arguments = signature.bind(*args, **kwargs).arguments
+    for name in names:
+        if name in arguments and not isinstance(arguments[name], numbers.Integral):
+            raise GlobalException(f"{name} must be an integer, got {arguments[name]!r}")
+
+
 def _acceptingArrays(invoke):
     signature = inspect.signature(invoke)
     images = [
         name
         for name, parameter in signature.parameters.items()
         if str(parameter.annotation).split(" |")[0].strip("'") in _IMAGE_ANNOTATIONS
+    ]
+    integers = [
+        name
+        for name, parameter in signature.parameters.items()
+        if str(parameter.annotation).strip("'") == "int"
     ]
 
     @functools.wraps(invoke)
@@ -59,19 +73,23 @@ def _acceptingArrays(invoke):
             bound = signature.bind(*args, **kwargs)
             name = next(n for n, v in bound.arguments.items() if _holdsNaN(v))
             raise GlobalException(f"{name} must not be NaN")
-        if not any(isinstance(value, np.ndarray) for value in (*args, *kwargs.values())):
-            return invoke(*args, **kwargs)
-
-        from ._interop import from_numpy
-
-        bound = signature.bind(*args, **kwargs)
         converted = False
-        for name in images:
-            value = bound.arguments.get(name)
-            if isinstance(value, np.ndarray):
-                bound.arguments[name] = from_numpy(value)
-                converted = True
-        result = invoke(*bound.args, **bound.kwargs)
+        if any(isinstance(value, np.ndarray) for value in (*args, *kwargs.values())):
+            from ._interop import from_numpy
+
+            bound = signature.bind(*args, **kwargs)
+            for name in images:
+                value = bound.arguments.get(name)
+                if isinstance(value, np.ndarray):
+                    bound.arguments[name] = from_numpy(value)
+                    converted = True
+            args, kwargs = bound.args, bound.kwargs
+        try:
+            result = invoke(*args, **kwargs)
+        except (TypeError, IndexError, ValueError):
+            # A float where a count or a size belongs; whole-number arguments are not at fault.
+            _requireIntegers(signature, integers, args, kwargs)
+            raise
         return _toArrays(result) if converted else result
 
     return wrapper

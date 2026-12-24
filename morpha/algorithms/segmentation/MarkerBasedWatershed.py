@@ -8,7 +8,7 @@ import numpy as np
 
 from ..._typing import AnyImage
 from ..._typing import UNSET
-from ..._validate import neighbourhood
+from ..._validate import neighbourhood, requireByteRange
 from ...Algorithm import Algorithm
 from ...Image import Image
 from ...IntegerImage import IntegerImage
@@ -29,6 +29,7 @@ class MarkerBasedWatershed(Algorithm):
             self.inputImage.getXDim(),
             self.inputImage.getYDim(),
         )
+        requireByteRange(self.inputImage)
         levels = self.inputImage.getByteArray().reshape(ydim, xdim, cdim)
         steps = [(-1, -1), (0, -1), (1, -1), (-1, 0), (1, 0), (-1, 1), (0, 1), (1, 1)]
         neighbourhood(self.connectivity)

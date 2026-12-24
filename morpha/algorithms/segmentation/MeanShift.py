@@ -20,6 +20,7 @@ from ..._typing import AnyImage
 from ..._typing import UNSET
 from ... import _accel
 from ..._numerics import det_pow_arr, round_half_up_arr
+from ..._validate import requireByteRange
 from ...Algorithm import Algorithm
 from ...ByteImage import ByteImage
 from ...GlobalException import GlobalException
@@ -178,6 +179,7 @@ class MeanShift(Algorithm):
             raise GlobalException("Only color images are supported")
         if not (0 < self.spatial < np.inf and 0 < self.band < np.inf):
             raise GlobalException("The bandwidths must be positive and finite")
+        requireByteRange(self.input)
         xdim, ydim = self.input.getXDim(), self.input.getYDim()
         colors = _luv(self.input)
         positions, modes = _modes(colors, xdim, ydim, self.spatial, self.band)

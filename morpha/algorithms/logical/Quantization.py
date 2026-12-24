@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from ..._typing import AnyImage
 from ..._typing import UNSET
+from ..._validate import requireByteRange
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -25,6 +26,7 @@ class Quantization(Algorithm):
         if self.bit < 1 or self.bit > 8:
             raise GlobalException("The bit number must be in [1, 8]")
 
+        requireByteRange(self.input)
         self.output.setByteArray(self.input.getByteArray() & _MASK[self.bit - 1])
 
     @staticmethod
