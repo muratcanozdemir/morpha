@@ -31,8 +31,10 @@ jobs:
       - name: Generate the API reference pages
         run: python3 scripts/gen_api_docs.py
 
-      # The API reference is read from the source, so the package (and its
-      # Rust extension) is not built.
+      # The demo pages show what morpha computes, so the package is built.
+      - name: Compute the demo images
+        run: uv run --locked --no-default-groups --extra io python scripts/gen_demos.py
+
       - name: Build the site
         run: uv run --locked --only-group docs zensical build --clean
 

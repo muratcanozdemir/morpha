@@ -22,6 +22,7 @@ See [Installation](installation.md) for other ways to install.
 
 - [Installation](installation.md)
 - [Quick start](quickstart.md)
+- Demos: [morphology](demos/morphology.md), [area filtering](demos/area-filtering.md) and [watershed](demos/watershed.md)
 - [Behaviour notes](behaviour.md): errors, boolean images and numerics
 - [API reference](api/core.md)
 - [References](references.md): the papers behind the methods
