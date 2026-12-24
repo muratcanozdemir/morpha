@@ -14,6 +14,7 @@ import numpy as np
 from ..._typing import AnyImage
 from ..._typing import UNSET
 from ..._numerics import det_cos_arr, det_sin_arr, round_half_up_arr
+from ..._validate import requireNoNaN
 from ...Algorithm import Algorithm
 from ...Image import Image
 from ...IntegerImage import IntegerImage
@@ -34,6 +35,7 @@ class HoughTransformLine(Algorithm):
         self.outputFields = "output"
 
     def execute(self) -> None:
+        requireNoNaN(self.input)
         diag = self.input.getDiagonal()
         self.output = IntegerImage(180, 2 * diag, self.input.getCDim())
         self.output.fill(0)

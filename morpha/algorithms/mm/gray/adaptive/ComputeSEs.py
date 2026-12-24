@@ -18,7 +18,7 @@ import numpy as np
 from typing import cast
 from ....._typing import UNSET
 from ..... import _accel
-from ....._validate import requireAtLeast
+from ....._validate import requireAtLeast, requireNoNaN
 from .....Algorithm import Algorithm
 from .....GlobalException import GlobalException
 from .....Image import Image
@@ -51,6 +51,8 @@ class ComputeSEs(Algorithm):
 
         if self.cdim != 1:
             raise GlobalException("Only grayscale images are supported")
+
+        requireNoNaN(self.input)
 
         # filled in below, one element per pixel
         self.output = cast("list[list[FlatSE]]", [[None] * self.ydim for _ in range(self.xdim)])

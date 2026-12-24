@@ -36,17 +36,13 @@ class ZernikeMoment(Algorithm):
         if self.input.getCDim() != 1:
             raise GlobalException("Only grayscale images are supported")
         if (self.n - abs(self.m)) % 2 != 0 or abs(self.m) > self.n:
-            raise GlobalException("n - |m| must be even and not negative")
+            raise GlobalException(
+                f"n - |m| must be even and not negative, got n = {self.n}, m = {self.m}"
+            )
         self.m = abs(self.m)
 
         self.xdim = self.input.getXDim()
         self.ydim = self.input.getYDim()
-
-        diff = self.n - abs(self.m)
-        if self.n < 0 or abs(self.m) > self.n or diff % 2 != 0:
-            raise GlobalException(
-                f"n - |m| must be even and not negative, got n = {self.n}, m = {self.m}"
-            )
 
         # The centre of the image, between pixels where a side is even, so that mirrored and
         # rotated images have the same magnitudes.

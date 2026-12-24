@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from ..._typing import AnyImage
 from ..._typing import UNSET
+from ..._validate import requireByteRange
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
 from ...GlobalException import GlobalException
@@ -28,6 +29,7 @@ class RGB2RGB64(Algorithm):
         # trunc_div(v, 64) == v // 64 for the non-negative v this always sees
         # (getXYCByte's range is [0, 255]), so plain floor-division is safe
         # here without needing an trunc_div_arr helper.
+        requireByteRange(self.input)
         rgb = self.input.getByteArray()
         self.output.setByteArray((rgb // 64) * 64)
 

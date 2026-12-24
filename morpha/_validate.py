@@ -24,6 +24,7 @@ def requireLabels(img: Image) -> IntegerImage:
 
 def requireByteRange(img: Image) -> None:
     """Raise unless every pixel of ``img`` reads as a byte, from 0 to 255."""
+    requireNoNaN(img)  # which would read as 0
     values = img.getByteArray()
     if values.size and (values.min() < 0 or values.max() > 255):
         raise GlobalException("Pixel values are outside the byte range ([0, 1] for a DoubleImage)")

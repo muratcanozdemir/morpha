@@ -41,6 +41,7 @@ from morpha.algorithms.shape.FourierDescriptor import FourierDescriptor
 from morpha.algorithms.shape.MultiScaleCCCount import MultiScaleCCCount
 from morpha.algorithms.geometric.Rotation import Rotation
 from morpha.algorithms.mm.gray.adaptive import ComputeSEs
+from morpha.algorithms.segmentation.HysteresisThreshold import HysteresisThreshold
 from morpha.algorithms.noise import Gaussian, SaltAndPepper
 from morpha.algorithms.mm.gray import GDilation
 from morpha.algorithms.segmentation.Threshold import Threshold
@@ -445,3 +446,59 @@ def test_orientations_do_not_depend_on_the_scale_of_huge_pixels(scale):
     np.testing.assert_allclose(
         OrientationMap.invoke(pixels * scale, 3), OrientationMap.invoke(pixels, 3), atol=1e-12
     )
+
+
+@pytest.mark.parametrize(
+    "path, arguments",
+    [
+        ("flatzones.gray.GrayQFZ", (0, 0)),
+        ("flatzones.gray.GrayQFZLocalRanges", (0, 0)),
+        ("segmentation.MarkerBasedWatershed", ()),
+        ("logical.Quantization", (4,)),
+        ("mm.gray.adaptive.ComputeSEs", (1,)),
+        ("hough.HoughTransformLine", ()),
+        ("hough.HoughTransformCircle", ()),
+        ("histogram.Histogram", (False,)),
+    ],
+)
+def test_byte_readers_reject_nan_pixels(path, arguments):
+    pixels = np.array([[0.0, 0.5, np.nan, 1.0]])
+    with pytest.raises(GlobalException, match="NaN"):
+        algorithm(path).invoke(pixels, *arguments)
+
+
+@pytest.mark.parametrize(
+    "path, arguments",
+    [
+        ("flatzones.color.ColorQFZRGBMarginal", (0, 0)),
+        ("conversion.RGB2XYZ", ()),
+        ("conversion.RGB2RGB64", ()),
+        ("conversion.NonUniformHSY733", ()),
+        ("texture.MultiTextonHistogram", ()),
+        ("segmentation.MeanShift", (2.0, 2.0)),
+    ],
+)
+def test_colour_byte_readers_reject_pixels_outside_the_byte_range(path, arguments):
+    with pytest.raises(GlobalException, match="byte range"):
+        algorithm(path).invoke(np.full((3, 3, 3), 2.0), *arguments)
+
+
+@pytest.mark.parametrize(
+    "path, arguments, name",
+    [
+        ("histogram.Histogram", (False, 2.5), "levels"),
+        ("mm.gray.GRankFilter", (FlatSE.square(3), 2.5), "rank"),
+        ("shape.FourierDescriptor", (2.5,), "coeffs"),
+        ("logical.Quantization", (2.5,), "bit"),
+    ],
+)
+def test_fractions_are_rejected_where_an_integer_belongs(path, arguments, name):
+    pixels = np.full((5, 5), 200, np.uint8)
+    with pytest.raises(GlobalException, match=f"{name} must be an integer"):
+        algorithm(path).invoke(pixels, *arguments)
+
+
+def test_hysteresis_thresholds_may_lie_outside_the_unit_range():
+    pixels = np.array([[0.0, 2.5, 3.5, 0.0, 2.5]])
+    kept = HysteresisThreshold.invoke(pixels, 2.0, 3.0)
+    assert kept.tolist() == [[0.0, 1.0, 1.0, 0.0, 0.0]]

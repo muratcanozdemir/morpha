@@ -7,6 +7,7 @@ import numpy as np
 from ..._typing import AnyImage
 from ..._typing import UNSET
 from ..._numerics import det_pow_arr
+from ..._validate import requireByteRange
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
 from ...GlobalException import GlobalException
@@ -35,6 +36,7 @@ class RGB2XYZ(Algorithm):
         if cdim != 3:
             raise GlobalException("The input must be a tristumulus RGB image")
 
+        requireByteRange(self.input)
         rgb = self.input.getByteArray().reshape(ydim, xdim, cdim).astype(np.float64)
         N = srgb_to_linear(rgb / 255.0)
         rN, gN, bN = N[:, :, 0], N[:, :, 1], N[:, :, 2]

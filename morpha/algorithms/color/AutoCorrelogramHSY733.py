@@ -10,7 +10,7 @@ from __future__ import annotations
 import numpy as np
 
 from ..._typing import UNSET
-from ..._validate import requireQuantisedHSY
+from ..._validate import requireByteRange, requireQuantisedHSY
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -33,6 +33,7 @@ class AutoCorrelogramHSY733(Algorithm):
         xdim = self.input.getXDim()
         ydim = self.input.getYDim()
 
+        requireByteRange(self.input)
         pixels = self.input.getByteArray().reshape(ydim, xdim, 3)
         requireQuantisedHSY(pixels, (7, 3, 3), "NonUniformHSY733")
         p0 = pixels[:, :, 0]

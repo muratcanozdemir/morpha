@@ -6,6 +6,7 @@ import numpy as np
 
 from ..._typing import AnyImage
 from ..._typing import UNSET
+from ..._validate import requireByteRange
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
 from ...GlobalException import GlobalException
@@ -34,6 +35,7 @@ class RGB2cRGB(Algorithm):
         # being zero always means the numerator is zero too -- exactly the
         # fdiv(0, 0) -> NaN case, never the Infinity one. That collapses to
         # a plain np.where without needing a general fdiv_arr.
+        requireByteRange(self.input)
         rgb = self.input.getByteArray().reshape(ydim, xdim, cdim).astype(np.float64)
         s = rgb[:, :, 0] + rgb[:, :, 1] + rgb[:, :, 2]
         with np.errstate(invalid="ignore", divide="ignore"):

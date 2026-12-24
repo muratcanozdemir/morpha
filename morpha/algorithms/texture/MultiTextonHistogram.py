@@ -13,6 +13,7 @@ import numpy as np
 
 from ..._typing import UNSET
 from ..._numerics import det_acos_arr
+from ..._validate import requireByteRange
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -33,6 +34,7 @@ class MultiTextonHistogram(Algorithm):
         if self.input.getCDim() != 3:
             raise GlobalException("Only color images are supported")
 
+        requireByteRange(self.input)
         width = self.input.getXDim()
         height = self.input.getYDim()
 

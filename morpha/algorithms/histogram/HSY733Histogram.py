@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 
 from ..._typing import UNSET
-from ..._validate import requireQuantisedHSY
+from ..._validate import requireByteRange, requireQuantisedHSY
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -27,6 +27,7 @@ class HSY733Histogram(Algorithm):
         if cdim != 3:
             raise GlobalException("Only color images are supported")
 
+        requireByteRange(self.inputImage)
         pixels = self.inputImage.getByteArray().reshape(ydim, xdim, cdim)
         requireQuantisedHSY(pixels, (7, 3, 3), "NonUniformHSY733")
         hue = pixels[:, :, 0]

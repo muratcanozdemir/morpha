@@ -7,6 +7,7 @@ import numpy as np
 from ..._typing import AnyImage
 from ..._typing import UNSET
 from ..._numerics import trunc_int32_arr
+from ..._validate import requireByteRange
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -27,6 +28,7 @@ class NonUniformHSY733(Algorithm):
         if cdim != 3:
             raise GlobalException("Only color images are supported")
 
+        requireByteRange(self.input)
         self.output = self.input.newInstance(True)
 
         # The 7 hue conditions are exhaustive: each upper bound is the next lower bound, and the

@@ -22,17 +22,19 @@ class HysteresisThreshold(Algorithm):
         self.outputFields = "output"
 
     def execute(self) -> None:
-        low = max(0.0, min(self.lowThreshold, 1.0))
-        high = max(0.0, min(self.highThreshold, 1.0))
+        low, high = self.lowThreshold, self.highThreshold
         if low >= high:
             raise GlobalException("Low threshold must be inferior to high threshold")
         xdim, ydim, cdim = self.input.getXDim(), self.input.getYDim(), self.input.getCDim()
         pixels = self.input.getDoubleArray().reshape(ydim, xdim, cdim)
         result = np.zeros_like(pixels)
         for c in range(cdim):
-            # The tolerance of ``Threshold``: the byte k reads a hair below k / 255.
-            weak = pixels[:, :, c] - low >= -1.0e-8
-            strong = pixels[:, :, c] - high >= -1.0e-8
+            # The tolerance of ``Threshold``: the byte k reads a hair below k / 255. The first
+            # test of each is for infinities, whose difference is NaN.
+            channel = pixels[:, :, c]
+            with np.errstate(invalid="ignore"):
+                weak = (channel >= low) | (channel - low >= -1.0e-8)
+                strong = (channel >= high) | (channel - high >= -1.0e-8)
             stack = list(zip(*np.nonzero(strong)))
             kept = strong.copy()
             while stack:

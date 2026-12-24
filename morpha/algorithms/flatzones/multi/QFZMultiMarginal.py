@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from ...._typing import AnyImage
 from ...._typing import UNSET
+from ...._validate import requireByteRange
 from ....Algorithm import Algorithm
 from ....GlobalException import GlobalException
 from ....Image import Image
@@ -31,6 +32,7 @@ class QFZMultiMarginal(Algorithm):
     def execute(self) -> None:
         if not (0 <= self.alpha <= 255 and 0 <= self.omega <= 255):
             raise GlobalException("Arguments out of range.")
+        requireByteRange(self.input)
         xdim, ydim = self.input.getXDim(), self.input.getYDim()
         values = self.input.getByteArray().reshape(ydim, xdim, self.input.getCDim()).astype("int64")
         labels, _ = marginal_zones(values, self.alpha, self.omega, self.connectivity)

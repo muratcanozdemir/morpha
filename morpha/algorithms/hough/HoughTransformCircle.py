@@ -7,6 +7,7 @@ import numpy as np
 from ..._typing import AnyImage
 from ..._typing import UNSET
 from ..._numerics import det_cos_arr, det_sin_arr, round_half_up_arr
+from ..._validate import requireNoNaN
 from ...Algorithm import Algorithm
 from ...ByteImage import ByteImage
 from ...Image import Image
@@ -22,6 +23,7 @@ class HoughTransformCircle(Algorithm):
         self.outputFields = "output"
 
     def execute(self) -> None:
+        requireNoNaN(self.input)
         self.output = ByteImage(self.input, False)
         self.output.fill(0)
 
