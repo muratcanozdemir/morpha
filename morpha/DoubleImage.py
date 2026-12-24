@@ -24,7 +24,7 @@ class DoubleImage(Image):
 
     _DTYPE = np.float64
 
-    byteToDouble = 0.00392156862745098
+    byteToDouble = 1.0 / 255.0
     MAX_VALUE = 1.0
     MIN_VALUE = 0.0
 

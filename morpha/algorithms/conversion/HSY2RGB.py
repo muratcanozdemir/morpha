@@ -25,8 +25,8 @@ from ...ByteImage import ByteImage
 from ...GlobalException import GlobalException
 from ...Image import Image
 
-_PI_OVER_3 = 1.047197551196598
-_TWO_PI_OVER_3 = 2.094395102393195
+_PI_OVER_3 = math.pi / 3.0
+_TWO_PI_OVER_3 = 2.0 * math.pi / 3.0
 
 
 class HSY2RGB(Algorithm):

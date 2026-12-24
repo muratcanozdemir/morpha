@@ -28,6 +28,9 @@
 - `DistanceTransform`, `FeatureTransform` and other byte-valued distances
   saturate at 255, and `DistanceTransform` counts pixels outside the image as
   background; `EuclideanDistanceTransform` returns exact, uncapped doubles.
+- A NaN weight of a `NonFlatSE` leaves that pixel out of the element, as in the
+  corners of `NonFlatSE.cylinder` and `cone`. A cylinder is the circle of
+  `FlatSE.circle` and its centre, not a filled disc; `FlatSE.disk` is filled.
 - A pixel whose structuring element lies wholly outside the image keeps its
   value. That needs an element without its centre, or with its centre outside
   its own grid, which shifts the element.

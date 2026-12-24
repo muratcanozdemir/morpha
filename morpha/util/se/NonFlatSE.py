@@ -45,11 +45,13 @@ class NonFlatSE(DoubleImage):
 
     @staticmethod
     def cylinder(radius: int, height: float) -> "NonFlatSE":
+        """The centre and the circle of ``FlatSE.circle``, all at ``height``; the other pixels
+        are NaN, outside the element."""
         if radius < 1:
             radius = 1
         size = radius * 2 + 1
 
-        se = NonFlatSE.box(size, size, -1.0)
+        se = NonFlatSE.box(size, size, math.nan)
         se.setXYDouble(se.center.x, se.center.y, height)
 
         perimeter = 8 * radius
@@ -61,6 +63,8 @@ class NonFlatSE(DoubleImage):
 
     @staticmethod
     def cone(radius: int, height: float) -> "NonFlatSE":
+        """A disc whose weights fall from ``height`` at the centre with the distance from it;
+        the other pixels are NaN, outside the element."""
         if radius < 1:
             radius = 1
         size = radius * 2 + 1
@@ -74,32 +78,20 @@ class NonFlatSE(DoubleImage):
                 if dist <= radius:
                     se.setXYDouble(x, y, height * (maxDist - dist) / maxDist)
                 else:
-                    se.setXYDouble(x, y, -1.0)
+                    se.setXYDouble(x, y, math.nan)
         return se
 
     @staticmethod
     def Gaussian(radius: int) -> "NonFlatSE":
+        """A Gaussian of standard deviation ``radius / 3``, cut at ``radius`` and summing to 1."""
         if radius < 1:
             radius = 1
         r = radius * 2 + 1
 
         dimg = DoubleImage(r, r, 1)
-        vector = np.zeros(r, dtype=np.float64)
-
         sigma = radius / 3.0
         sigma22 = 2.0 * sigma * sigma
-        sigmaPi2 = TWO_PI * sigma
-        sqrtSigmaPi2 = math.sqrt(sigmaPi2)
-        radius2 = radius * radius
-
-        index = 0
-        for x in range(-1 * radius, radius + 1):
-            distance = x * x
-            if distance > radius2:
-                vector[index] = 0.0
-            else:
-                vector[index] = det_exp(-1.0 * distance / sigma22) / sqrtSigmaPi2
-            index += 1
+        vector = [det_exp(-(x * x) / sigma22) for x in range(-radius, radius + 1)]
 
         total = 0.0
         for x in range(r):
@@ -121,7 +113,8 @@ class NonFlatSE(DoubleImage):
             for y in range(self.getYDim()):
                 M[y, x] = self.getXYDouble(x, y)
 
-        if np.linalg.matrix_rank(M) != 1:
+        # An element with pixels left out has no row and column factors.
+        if np.isnan(M).any() or np.linalg.matrix_rank(M) != 1:
             return None
 
         U, S, Vt = np.linalg.svd(M)

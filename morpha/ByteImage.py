@@ -20,7 +20,7 @@ from .Image import Image
 
 def _level(p: float) -> int:
     """The stored level of a double: the nearest one, saturating outside [0, 1]."""
-    return max(-128, min(127, round_half_up(255.0 * p + -128.0)))
+    return max(-128, min(127, round_half_up(255.0 * p - 128.0)))
 
 
 class ByteImage(Image):
@@ -62,7 +62,7 @@ class ByteImage(Image):
         self._pixels[:] = _level(p)
 
     def fillInt(self, p: int) -> None:
-        self._pixels[:] = wrap_int8(p + -128)
+        self._pixels[:] = wrap_int8(p - 128)
 
     def fillBoolean(self, p: bool) -> None:
         self._pixels[:] = 127 if p else -128
@@ -75,10 +75,10 @@ class ByteImage(Image):
         self._pixels[i] = 127 if p else -128
 
     def getByte(self, i: int) -> int:
-        return int(self._pixels[i]) - -128
+        return int(self._pixels[i]) + 128
 
     def setByte(self, i: int, p: int) -> None:
-        self._pixels[i] = wrap_int8(p + -128)
+        self._pixels[i] = wrap_int8(p - 128)
 
     def getInt(self, i: int) -> int:
         return byte_to_level(self.getByte(i))
@@ -87,7 +87,7 @@ class ByteImage(Image):
         self._pixels[i] = level_to_byte(wrap_int32(p)) - 128
 
     def getDouble(self, i: int) -> float:
-        return (1.0 / 255.0) * (int(self._pixels[i]) - -128)
+        return (1.0 / 255.0) * (int(self._pixels[i]) + 128)
 
     def setDouble(self, i: int, p: float) -> None:
         self._pixels[i] = _level(p)

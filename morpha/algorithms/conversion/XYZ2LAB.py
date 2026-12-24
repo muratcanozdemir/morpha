@@ -13,7 +13,8 @@ from ...DoubleImage import DoubleImage
 from ...GlobalException import GlobalException
 from ...Image import Image
 
-_THRESHOLD = 0.008855999999999999
+_THRESHOLD = 0.008856
+_SLOPE = 903.3
 
 
 class XYZ2LAB(Algorithm):
@@ -45,17 +46,17 @@ class XYZ2LAB(Algorithm):
             Xfrac = np.where(
                 Xfrac > _THRESHOLD,
                 det_pow_arr(Xfrac, 1.0 / 3.0),
-                (903.29999999999995 * Xfrac + 16.0) / 116.0,
+                (_SLOPE * Xfrac + 16.0) / 116.0,
             )
             Yfrac = np.where(
                 Yfrac > _THRESHOLD,
                 det_pow_arr(Yfrac, 1.0 / 3.0),
-                (903.29999999999995 * Yfrac + 16.0) / 116.0,
+                (_SLOPE * Yfrac + 16.0) / 116.0,
             )
             Zfrac = np.where(
                 Zfrac > _THRESHOLD,
                 det_pow_arr(Zfrac, 1.0 / 3.0),
-                (903.29999999999995 * Zfrac + 16.0) / 116.0,
+                (_SLOPE * Zfrac + 16.0) / 116.0,
             )
 
         lab = np.empty((ydim, xdim, cdim), dtype=np.float64)
@@ -77,15 +78,15 @@ class XYZ2LAB(Algorithm):
         if Xfrac > _THRESHOLD:
             Xfrac = det_pow(Xfrac, 1.0 / 3.0)
         else:
-            Xfrac = (903.29999999999995 * Xfrac + 16.0) / 116.0
+            Xfrac = (_SLOPE * Xfrac + 16.0) / 116.0
         if Yfrac > _THRESHOLD:
             Yfrac = det_pow(Yfrac, 1.0 / 3.0)
         else:
-            Yfrac = (903.29999999999995 * Yfrac + 16.0) / 116.0
+            Yfrac = (_SLOPE * Yfrac + 16.0) / 116.0
         if Zfrac > _THRESHOLD:
             Zfrac = det_pow(Zfrac, 1.0 / 3.0)
         else:
-            Zfrac = (903.29999999999995 * Zfrac + 16.0) / 116.0
+            Zfrac = (_SLOPE * Zfrac + 16.0) / 116.0
 
         return [
             116.0 * Yfrac - 16.0,

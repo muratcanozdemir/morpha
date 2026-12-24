@@ -37,7 +37,7 @@ class NonUniformHSY744(Algorithm):
         sOut = trunc_int32_arr(np.floor(s / 64.0))
         iOut = trunc_int32_arr(np.floor(i / 64.0))
 
-        hScaled = trunc_int32_arr(np.floor(h * 1.411764705882353))
+        hScaled = trunc_int32_arr(np.floor(h * (360.0 / 255.0)))
         hOut = np.select(
             [
                 (hScaled >= 330) | (hScaled <= 22),

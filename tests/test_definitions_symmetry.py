@@ -22,7 +22,9 @@ MIRRORS = {
 
 
 def symmetric(a: np.ndarray) -> bool:
-    return all(np.array_equal(mirror(a), a) for mirror in MIRRORS.values())
+    return all(
+        np.array_equal(mirror(a), a, equal_nan=a.dtype.kind == "f") for mirror in MIRRORS.values()
+    )
 
 
 @pytest.mark.parametrize("radius", range(1, 41))
