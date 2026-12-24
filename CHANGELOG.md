@@ -1,5 +1,44 @@
 # Changelog
 
+## [0.4.0](https://github.com/muratcanozdemir/morpha/compare/v0.3.0...v0.4.0) (2026-12-24)
+
+
+### ⚠ BREAKING CHANGES
+
+* NonFlatSE.cylinder and cone hold NaN instead of -1 outside the element, and MeanFilter.invoke uses the next odd size for an even one.
+* byte-based operators raise on NaN or out-of-range pixels, HysteresisThreshold and Canny no longer clamp their thresholds, and IDFT2D always returns a DoubleImage.
+* BitMix and LexicoCIELAB raise on other than three channels, CustomLexico on a channel count unlike its order or an order that is not a permutation, and CompositeOrdering on other than three orderings. Some of these calls returned a result.
+* OSR.invoke raises on maps of different sizes, and SuperposeBorders.invoke on colour values outside 0 to 255.
+* macOS is no longer supported and releases carry no macOS wheel.
+* invoke raises GlobalException on NaN arguments and on a negative standard deviation, tolerance, fraction or moment order, where these calls returned a result.
+* PCA, OrientationMap and OrientationHistogram reject infinite pixels, and images with no channels are rejected.
+* invoke raises GlobalException on an image with no pixels, and on lengths, steps or counts below their minimum, where some of these calls returned an empty or meaningless result.
+
+### Features
+
+* deprecate helpers that nothing in the library calls ([#39](https://github.com/muratcanozdemir/morpha/issues/39)) ([cfbfb3c](https://github.com/muratcanozdemir/morpha/commit/cfbfb3c8a95a61af4406b3be6ff413c9135d7e12))
+
+
+### Bug Fixes
+
+* end iterations on infinite pixels and reject meaningless inputs ([#28](https://github.com/muratcanozdemir/morpha/issues/28)) ([119aa87](https://github.com/muratcanozdemir/morpha/commit/119aa8777c6f08ec30e84e8399135ad4334c25c6))
+* handle arrays, booleans and edge arguments that failed or gave meaningless results ([#33](https://github.com/muratcanozdemir/morpha/issues/33)) ([37d7832](https://github.com/muratcanozdemir/morpha/commit/37d7832bc0f17f4820a4d1b18b3d4342285d87d0))
+* handle infinite pixels, missing channels and sizes too large to hold ([#30](https://github.com/muratcanozdemir/morpha/issues/30)) ([62e545d](https://github.com/muratcanozdemir/morpha/commit/62e545da3643c382fe3ba5fa4cb3a391cf84e935))
+* handle off-grid element centres, wrong channel counts and kernel memory errors ([#34](https://github.com/muratcanozdemir/morpha/issues/34)) ([8a73d7a](https://github.com/muratcanozdemir/morpha/commit/8a73d7af4129ca16526994a4369682bede61f7b5))
+* leave pixels outside cylinders and cones out, and round even mean filters up ([#36](https://github.com/muratcanozdemir/morpha/issues/36)) ([6d2dc76](https://github.com/muratcanozdemir/morpha/commit/6d2dc76c2e162c58cedc23310786e9fe802f7e54))
+* reject NaN and negative arguments, and stop crashing on huge ones ([#31](https://github.com/muratcanozdemir/morpha/issues/31)) ([c288f1f](https://github.com/muratcanozdemir/morpha/commit/c288f1fb3def8c2d9994bb6b8c862635329efe6a))
+* reject unreadable pixels and fractional counts, and stop clamping hysteresis thresholds ([#35](https://github.com/muratcanozdemir/morpha/issues/35)) ([1f4012e](https://github.com/muratcanozdemir/morpha/commit/1f4012e1dbf511e186560bd7cf0bf61b13b915a1))
+
+
+### Documentation
+
+* add demo pages for morphology, area filtering and watershed ([#37](https://github.com/muratcanozdemir/morpha/issues/37)) ([019a603](https://github.com/muratcanozdemir/morpha/commit/019a603b7c88677bb60465080294299b6f912676))
+
+
+### Build System
+
+* drop macOS support ([#32](https://github.com/muratcanozdemir/morpha/issues/32)) ([0e2acfa](https://github.com/muratcanozdemir/morpha/commit/0e2acfad08f310f0e99ac7a056166e9dbcf75c78))
+
 ## [0.3.0](https://github.com/muratcanozdemir/morpha/compare/v0.2.0...v0.3.0) (2026-12-23)
 
 
