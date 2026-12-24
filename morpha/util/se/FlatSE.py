@@ -23,13 +23,12 @@ TWO_PI = math.tau
 
 
 class FlatSE(BooleanImage):
-    __slots__ = ("center", "coords", "listCoords", "BOX")
+    __slots__ = ("center", "coords", "BOX")
 
     def __init__(self, xdim: int, ydim: int, center: Point):
         super().__init__(xdim, ydim, 1)
         self.center = center
         self.coords: list[Point] | None = None
-        self.listCoords: list[Point] | None = None
         self.BOX = False
 
     # ------------------------------------------------------------------
@@ -85,16 +84,6 @@ class FlatSE(BooleanImage):
         return se
 
     @staticmethod
-    def partiallyFilledDisk(radius: int, radius2: int) -> "FlatSE":
-        se = FlatSE.circle(radius)
-        size = radius * 2 + 1
-        for x in range(size):
-            for y in range(size):
-                if Distance.EuclideanDistance(x, y, se.center.x, se.center.y) <= radius2:
-                    se.setXYBoolean(x, y, True)
-        return se
-
-    @staticmethod
     def cross(size: int) -> "FlatSE":
         size = FlatSE._sizeControl(size)
         se = FlatSE(size, size, Point(trunc_div(size, 2), trunc_div(size, 2)))
@@ -143,75 +132,6 @@ class FlatSE(BooleanImage):
             x, y = FlatSE._arcPoint(se, radius, i, perimeter)
             se.setXYBoolean(x, y, True)
         return se
-
-    @staticmethod
-    def centerlessCircle(radius: int) -> "FlatSE":
-        if radius < 1:
-            radius = 1
-        size = radius * 2 + 1
-        se = FlatSE(size, size, Point(trunc_div(size, 2), trunc_div(size, 2)))
-        se.fillBoolean(False)
-        coords: list[Point] = []
-        se.listCoords = coords
-
-        perimeter = 8 * radius
-        for i in range(perimeter):
-            x, y = FlatSE._arcPoint(se, radius, i, perimeter)
-            se.setXYBoolean(x, y, True)
-            FlatSE._addListCoord(coords, x - se.center.x, y - se.center.y)
-        return se
-
-    @staticmethod
-    def _addListCoord(a: list, x: int, y: int) -> None:
-        for p in a:
-            if p.x == x and p.y == y:
-                return
-        a.append(Point(x, y))
-
-    @staticmethod
-    def partialArcs(radius: int) -> list["FlatSE"]:
-        return FlatSE._partialArcs(radius, 4)
-
-    @staticmethod
-    def _partialArcs(radius: int, n: int) -> list["FlatSE"]:
-        if radius < 1:
-            radius = 1
-        size = radius * 2 + 1
-
-        ses = []
-        for j in range(n):
-            se = FlatSE(size, size, Point(trunc_div(size, 2), trunc_div(size, 2)))
-            se.fillBoolean(False)
-            se.setXYBoolean(radius, radius, True)
-
-            perimeter = 8 * radius
-            q = trunc_div(perimeter, n)
-            for i in range(j * q, q * (j + 1)):
-                x, y = FlatSE._arcPoint(se, radius, i, perimeter)
-                se.setXYBoolean(x, y, True)
-            ses.append(se)
-        return ses
-
-    @staticmethod
-    def partialCircles(radius: int) -> list["FlatSE"]:
-        if radius < 1:
-            radius = 1
-        size = radius * 2 + 1
-
-        ses = []
-        for j in range(4):
-            se = FlatSE(size, size, Point(trunc_div(size, 2), trunc_div(size, 2)))
-            se.fillBoolean(False)
-            se.setXYBoolean(radius, radius, True)
-
-            perimeter = 8 * radius
-            q = trunc_div(perimeter, 4)
-            for i in range(perimeter):
-                if i < j * q or i >= (j + 1) * q:
-                    x, y = FlatSE._arcPoint(se, radius, i, perimeter)
-                    se.setXYBoolean(x, y, True)
-            ses.append(se)
-        return ses
 
     @staticmethod
     def pointCouples(radius: int) -> list["FlatSE"]:
@@ -284,6 +204,3 @@ class FlatSE(BooleanImage):
                     k += 1
         self.coords = coords
         return coords
-
-    def getListCoords(self):
-        return self.listCoords

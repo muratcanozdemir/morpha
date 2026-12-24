@@ -6,9 +6,8 @@ import numpy as np
 
 from ..._typing import AnyImage
 from ..._typing import UNSET
-from ..._numerics import det_pow, det_pow_arr, round_half_up_arr, trunc_int32_arr
+from ..._numerics import det_pow, det_pow_arr
 from ...Algorithm import Algorithm
-from ...ByteImage import ByteImage
 from ...DoubleImage import DoubleImage
 from ...GlobalException import GlobalException
 from ...Image import Image
@@ -93,21 +92,6 @@ class XYZ2LAB(Algorithm):
             500.0 * (Xfrac - Yfrac),
             200.0 * (Yfrac - Zfrac),
         ]
-
-    @staticmethod
-    def scaleToByte(lab: Image) -> Image:
-        bimg = ByteImage(lab, False)
-
-        xdim, ydim, cdim = lab.getXDim(), lab.getYDim(), lab.getCDim()
-        doubles = lab.getDoubleArray().reshape(ydim, xdim, cdim)
-
-        out = np.empty((ydim, xdim, cdim), dtype=np.int64)
-        out[:, :, 0] = trunc_int32_arr(round_half_up_arr(doubles[:, :, 0] * 2.55))
-        out[:, :, 1] = trunc_int32_arr(round_half_up_arr(doubles[:, :, 1] + 128.0))
-        out[:, :, 2] = trunc_int32_arr(round_half_up_arr(doubles[:, :, 2] + 128.0))
-
-        bimg.setByteArray(out.reshape(-1))
-        return bimg
 
     @staticmethod
     def invoke(image: AnyImage) -> AnyImage:

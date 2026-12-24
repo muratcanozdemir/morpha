@@ -47,10 +47,5 @@ class XYZ2RGB(Algorithm):
         self.output.setByteArray(_encode(linear).reshape(-1))
 
     @staticmethod
-    def convert(X: float, Y: float, Z: float) -> list[int]:
-        m = _XYZ_TO_RGB
-        return _encode(m[:, 0] * X + m[:, 1] * Y + m[:, 2] * Z).tolist()
-
-    @staticmethod
     def invoke(image: AnyImage) -> AnyImage:
         return XYZ2RGB().preprocess(image)

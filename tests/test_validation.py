@@ -213,11 +213,6 @@ def test_set_channel_keeps_double_values_and_checks_its_arguments():
         image.setChannel(DoubleImage(3, 2), 0)
 
 
-def test_interpolated_read_just_below_a_pixel():
-    image = from_numpy(np.arange(9.0).reshape(3, 3))
-    assert image.pgetXYCDouble(1 - 1e-9, 0, 0) == 1.0
-
-
 @pytest.mark.parametrize(
     "invoke",
     [

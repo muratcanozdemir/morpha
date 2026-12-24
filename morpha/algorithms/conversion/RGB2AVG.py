@@ -32,9 +32,5 @@ class RGB2AVG(Algorithm):
         self.output.setDoubleArray(avg.reshape(-1))
 
     @staticmethod
-    def convert(r: int, g: int, b: int) -> float:
-        return (r + g + b) / 3.0
-
-    @staticmethod
     def invoke(image: AnyImage) -> AnyImage:
         return RGB2AVG().preprocess(image)

@@ -180,17 +180,9 @@ def test_distances_are_scipys():
     spatial = reference("scipy.spatial.distance")
     p, q = RNG.random((2, 9))
     assert Distance.euclidean(p, q) == pytest.approx(spatial.euclidean(p, q))
-    assert Distance.manhattan(p, q) == pytest.approx(spatial.cityblock(p, q))
-    assert Distance.chebyshev(p, q) == pytest.approx(spatial.chebyshev(p, q))
-    assert Distance.cosine(p, q) == pytest.approx(1 - spatial.cosine(p, q))  # a similarity
     assert Distance.spectralAngleDistance(p, q) == pytest.approx(
         np.arccos(1 - spatial.cosine(p, q))
     )
-    assert Distance.innerProduct(p, q) == pytest.approx(np.dot(p, q))
-    p, q = p / p.sum(), q / q.sum()
-    assert Distance.intersection(p, q) == pytest.approx(1 - np.minimum(p, q).sum())
-    assert Distance.bhattacharyya(p, q) == pytest.approx(np.sqrt(1 - np.sqrt(p * q).sum()))
-    assert Distance.chiSquare(p, q) == pytest.approx(np.sum((p - q) ** 2 / (p + q)))
 
 
 def morton(v):

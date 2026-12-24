@@ -32,9 +32,5 @@ class RGB2Gray(Algorithm):
         self.output.setDoubleArray(gray.reshape(-1))
 
     @staticmethod
-    def convert(r: float, g: float, b: float) -> float:
-        return 0.299 * r + 0.587 * g + 0.114 * b
-
-    @staticmethod
     def invoke(image: AnyImage) -> AnyImage:
         return RGB2Gray().preprocess(image)

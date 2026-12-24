@@ -10,7 +10,6 @@ import numpy as np
 
 from .._numerics import (
     Point,
-    Point2D,
     det_acos,
     det_atan2,
     fdiv,
@@ -38,14 +37,6 @@ class Tools:
     @staticmethod
     def degree2radian(degree: float) -> float:
         return degree * math.pi / 180.0
-
-    @staticmethod
-    def factorial(n: int) -> float:
-        if n < 0:
-            return 0.0
-        if n == 0:
-            return 1.0
-        return n * Tools.factorial(n - 1)
 
     @staticmethod
     def cmpr(d1: float, d2: float) -> int:
@@ -88,13 +79,6 @@ class Tools:
             for y in range(img.getYDim()):
                 d += img.getXYCDouble(x, y, channel)
         return d
-
-    @staticmethod
-    def hueDistance(h: float, ref: float) -> float:
-        a = abs(ref - h)
-        if a <= 0.5:
-            return a
-        return 1.0 - a
 
     # ------------------------------------------------------------------
     @staticmethod
@@ -139,61 +123,6 @@ class Tools:
                 if angle1 >= myAngle >= angle2:
                     d += img.getXYDouble(x, y)
         return d
-
-    # ------------------------------------------------------------------
-    @staticmethod
-    def sdev(feature) -> float:
-        mean = Tools.mean(feature)
-        sdev = 0.0
-        if len(feature) == 0:
-            return 0.0
-        for i in range(len(feature)):
-            sdev += (feature[i] - mean) * (feature[i] - mean)
-        sdev /= len(feature)
-        return math.sqrt(sdev)
-
-    @staticmethod
-    def mean(feature) -> float:
-        mean = 0.0
-        if len(feature) == 0:
-            return 0.0
-        for i in range(len(feature)):
-            mean += feature[i]
-        return mean / len(feature)
-
-    # ------------------------------------------------------------------
-    @staticmethod
-    def centerOfGravity(img):
-        xdim = img.getXDim()
-        ydim = img.getYDim()
-        if img.getCDim() != 1:
-            return None
-
-        cx = 0.0
-        cy = 0.0
-
-        volume = Tools.volume(img, 0)
-        for x in range(xdim):
-            for y in range(ydim):
-                p = img.getXYDouble(x, y)
-                if p > 0.0:
-                    cx += x * p
-                    cy += y * p
-
-        # Volume is 0 for an all-zero image: the centre is then NaN.
-        return Point2D(fdiv(cx, volume), fdiv(cy, volume))
-
-    # ------------------------------------------------------------------
-    @staticmethod
-    def numberOfNonZeroPixels(img) -> int:
-        if img.getCDim() != 1:
-            return -1
-        counter = 0
-        for x in range(img.getXDim()):
-            for y in range(img.getYDim()):
-                if img.getXYByte(x, y) > 0:
-                    counter += 1
-        return counter
 
     @staticmethod
     def numberOfDifferentPixels(img1, img2) -> int:

@@ -118,30 +118,6 @@ class Image(ABC):
     def getXYCInt(self, x: int, y: int, c: int) -> int:
         return self.getInt(c + self.cdim * (x + self.xdim * y))
 
-    # ------------------------------------------------------------------
-    def pgetXYCDouble(self, x: float, y: float, c: int) -> float:
-        """Bilinearly interpolated read at fractional coordinates."""
-        from .util.Tools import Tools
-
-        if (
-            Tools.cmpr(abs(round_half_up(x) - x), 0.0) == 0
-            and Tools.cmpr(abs(round_half_up(y) - y), 0.0) == 0
-        ):
-            return self.getXYCDouble(int(round_half_up(x)), int(round_half_up(y)), c)
-
-        ll = math.floor(x)
-        k = math.floor(y)
-
-        a = x - ll
-        b = y - k
-
-        p1 = self.getXYCDouble(ll, k, c)
-        p2 = self.getXYCDouble(min(ll + 1, self.xdim - 1), k, c)
-        p3 = self.getXYCDouble(ll, min(k + 1, self.ydim - 1), c)
-        p4 = self.getXYCDouble(min(ll + 1, self.xdim - 1), min(k + 1, self.ydim - 1), c)
-
-        return (1.0 - a) * (1.0 - b) * p1 + a * (1.0 - b) * p2 + (1.0 - a) * b * p3 + a * b * p4
-
     def setVXYDouble(self, x: int, y: int, p) -> None:
         for c in range(self.cdim):
             self.setXYCDouble(x, y, c, p[c])
@@ -233,13 +209,6 @@ class Image(ABC):
         for x in range(self.xdim):
             for y in range(self.ydim):
                 if self.getXYCDouble(x, y, c) > 0.0:
-                    return False
-        return True
-
-    def isFull(self, c: int) -> bool:
-        for x in range(self.xdim):
-            for y in range(self.ydim):
-                if not self.getXYCBoolean(x, y, c):
                     return False
         return True
 

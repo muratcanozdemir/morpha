@@ -442,16 +442,6 @@ class Point:
             self.x = int(x)
             self.y = int(y)
 
-    def setLocation(self, x: int, y: int) -> None:
-        self.x = int(x)
-        self.y = int(y)
-
-    def getX(self) -> float:
-        return float(self.x)
-
-    def getY(self) -> float:
-        return float(self.y)
-
     def distance(self, other: Point) -> float:
         dx = float(self.x - other.x)
         dy = float(self.y - other.y)
@@ -521,16 +511,6 @@ class Point2D:
     __slots__ = ("x", "y")
 
     def __init__(self, x: float = 0.0, y: float = 0.0):
-        self.x = float(x)
-        self.y = float(y)
-
-    def getX(self) -> float:
-        return self.x
-
-    def getY(self) -> float:
-        return self.y
-
-    def setLocation(self, x: float, y: float) -> None:
         self.x = float(x)
         self.y = float(y)
 
