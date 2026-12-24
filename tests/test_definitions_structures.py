@@ -88,7 +88,14 @@ def test_vector_distances():
     p, q = np.array([0.1, 0.6, 0.3]), np.array([0.4, 0.4, 0.2])
     expected = {
         "euclidean": np.linalg.norm(p - q),
+        "manhattan": np.abs(p - q).sum(),
+        "chebyshev": np.abs(p - q).max(),
+        "intersection": 1 - np.minimum(p, q).sum(),
+        "innerProduct": p @ q,
+        "cosine": p @ q / np.linalg.norm(p) / np.linalg.norm(q),
         "spectralAngleDistance": math.acos(p @ q / np.linalg.norm(p) / np.linalg.norm(q)),
+        "bhattacharyya": math.sqrt(1 - np.sqrt(p * q).sum() / math.sqrt(p.sum() * q.sum())),
+        "chiSquare": ((p - q) ** 2 / (p + q)).sum(),
     }
     for name, value in expected.items():
         assert getattr(Distance, name)(list(p), list(q)) == pytest.approx(value), name

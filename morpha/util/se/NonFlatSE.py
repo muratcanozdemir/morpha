@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import math
 
+import numpy as np
 
 from ..._numerics import Point, det_cos, det_exp, det_sin, fdiv, round_offset, trunc_div
 from ...DoubleImage import DoubleImage
 from ..Distance import Distance
+from ..._deprecation import deprecated
 
 TWO_PI = math.tau
 
@@ -106,7 +108,43 @@ class NonFlatSE(DoubleImage):
         return NonFlatSE(Point(trunc_div(r, 2), trunc_div(r, 2)), dimg)
 
     # ------------------------------------------------------------------
+    @deprecated("numpy.linalg.svd")
+    def decompose(self):
+        """The row and column elements whose product is this one, or None if there are none.
+
+        Deprecated: use numpy.linalg.svd.
+        """
+        M = np.empty((self.getYDim(), self.getXDim()), dtype=np.float64)
+        for x in range(self.getXDim()):
+            for y in range(self.getYDim()):
+                M[y, x] = self.getXYDouble(x, y)
+
+        # An element with pixels left out has no row and column factors.
+        if np.isnan(M).any() or np.linalg.matrix_rank(M) != 1:
+            return None
+
+        U, S, Vt = np.linalg.svd(M)
+        s = S[0]
+        u0 = U[:, 0]
+        v0 = Vt[0, :]
+        # Choose the sign that makes the kernels of a non-negative element positive.
+        sign = -1.0 if v0.sum() < 0 else 1.0
+
+        hKernel = np.empty((1, self.getXDim()), dtype=np.float64)
+        for i in range(self.getXDim()):
+            hKernel[0][i] = sign * v0[i] * math.sqrt(s)
+        h = NonFlatSE(Point(self.center.x, 0), hKernel)
+
+        vKernel = np.empty((self.getYDim(), 1), dtype=np.float64)
+        for i in range(self.getYDim()):
+            vKernel[i][0] = sign * u0[i] * math.sqrt(s)
+        v = NonFlatSE(Point(0, self.center.y), vKernel)
+
+        return [h, v]
+
+    # ------------------------------------------------------------------
     def reflection(self) -> "NonFlatSE":
+        """The element and its weights reflected through its centre."""
         se = NonFlatSE(self)
         se.center = Point(self.getXDim() - 1 - self.center.x, self.getYDim() - 1 - self.center.y)
         for x in range(self.getXDim()):

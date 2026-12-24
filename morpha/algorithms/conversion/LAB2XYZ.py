@@ -6,11 +6,12 @@ import numpy as np
 
 from ..._typing import AnyImage
 from ..._typing import UNSET
-from ..._numerics import det_pow_arr
+from ..._numerics import det_pow, det_pow_arr
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
 from ...GlobalException import GlobalException
 from ...Image import Image
+from ..._deprecation import deprecated
 
 _DELTA = 6.0 / 29.0
 _DELTA_OFFSET = 4.0 / 29.0
@@ -57,6 +58,39 @@ class LAB2XYZ(Algorithm):
         )
 
         self.output.setDoubleArray(xyz.reshape(-1))
+
+    @staticmethod
+    @deprecated("invoke on a 1 x 1 image")
+    def convert(L: float, A: float, B: float) -> list[float]:
+        """One L*a*b* pixel in XYZ.
+
+        Deprecated: use ``invoke`` on a 1 x 1 image.
+        """
+        Xn = 0.95047
+        Yn = 1.0
+        Zn = 1.08883
+
+        delta = _DELTA
+
+        fy = (L + 16.0) / 116.0
+        fx = fy + A / 500.0
+        fz = fy - B / 200.0
+
+        xyz = [0.0, 0.0, 0.0]
+        if fy > delta:
+            xyz[1] = Yn * det_pow(fy, 3.0)
+        else:
+            xyz[1] = (fy - _DELTA_OFFSET) * 3.0 * delta * delta * Yn
+        if fx > delta:
+            xyz[0] = Xn * det_pow(fx, 3.0)
+        else:
+            xyz[0] = (fx - _DELTA_OFFSET) * 3.0 * delta * delta * Xn
+        if fz > delta:
+            xyz[2] = Zn * det_pow(fz, 3.0)
+        else:
+            xyz[2] = (fz - _DELTA_OFFSET) * 3.0 * delta * delta * Zn
+
+        return xyz
 
     @staticmethod
     def invoke(image: AnyImage) -> AnyImage:

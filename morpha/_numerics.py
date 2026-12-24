@@ -5,6 +5,7 @@ import math
 import numpy as np
 
 from . import _accel
+from ._deprecation import deprecated
 
 INT_MIN = -2147483648
 INT_MAX = 2147483647
@@ -442,6 +443,31 @@ class Point:
             self.x = int(x)
             self.y = int(y)
 
+    @deprecated("the x and y attributes")
+    def setLocation(self, x: int, y: int) -> None:
+        """Set both coordinates.
+
+        Deprecated: use the x and y attributes.
+        """
+        self.x = int(x)
+        self.y = int(y)
+
+    @deprecated("the x attribute")
+    def getX(self) -> float:
+        """The x coordinate.
+
+        Deprecated: use the x attribute.
+        """
+        return float(self.x)
+
+    @deprecated("the y attribute")
+    def getY(self) -> float:
+        """The y coordinate.
+
+        Deprecated: use the y attribute.
+        """
+        return float(self.y)
+
     def distance(self, other: Point) -> float:
         dx = float(self.x - other.x)
         dy = float(self.y - other.y)
@@ -511,6 +537,31 @@ class Point2D:
     __slots__ = ("x", "y")
 
     def __init__(self, x: float = 0.0, y: float = 0.0):
+        self.x = float(x)
+        self.y = float(y)
+
+    @deprecated("the x attribute")
+    def getX(self) -> float:
+        """The x coordinate.
+
+        Deprecated: use the x attribute.
+        """
+        return self.x
+
+    @deprecated("the y attribute")
+    def getY(self) -> float:
+        """The y coordinate.
+
+        Deprecated: use the y attribute.
+        """
+        return self.y
+
+    @deprecated("the x and y attributes")
+    def setLocation(self, x: float, y: float) -> None:
+        """Set both coordinates.
+
+        Deprecated: use the x and y attributes.
+        """
         self.x = float(x)
         self.y = float(y)
 

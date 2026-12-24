@@ -10,12 +10,14 @@ import numpy as np
 
 from .._numerics import (
     Point,
+    Point2D,
     det_acos,
     det_atan2,
     fdiv,
     trunc_div,
 )
 from .Distance import Distance
+from .._deprecation import deprecated
 
 
 class Tools:
@@ -36,7 +38,24 @@ class Tools:
     # ------------------------------------------------------------------
     @staticmethod
     def degree2radian(degree: float) -> float:
+        """Degrees to radians.
+
+        NumPy: ``np.radians(degree)``
+        """
         return degree * math.pi / 180.0
+
+    @staticmethod
+    @deprecated("math.factorial")
+    def factorial(n: int) -> float:
+        """``n!`` as a float, 0 for a negative ``n``.
+
+        Deprecated: use math.factorial.
+        """
+        result = 1.0
+        while n > 0:
+            result *= n
+            n -= 1
+        return result if n == 0 else 0.0
 
     @staticmethod
     def cmpr(d1: float, d2: float) -> int:
@@ -53,12 +72,19 @@ class Tools:
     # ------------------------------------------------------------------
     @staticmethod
     def VAddC(v, c: float):
-        """``v + c`` as a new array."""
+        """``v + c`` as a new array.
+
+        NumPy: ``np.asarray(v, np.float64) + c``
+        """
         return np.asarray(v, dtype=np.float64) + c
 
     # ------------------------------------------------------------------
     @staticmethod
     def EuclideanNorm(v) -> float:
+        """The length of the vector ``v``.
+
+        NumPy: ``np.linalg.norm(v)``
+        """
         norm = 0.0
         for i in range(len(v)):
             norm += v[i] * v[i]
@@ -66,6 +92,10 @@ class Tools:
 
     @staticmethod
     def dotProduct(a, b) -> float:
+        """The sum of the products of the entries of ``a`` and ``b``.
+
+        NumPy: ``np.dot(a, b)``
+        """
         d = 0.0
         for i in range(len(a)):
             d += a[i] * b[i]
@@ -74,15 +104,35 @@ class Tools:
     # ------------------------------------------------------------------
     @staticmethod
     def volume(img, channel: int) -> float:
+        """The sum of the values of one channel, as doubles.
+
+        NumPy: ``img.getDoubleArray()[channel :: img.getCDim()].sum()``
+        """
         d = 0.0
         for x in range(img.getXDim()):
             for y in range(img.getYDim()):
                 d += img.getXYCDouble(x, y, channel)
         return d
 
+    @staticmethod
+    @deprecated("NumPy")
+    def hueDistance(h: float, ref: float) -> float:
+        """The distance of two hues in [0, 1] around the circle.
+
+        Deprecated: use NumPy.
+
+        NumPy: ``np.minimum(np.abs(ref - h), 1 - np.abs(ref - h))``
+        """
+        a = abs(ref - h)
+        if a <= 0.5:
+            return a
+        return 1.0 - a
+
     # ------------------------------------------------------------------
     @staticmethod
     def circularVolume(img, channel: int, circleIndex: int, howManyCircles: int) -> float:
+        """The volume within the ``circleIndex``-th (from 0) of ``howManyCircles`` nested discs
+        about the centre; the last disc is the whole image."""
         centerX = trunc_div(img.getXDim(), 2)
         centerY = trunc_div(img.getYDim(), 2)
 
@@ -99,6 +149,8 @@ class Tools:
 
     @staticmethod
     def regularAngularVolumes(img, angleIndex: int, howManyAngles: int) -> float:
+        """The sum, right of the middle column, of the pixels whose direction from the centre lies
+        in the ``angleIndex``-th (from 0) of ``howManyAngles`` equal sectors of a half turn."""
         xdim = img.getXDim()
         ydim = img.getYDim()
 
@@ -124,8 +176,97 @@ class Tools:
                     d += img.getXYDouble(x, y)
         return d
 
+    # ------------------------------------------------------------------
+    @staticmethod
+    @deprecated("numpy.std")
+    def sdev(feature) -> float:
+        """The population standard deviation of the entries, 0 for none.
+
+        Deprecated: use numpy.std.
+
+        NumPy: ``np.std(feature)``
+        """
+        total = 0.0
+        for value in feature:
+            total += value
+        mean = total / max(len(feature), 1)
+        sdev = 0.0
+        if len(feature) == 0:
+            return 0.0
+        for i in range(len(feature)):
+            sdev += (feature[i] - mean) * (feature[i] - mean)
+        sdev /= len(feature)
+        return math.sqrt(sdev)
+
+    @staticmethod
+    @deprecated("numpy.mean")
+    def mean(feature) -> float:
+        """The mean of the entries, 0 for none.
+
+        Deprecated: use numpy.mean.
+
+        NumPy: ``np.mean(feature)``
+        """
+        mean = 0.0
+        if len(feature) == 0:
+            return 0.0
+        for i in range(len(feature)):
+            mean += feature[i]
+        return mean / len(feature)
+
+    # ------------------------------------------------------------------
+    @staticmethod
+    @deprecated("ImageCentroid.invoke")
+    def centerOfGravity(img):
+        """The intensity centroid of a single-channel image, or None for more channels.
+
+        Deprecated: use ImageCentroid.invoke.
+        """
+        xdim = img.getXDim()
+        ydim = img.getYDim()
+        if img.getCDim() != 1:
+            return None
+
+        cx = 0.0
+        cy = 0.0
+
+        volume = Tools.volume(img, 0)
+        for x in range(xdim):
+            for y in range(ydim):
+                p = img.getXYDouble(x, y)
+                if p > 0.0:
+                    cx += x * p
+                    cy += y * p
+
+        # Volume is 0 for an all-zero image: the centre is then NaN.
+        return Point2D(fdiv(cx, volume), fdiv(cy, volume))
+
+    # ------------------------------------------------------------------
+    @staticmethod
+    @deprecated("NumPy")
+    def numberOfNonZeroPixels(img) -> int:
+        """How many pixels of a single-channel image have a positive byte value, or -1 for more
+        channels.
+
+        Deprecated: use NumPy.
+
+        NumPy: ``np.count_nonzero(img.getByteArray() > 0)``
+        """
+        if img.getCDim() != 1:
+            return -1
+        counter = 0
+        for x in range(img.getXDim()):
+            for y in range(img.getYDim()):
+                if img.getXYByte(x, y) > 0:
+                    counter += 1
+        return counter
+
     @staticmethod
     def numberOfDifferentPixels(img1, img2) -> int:
+        """How many pixels differ in byte value, or -1 if the images differ in size.
+
+        NumPy: ``np.count_nonzero(img1.getByteArray() != img2.getByteArray())``
+        """
         if not img1.hasSameDimensionsAs(img2):
             return -1
         counter = 0
@@ -138,6 +279,8 @@ class Tools:
     # ------------------------------------------------------------------
     @staticmethod
     def getAngleABC(a, b, c) -> int:
+        """The angle at ``b`` between ``a`` and ``c`` in whole degrees, negative where the cross
+        product of ``b - a`` and ``b - c`` is."""
         ab = Point(b.x - a.x, b.y - a.y)
         cb = Point(b.x - c.x, b.y - c.y)
 
@@ -171,6 +314,10 @@ class Tools:
     # ------------------------------------------------------------------
     @staticmethod
     def centroid(points):
+        """The mean of ``points``, truncated to whole pixels.
+
+        NumPy: ``np.trunc(np.mean([(p.x, p.y) for p in points], axis=0))``
+        """
         p = Point(0, 0)
         for q in points:
             p.x += q.x

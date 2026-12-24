@@ -18,17 +18,19 @@ from typing import cast
 from ..._numerics import Point, det_cos, det_sin, round_offset, trunc_div
 from ...BooleanImage import BooleanImage
 from ..Distance import Distance
+from ..._deprecation import deprecated
 
 TWO_PI = math.tau
 
 
 class FlatSE(BooleanImage):
-    __slots__ = ("center", "coords", "BOX")
+    __slots__ = ("center", "coords", "listCoords", "BOX")
 
     def __init__(self, xdim: int, ydim: int, center: Point):
         super().__init__(xdim, ydim, 1)
         self.center = center
         self.coords: list[Point] | None = None
+        self.listCoords: list[Point] | None = None
         self.BOX = False
 
     # ------------------------------------------------------------------
@@ -61,6 +63,7 @@ class FlatSE(BooleanImage):
 
     @staticmethod
     def hollowSquare(size: int) -> "FlatSE":
+        """The outline of a ``size`` x ``size`` square, without its centre."""
         size = FlatSE._sizeControl(size)
         se = FlatSE(size, size, Point(trunc_div(size, 2), trunc_div(size, 2)))
         se.fillBoolean(False)
@@ -72,6 +75,7 @@ class FlatSE(BooleanImage):
 
     @staticmethod
     def disk(radius: int) -> "FlatSE":
+        """The pixels at most ``radius`` from the centre."""
         if radius < 1:
             radius = 1
         size = radius * 2 + 1
@@ -84,7 +88,23 @@ class FlatSE(BooleanImage):
         return se
 
     @staticmethod
+    @deprecated("FlatSE.circle and FlatSE.disk")
+    def partiallyFilledDisk(radius: int, radius2: int) -> "FlatSE":
+        """``circle(radius)`` with the pixels within ``radius2`` of its centre filled in.
+
+        Deprecated: use FlatSE.circle and FlatSE.disk.
+        """
+        se = FlatSE.circle(radius)
+        size = radius * 2 + 1
+        for x in range(size):
+            for y in range(size):
+                if Distance.EuclideanDistance(x, y, se.center.x, se.center.y) <= radius2:
+                    se.setXYBoolean(x, y, True)
+        return se
+
+    @staticmethod
     def cross(size: int) -> "FlatSE":
+        """The middle row and the middle column of a ``size`` x ``size`` square."""
         size = FlatSE._sizeControl(size)
         se = FlatSE(size, size, Point(trunc_div(size, 2), trunc_div(size, 2)))
         se.fillBoolean(False)
@@ -96,6 +116,8 @@ class FlatSE(BooleanImage):
 
     @staticmethod
     def hLine(size: int, x: int | None = None) -> "FlatSE":
+        """A horizontal line of ``size`` pixels, centred on its pixel ``x``, the middle one by
+        default."""
         size = FlatSE._sizeControl(size)
         if x is None:
             x = trunc_div(size, 2)
@@ -105,6 +127,8 @@ class FlatSE(BooleanImage):
 
     @staticmethod
     def vLine(size: int, y: int | None = None) -> "FlatSE":
+        """A vertical line of ``size`` pixels, centred on its pixel ``y``, the middle one by
+        default."""
         size = FlatSE._sizeControl(size)
         if y is None:
             y = trunc_div(size, 2)
@@ -120,6 +144,7 @@ class FlatSE(BooleanImage):
 
     @staticmethod
     def circle(radius: int) -> "FlatSE":
+        """The centre and the ``8 * radius`` points of a circle, rounded to pixels."""
         if radius < 1:
             radius = 1
         size = radius * 2 + 1
@@ -132,6 +157,90 @@ class FlatSE(BooleanImage):
             x, y = FlatSE._arcPoint(se, radius, i, perimeter)
             se.setXYBoolean(x, y, True)
         return se
+
+    @staticmethod
+    @deprecated("FlatSE.circle")
+    def centerlessCircle(radius: int) -> "FlatSE":
+        """The points of ``circle(radius)`` without its centre, also listed by ``getListCoords``.
+
+        Deprecated: use FlatSE.circle.
+        """
+        if radius < 1:
+            radius = 1
+        size = radius * 2 + 1
+        se = FlatSE(size, size, Point(trunc_div(size, 2), trunc_div(size, 2)))
+        se.fillBoolean(False)
+        coords: list[Point] = []
+        se.listCoords = coords
+
+        perimeter = 8 * radius
+        for i in range(perimeter):
+            x, y = FlatSE._arcPoint(se, radius, i, perimeter)
+            se.setXYBoolean(x, y, True)
+            FlatSE._addListCoord(coords, x - se.center.x, y - se.center.y)
+        return se
+
+    @staticmethod
+    def _addListCoord(a: list, x: int, y: int) -> None:
+        for p in a:
+            if p.x == x and p.y == y:
+                return
+        a.append(Point(x, y))
+
+    @staticmethod
+    @deprecated("FlatSE.circle")
+    def partialArcs(radius: int) -> list["FlatSE"]:
+        """The four quarters of ``circle(radius)``, each with the centre.
+
+        Deprecated: use FlatSE.circle.
+        """
+        return FlatSE._partialArcs(radius, 4)
+
+    @staticmethod
+    def _partialArcs(radius: int, n: int) -> list["FlatSE"]:
+        if radius < 1:
+            radius = 1
+        size = radius * 2 + 1
+
+        ses = []
+        for j in range(n):
+            se = FlatSE(size, size, Point(trunc_div(size, 2), trunc_div(size, 2)))
+            se.fillBoolean(False)
+            se.setXYBoolean(radius, radius, True)
+
+            perimeter = 8 * radius
+            q = trunc_div(perimeter, n)
+            for i in range(j * q, q * (j + 1)):
+                x, y = FlatSE._arcPoint(se, radius, i, perimeter)
+                se.setXYBoolean(x, y, True)
+            ses.append(se)
+        return ses
+
+    @staticmethod
+    @deprecated("FlatSE.circle")
+    def partialCircles(radius: int) -> list["FlatSE"]:
+        """``circle(radius)`` less one quarter, for each of the four, with the centre.
+
+        Deprecated: use FlatSE.circle.
+        """
+        if radius < 1:
+            radius = 1
+        size = radius * 2 + 1
+
+        ses = []
+        for j in range(4):
+            se = FlatSE(size, size, Point(trunc_div(size, 2), trunc_div(size, 2)))
+            se.fillBoolean(False)
+            se.setXYBoolean(radius, radius, True)
+
+            perimeter = 8 * radius
+            q = trunc_div(perimeter, 4)
+            for i in range(perimeter):
+                if i < j * q or i >= (j + 1) * q:
+                    x, y = FlatSE._arcPoint(se, radius, i, perimeter)
+                    se.setXYBoolean(x, y, True)
+            ses.append(se)
+        return ses
 
     @staticmethod
     def pointCouples(radius: int) -> list["FlatSE"]:
@@ -155,16 +264,19 @@ class FlatSE(BooleanImage):
 
     # ------------------------------------------------------------------
     def getHLine(self) -> "FlatSE":
+        """The horizontal line factor of a centred rectangle; any other element is returned as is."""
         if not self.BOX:
             return self
         return FlatSE.hLine(self.getXDim(), self.center.x)
 
     def getVLine(self) -> "FlatSE":
+        """The vertical line factor of a centred rectangle; any other element is returned as is."""
         if not self.BOX:
             return self
         return FlatSE.vLine(self.getYDim(), self.center.y)
 
     def reflection(self) -> "FlatSE":
+        """The element reflected through its centre, as a dilation needs."""
         xdim, ydim = self.getXDim(), self.getYDim()
         se = FlatSE(xdim, ydim, Point(xdim - 1 - self.center.x, ydim - 1 - self.center.y))
         se.fillBoolean(False)
@@ -204,3 +316,11 @@ class FlatSE(BooleanImage):
                     k += 1
         self.coords = coords
         return coords
+
+    @deprecated("getCoords")
+    def getListCoords(self):
+        """The offsets listed by ``centerlessCircle``, else None.
+
+        Deprecated: use getCoords.
+        """
+        return self.listCoords

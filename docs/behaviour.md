@@ -93,3 +93,5 @@
   image is empty or a statistic is undefined (the skewness of a constant image).
 - Watershed, flat zones and component labelling are 8-connected by default;
   pass `connectivity=4` to join only pixels that share an edge.
+- Helpers that no algorithm calls are deprecated: they work as before, warn with
+  `DeprecationWarning` on each call, and name their replacement in their docstring.
