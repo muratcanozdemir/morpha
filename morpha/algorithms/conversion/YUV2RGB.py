@@ -6,11 +6,12 @@ import numpy as np
 
 from ..._typing import AnyImage
 from ..._typing import UNSET
-from ..._numerics import round_half_up_arr, trunc_int32_arr
+from ..._numerics import round_half_up, round_half_up_arr, trunc_int32_arr
 from ...Algorithm import Algorithm
 from ...ByteImage import ByteImage
 from ...GlobalException import GlobalException
 from ...Image import Image
+from ..._deprecation import deprecated
 
 
 class YUV2RGB(Algorithm):
@@ -40,6 +41,16 @@ class YUV2RGB(Algorithm):
         rgb = np.clip(rgb, 0, 255)
 
         self.output.setByteArray(rgb.reshape(-1))
+
+    @staticmethod
+    @deprecated("invoke on a 1 x 1 image")
+    def convert(Y: float, U: float, V: float) -> list[int]:
+        """One YUV pixel in RGB.
+
+        Deprecated: use ``invoke`` on a 1 x 1 image.
+        """
+        rgb = (Y + 1.14 * V, Y - 0.395 * U - 0.581 * V, Y + 2.032 * U)
+        return [max(0, min(255, round_half_up(v * 255.0))) for v in rgb]
 
     @staticmethod
     def invoke(image: AnyImage) -> AnyImage:

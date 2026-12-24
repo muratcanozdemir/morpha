@@ -25,6 +25,10 @@ class IntegerImage(Image):
 
     _DTYPE = np.int32
 
+    # Deprecated: nothing here reads these constants; use your own.
+    MAX_VALUE = INT_MAX
+    MIN_VALUE = INT_MIN
+
     def __init__(self, *args):
         """IntegerImage(xdim, ydim) | (xdim, ydim, cdim) | (Image, deepCopy)."""
         super().__init__()

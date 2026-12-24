@@ -11,6 +11,7 @@ from ...Algorithm import Algorithm
 from ...ByteImage import ByteImage
 from ...GlobalException import GlobalException
 from ...Image import Image
+from ..._deprecation import deprecated
 
 _XYZ_TO_RGB = np.array(
     [
@@ -45,6 +46,16 @@ class XYZ2RGB(Algorithm):
         m = _XYZ_TO_RGB
         linear = xyz[..., :1] * m[:, 0] + xyz[..., 1:2] * m[:, 1] + xyz[..., 2:] * m[:, 2]
         self.output.setByteArray(_encode(linear).reshape(-1))
+
+    @staticmethod
+    @deprecated("invoke on a 1 x 1 image")
+    def convert(X: float, Y: float, Z: float) -> list[int]:
+        """One XYZ pixel in RGB.
+
+        Deprecated: use ``invoke`` on a 1 x 1 image.
+        """
+        m = _XYZ_TO_RGB
+        return _encode(m[:, 0] * X + m[:, 1] * Y + m[:, 2] * Z).tolist()
 
     @staticmethod
     def invoke(image: AnyImage) -> AnyImage:

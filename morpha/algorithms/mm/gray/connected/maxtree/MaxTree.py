@@ -21,6 +21,9 @@ from ......util.HierarchicalQueue import HierarchicalQueue
 from ......util.Tools import Tools
 from .Node import Node
 
+# Deprecated: nothing here reads these constants; use your own.
+NOT_ANALYZED = -1
+IN_THE_QUEUE = -2
 GRAY_LEVELS = 256
 
 

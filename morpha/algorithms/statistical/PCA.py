@@ -10,6 +10,7 @@ from ..._validate import requireFinite
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
 from ...Image import Image
+from ..._deprecation import deprecated
 
 
 class PCA(Algorithm):
@@ -56,3 +57,15 @@ class PCA(Algorithm):
     @staticmethod
     def invokeAll(input: AnyImage) -> list:
         return PCA().preprocessAll(input)
+
+    @staticmethod
+    @deprecated("NumPy")
+    def getVariances(vals: list[float]) -> list[float]:
+        """The fraction of the total variance of each eigenvalue, 0 if the total is.
+
+        Deprecated: use NumPy.
+
+        NumPy: ``np.divide(vals, np.sum(vals))``
+        """
+        total = sum(vals)
+        return [v / total if total else 0.0 for v in vals]

@@ -8,6 +8,7 @@ from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
 from ...GlobalException import GlobalException
 from ...Image import Image
+from ..._deprecation import deprecated
 
 
 class RGB2AVG(Algorithm):
@@ -30,6 +31,17 @@ class RGB2AVG(Algorithm):
         rgb = self.input.getDoubleArray().reshape(ydim, xdim, cdim)
         avg = (rgb[:, :, 0] + rgb[:, :, 1] + rgb[:, :, 2]) / 3.0
         self.output.setDoubleArray(avg.reshape(-1))
+
+    @staticmethod
+    @deprecated("invoke on a 1 x 1 image")
+    def convert(r: int, g: int, b: int) -> float:
+        """The mean of the three values of one pixel.
+
+        Deprecated: use ``invoke`` on a 1 x 1 image.
+
+        NumPy: ``np.mean([r, g, b])``
+        """
+        return (r + g + b) / 3.0
 
     @staticmethod
     def invoke(image: AnyImage) -> AnyImage:

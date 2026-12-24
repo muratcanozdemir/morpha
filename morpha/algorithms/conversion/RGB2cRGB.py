@@ -11,6 +11,7 @@ from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
 from ...GlobalException import GlobalException
 from ...Image import Image
+from ..._deprecation import deprecated
 
 
 class RGB2cRGB(Algorithm):
@@ -43,6 +44,16 @@ class RGB2cRGB(Algorithm):
         crgb = np.where(s[:, :, None] == 0.0, 0.0, crgb)
 
         self.output.setDoubleArray(crgb.reshape(-1))
+
+    @staticmethod
+    @deprecated("invoke on a 1 x 1 image")
+    def convert(r: int, g: int, b: int) -> list[float]:
+        """The chromaticity of one pixel.
+
+        Deprecated: use ``invoke`` on a 1 x 1 image.
+        """
+        s = float(r + g + b)
+        return [r / s, g / s, b / s] if s != 0.0 else [0.0, 0.0, 0.0]
 
     @staticmethod
     def invoke(image: AnyImage) -> AnyImage:
