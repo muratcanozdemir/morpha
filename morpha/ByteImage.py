@@ -28,10 +28,6 @@ class ByteImage(Image):
 
     _DTYPE = np.int8
 
-    doubleToByte = 255.0
-    MAX_VALUE = 255
-    MIN_VALUE = 0
-
     def __init__(self, *args):
         """ByteImage(xdim, ydim) | (xdim, ydim, cdim) | (Image, deepCopy)."""
         super().__init__()

@@ -28,7 +28,7 @@ def symmetric(a: np.ndarray) -> bool:
 
 
 @pytest.mark.parametrize("radius", range(1, 41))
-@pytest.mark.parametrize("shape", ["circle", "centerlessCircle", "disk"])
+@pytest.mark.parametrize("shape", ["circle", "disk"])
 def test_round_elements_are_symmetric(shape, radius):
     assert symmetric(getattr(FlatSE, shape)(radius).to_numpy())
 

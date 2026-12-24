@@ -43,17 +43,5 @@ class RGB2YUV(Algorithm):
         self.output.setDoubleArray(yuv.reshape(-1))
 
     @staticmethod
-    def convert(r: int, g: int, b: int) -> list[float]:
-        rN = r / 255.0
-        gN = g / 255.0
-        bN = b / 255.0
-
-        return [
-            0.299 * rN + 0.587 * gN + 0.114 * bN,
-            -0.147 * rN - 0.289 * gN + 0.436 * bN,
-            0.615 * rN - 0.515 * gN - 0.1 * bN,
-        ]
-
-    @staticmethod
     def invoke(image: AnyImage) -> AnyImage:
         return RGB2YUV().preprocess(image)

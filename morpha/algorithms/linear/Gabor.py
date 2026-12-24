@@ -16,16 +16,6 @@ from ...util.se import NonFlatSE
 from ..histogram.ContrastStretch import ContrastStretch
 from .Convolution import Convolution
 
-DEFAULT_ORIENTATIONS = [0.0]
-DEFAULT_WAVE_LENGTH = 1.0
-DEFAULT_PHASE_OFFSET = 0.0
-DEFAULT_ASPECT_RATIO = 0.5
-DEFAULT_BANDWIDTH = 1.0
-DEFAULT_WIDTH = 3
-DEFAULT_HEIGHT = 3
-MIN_ASPECT_RATIO = 0.0
-MAX_ASPECT_RATIO = 1.0
-
 
 class Gabor(Algorithm):
     def __init__(self):

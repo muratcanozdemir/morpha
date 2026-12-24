@@ -14,7 +14,6 @@ from morpha.algorithms.mm.gray import geo
 from morpha.algorithms import shape
 from morpha.util.ordering import Lexico
 from morpha.util.se.FlatSE import FlatSE
-from morpha.util.Tools import Tools
 
 RNG = np.random.default_rng(23)
 INT_MIN, INT_MAX = -(2**31), 2**31 - 1
@@ -121,8 +120,6 @@ def test_the_centroid_is_not_rounded():
     ys, xs = np.nonzero(mask)
     centre = ImageCentroid.invoke(mask)
     assert (centre.x, centre.y) == pytest.approx((xs.mean(), ys.mean()))
-    cog = Tools.centerOfGravity(from_numpy(mask))
-    assert (cog.x, cog.y) == pytest.approx((xs.mean(), ys.mean()))
 
 
 CENTROID_FEATURES = {

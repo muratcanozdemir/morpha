@@ -45,10 +45,5 @@ class RGB2cRGB(Algorithm):
         self.output.setDoubleArray(crgb.reshape(-1))
 
     @staticmethod
-    def convert(r: int, g: int, b: int) -> list[float]:
-        s = float(r + g + b)
-        return [r / s, g / s, b / s] if s != 0.0 else [0.0, 0.0, 0.0]
-
-    @staticmethod
     def invoke(image: AnyImage) -> AnyImage:
         return RGB2cRGB().preprocess(image)

@@ -25,8 +25,6 @@ class DoubleImage(Image):
     _DTYPE = np.float64
 
     byteToDouble = 1.0 / 255.0
-    MAX_VALUE = 1.0
-    MIN_VALUE = 0.0
 
     def __init__(self, *args):
         """DoubleImage(xdim, ydim) | (xdim, ydim, cdim) | (Image, deepCopy)

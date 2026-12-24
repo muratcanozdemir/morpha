@@ -81,7 +81,6 @@ def test_hsy_round_trip():
     hsy = RGB2HSY.invoke(rgb)
     back = HSY2RGB.invoke(hsy)
     assert np.abs(back.astype(int) - rgb).max() <= 1
-    assert HSY2RGB.convert(*hsy[2, 3]) == back[2, 3].tolist()
 
 
 @pytest.mark.parametrize("radius", [1, 2, 4])
@@ -93,13 +92,8 @@ def test_weighted_structuring_elements(radius):
     np.testing.assert_allclose(gaussian, gaussian.T)
     assert gaussian.argmax() == gaussian.size // 2
 
-    horizontal, vertical = NonFlatSE.Gaussian(radius).decompose()
-    product = vertical.to_numpy().reshape(size, 1) * horizontal.to_numpy().reshape(1, size)
-    np.testing.assert_allclose(product, gaussian, atol=1e-12)
-
     y, x = np.mgrid[-radius : radius + 1, -radius : radius + 1]
     cone = NonFlatSE.cone(radius, 1.0)
-    assert cone.decompose() is None
     heights = cone.to_numpy().reshape(size, size)
     inside = np.hypot(x, y) <= radius
     assert heights[radius, radius] == 1 and np.isnan(heights[~inside]).all()

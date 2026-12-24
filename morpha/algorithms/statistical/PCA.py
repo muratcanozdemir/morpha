@@ -56,9 +56,3 @@ class PCA(Algorithm):
     @staticmethod
     def invokeAll(input: AnyImage) -> list:
         return PCA().preprocessAll(input)
-
-    @staticmethod
-    def getVariances(vals: list[float]) -> list[float]:
-        """Fraction of the total variance carried by each eigenvalue."""
-        total = sum(vals)
-        return [v / total if total else 0.0 for v in vals]

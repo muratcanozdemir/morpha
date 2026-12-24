@@ -9,15 +9,10 @@ import numpy as np
 from ..._typing import AnyImage
 from ..._typing import UNSET
 from ..._numerics import (
-    det_cos,
     det_cos_arr,
-    det_sin,
     det_sin_arr,
-    fdiv,
     fdiv_arr,
-    round_half_up,
     round_half_up_arr,
-    trunc_int32,
     trunc_int32_arr,
 )
 from ...Algorithm import Algorithm
@@ -69,43 +64,6 @@ class HSY2RGB(Algorithm):
         rgb = np.clip(rgb, 0, 255)
 
         self.output.setByteArray(rgb.reshape(-1))
-
-    @staticmethod
-    def convert(H: float, S: float, Y: float) -> list[int]:
-        rgb = [0, 0, 0]
-
-        H = H * math.pi * 2.0
-
-        k = trunc_int32(math.floor(H / _PI_OVER_3))
-        Hstar = H - k * _PI_OVER_3
-        C = fdiv(math.sqrt(3.0) * S, 2.0 * det_sin(_TWO_PI_OVER_3 - Hstar))
-
-        C1 = C * det_cos(H)
-        C2 = -1.0 * C * det_sin(H)
-
-        R = 1.0 * Y + 0.701 * C1 + 0.2730866773266931 * C2
-        G = 1.0 * Y - 0.299 * C1 - 0.3042635918629327 * C2
-        B = 1.0 * Y - 0.299 * C1 + 0.8504369465163189 * C2
-
-        rgb[0] = trunc_int32(round_half_up(R * 255.0))
-        if rgb[0] > 255:
-            rgb[0] = 255
-        elif rgb[0] < 0:
-            rgb[0] = 0
-
-        rgb[1] = trunc_int32(round_half_up(G * 255.0))
-        if rgb[1] > 255:
-            rgb[1] = 255
-        elif rgb[1] < 0:
-            rgb[1] = 0
-
-        rgb[2] = trunc_int32(round_half_up(B * 255.0))
-        if rgb[2] > 255:
-            rgb[2] = 255
-        elif rgb[2] < 0:
-            rgb[2] = 0
-
-        return rgb
 
     @staticmethod
     def invoke(image: AnyImage) -> AnyImage:

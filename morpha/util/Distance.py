@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import math
 
-from .._numerics import det_acos, det_sqrt, fdiv
+from .._numerics import det_acos, fdiv
 
 
 class Distance:
@@ -34,49 +34,6 @@ class Distance:
         x1, y1, x2, y2 = args
         return math.sqrt((x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2))
 
-    # ------------------------------------------------------------------
-    @staticmethod
-    def intersection(p, q) -> float:
-        if len(p) != len(q):
-            return Distance._mismatch()
-        distance = 0.0
-        for i in range(len(p)):
-            distance += min(p[i], q[i])
-        return 1.0 - distance
-
-    @staticmethod
-    def bhattacharyya(p, q) -> float:
-        if len(p) != len(q):
-            return Distance._mismatch()
-        distance = 0.0
-        sumP = 0.0
-        for i in range(len(p)):
-            sumP += p[i]
-        sumQ = 0.0
-        for i in range(len(p)):
-            sumQ += q[i]
-        temp = det_sqrt(sumP * sumQ)
-        for i in range(len(p)):
-            distance += fdiv(det_sqrt(p[i] * q[i]), temp)
-        return det_sqrt(max(1.0 - distance, 0.0))
-
-    @staticmethod
-    def cosine(p, q) -> float:
-        if len(p) != len(q):
-            return Distance._mismatch()
-        distance = 0.0
-        sumP = 0.0
-        for i in range(len(p)):
-            sumP += p[i] * p[i]
-        sumQ = 0.0
-        for i in range(len(p)):
-            sumQ += q[i] * q[i]
-        temp = det_sqrt(sumP * sumQ)
-        for i in range(len(p)):
-            distance += p[i] * q[i]
-        # Temp is 0 for a zero vector.
-        return fdiv(distance, temp)
-
     @staticmethod
     def spectralAngleDistance(p, q) -> float:
         if len(p) != len(q):
@@ -92,42 +49,3 @@ class Distance:
         cosine = fdiv(dotProduct, norm1 * norm2)
         # Rounding can push a cosine just outside [-1, 1]; NaN (zero vector) stays NaN.
         return det_acos(min(max(cosine, -1.0), 1.0) if cosine == cosine else cosine)
-
-    @staticmethod
-    def innerProduct(p, q) -> float:
-        if len(p) != len(q):
-            return Distance._mismatch()
-        distance = 0.0
-        for i in range(len(p)):
-            distance += p[i] * q[i]
-        return distance
-
-    @staticmethod
-    def manhattan(p, q) -> float:
-        if len(p) != len(q):
-            return Distance._mismatch()
-        distance = 0.0
-        for i in range(len(p)):
-            distance += abs(p[i] - q[i])
-        return distance
-
-    @staticmethod
-    def chebyshev(p, q) -> float:
-        if len(p) != len(q):
-            return Distance._mismatch()
-        distance = abs(p[0] - q[0])
-        for i in range(1, len(p)):
-            tmp = abs(p[i] - q[i])
-            if tmp > distance:
-                distance = tmp
-        return distance
-
-    @staticmethod
-    def chiSquare(p, q) -> float:
-        if len(p) != len(q):
-            return Distance._mismatch()
-        distance = 0.0
-        for i in range(len(p)):
-            if p[i] > 0.0 or q[i] > 0.0:
-                distance += fdiv((p[i] - q[i]) * (p[i] - q[i]), p[i] + q[i])
-        return distance
