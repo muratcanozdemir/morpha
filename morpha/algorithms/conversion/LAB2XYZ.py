@@ -12,8 +12,8 @@ from ...DoubleImage import DoubleImage
 from ...GlobalException import GlobalException
 from ...Image import Image
 
-_DELTA = 0.2068965517241379
-_DELTA_OFFSET = 0.1379310344827586
+_DELTA = 6.0 / 29.0
+_DELTA_OFFSET = 4.0 / 29.0
 
 
 class LAB2XYZ(Algorithm):

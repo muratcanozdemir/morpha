@@ -14,14 +14,8 @@ from ..linear.Gabor import Gabor
 from ..statistical.Mean import Mean
 from ..statistical.SDev import SDev
 
-_ORIENTATIONS = [
-    0.0,
-    1.047197551196598,
-    2.094395102393195,
-    math.pi,
-    4.188790204786391,
-    5.235987755982989,
-]
+# Six orientations, 30 degrees apart over the circle.
+_ORIENTATIONS = [k * math.pi / 3.0 for k in range(6)]
 
 
 class RotationInvariantGaborFeatures(Algorithm):

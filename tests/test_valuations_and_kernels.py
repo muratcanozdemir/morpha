@@ -102,7 +102,7 @@ def test_weighted_structuring_elements(radius):
     assert cone.decompose() is None
     heights = cone.to_numpy().reshape(size, size)
     inside = np.hypot(x, y) <= radius
-    assert heights[radius, radius] == 1 and (heights[~inside] == -1).all()
+    assert heights[radius, radius] == 1 and np.isnan(heights[~inside]).all()
     np.testing.assert_allclose(
         heights[inside], 1 - np.hypot(x, y)[inside] / np.hypot(radius, radius)
     )

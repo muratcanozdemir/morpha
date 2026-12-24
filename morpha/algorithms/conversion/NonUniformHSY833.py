@@ -37,7 +37,7 @@ class NonUniformHSY833(Algorithm):
         sOut = trunc_int32_arr(np.floor(s / 86.0))
         iOut = trunc_int32_arr(np.floor(i / 86.0))
 
-        hScaled = trunc_int32_arr(np.floor(h * 1.411764705882353))
+        hScaled = trunc_int32_arr(np.floor(h * (360.0 / 255.0)))
         hOut = np.select(
             [
                 (hScaled >= 330) | (hScaled <= 22),

@@ -63,11 +63,8 @@ def test_reflection_and_decomposition():
 def test_nonflat_cylinder_weights():
     se = NonFlatSE.cylinder(2, 0.25)
     weights = {se.getXYDouble(p.x + se.center.x, p.y + se.center.y) for p in se.getCoords()}
-    # -1 can never win on an image in [0, 1]: those pixels are outside the element.
-    assert weights == {0.25, -1.0}
-    assert len([p for p in se.getCoords() if se.getXYDouble(p.x + 2, p.y + 2) == 0.25]) == len(
-        FlatSE.circle(2).getCoords()
-    )
+    assert weights == {0.25}
+    assert offsets(FlatSE.circle(2)) == {(p.x, p.y) for p in se.getCoords()}
 
 
 @pytest.mark.parametrize(

@@ -126,9 +126,9 @@ class Resample(Algorithm):
                 d2 = n2 - n1
                 d3 = n3 - n1
                 a0 = n1
-                a1 = -0.3333333333333333 * d0 + d2 - 0.1666666666666667 * d3
+                a1 = -d0 / 3.0 + d2 - d3 / 6.0
                 a2 = 0.5 * d0 + 0.5 * d2
-                a3 = -0.1666666666666667 * d0 - 0.5 * d2 + 0.1666666666666667 * d3
+                a3 = -d0 / 6.0 - 0.5 * d2 + d3 / 6.0
                 cc[j] = a0 + a1 * dxB + a2 * dx2B + a3 * dx3B
 
             dyB = dy[:, :, None]
@@ -138,9 +138,9 @@ class Resample(Algorithm):
             d2 = cc[2] - cc[1]
             d3 = cc[3] - cc[1]
             a0 = cc[1]
-            a1 = -0.3333333333333333 * d0 + d2 - 0.1666666666666667 * d3
+            a1 = -d0 / 3.0 + d2 - d3 / 6.0
             a2 = 0.5 * d0 + 0.5 * d2
-            a3 = -0.1666666666666667 * d0 - 0.5 * d2 + 0.1666666666666667 * d3
+            a3 = -d0 / 6.0 - 0.5 * d2 + d3 / 6.0
             result = a0 + a1 * dyB + a2 * dy2B + a3 * dy3B
             # Cubics overshoot: stay within [0, 1], or within the input's range where
             # that reaches further.

@@ -1,4 +1,4 @@
-"""Box filter."""
+"""Mean over a square window centred on each pixel, mirrored at the border."""
 
 from __future__ import annotations
 
@@ -25,6 +25,9 @@ class MeanFilter(Algorithm):
         if self.size < 3:
             self.size = 3
             warnings.warn("kernel size too small, increased to 3", stacklevel=2)
+        if self.size % 2 == 0:
+            self.size += 1
+            warnings.warn(f"kernel size modified to odd size {self.size}", stacklevel=2)
 
         kernel = NonFlatSE.box(self.size, self.size, 1.0)
         self.output = Convolution.invoke(self.inputImage, kernel.reflection())
