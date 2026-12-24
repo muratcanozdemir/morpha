@@ -61,6 +61,7 @@ class FlatSE(BooleanImage):
 
     @staticmethod
     def hollowSquare(size: int) -> "FlatSE":
+        """The outline of a ``size`` x ``size`` square, without its centre."""
         size = FlatSE._sizeControl(size)
         se = FlatSE(size, size, Point(trunc_div(size, 2), trunc_div(size, 2)))
         se.fillBoolean(False)
@@ -72,6 +73,7 @@ class FlatSE(BooleanImage):
 
     @staticmethod
     def disk(radius: int) -> "FlatSE":
+        """The pixels at most ``radius`` from the centre."""
         if radius < 1:
             radius = 1
         size = radius * 2 + 1
@@ -85,6 +87,7 @@ class FlatSE(BooleanImage):
 
     @staticmethod
     def cross(size: int) -> "FlatSE":
+        """The middle row and the middle column of a ``size`` x ``size`` square."""
         size = FlatSE._sizeControl(size)
         se = FlatSE(size, size, Point(trunc_div(size, 2), trunc_div(size, 2)))
         se.fillBoolean(False)
@@ -96,6 +99,8 @@ class FlatSE(BooleanImage):
 
     @staticmethod
     def hLine(size: int, x: int | None = None) -> "FlatSE":
+        """A horizontal line of ``size`` pixels, centred on its pixel ``x``, the middle one by
+        default."""
         size = FlatSE._sizeControl(size)
         if x is None:
             x = trunc_div(size, 2)
@@ -105,6 +110,8 @@ class FlatSE(BooleanImage):
 
     @staticmethod
     def vLine(size: int, y: int | None = None) -> "FlatSE":
+        """A vertical line of ``size`` pixels, centred on its pixel ``y``, the middle one by
+        default."""
         size = FlatSE._sizeControl(size)
         if y is None:
             y = trunc_div(size, 2)
@@ -120,6 +127,7 @@ class FlatSE(BooleanImage):
 
     @staticmethod
     def circle(radius: int) -> "FlatSE":
+        """The centre and the ``8 * radius`` points of a circle, rounded to pixels."""
         if radius < 1:
             radius = 1
         size = radius * 2 + 1
@@ -155,16 +163,19 @@ class FlatSE(BooleanImage):
 
     # ------------------------------------------------------------------
     def getHLine(self) -> "FlatSE":
+        """The horizontal line factor of a centred rectangle; any other element is returned as is."""
         if not self.BOX:
             return self
         return FlatSE.hLine(self.getXDim(), self.center.x)
 
     def getVLine(self) -> "FlatSE":
+        """The vertical line factor of a centred rectangle; any other element is returned as is."""
         if not self.BOX:
             return self
         return FlatSE.vLine(self.getYDim(), self.center.y)
 
     def reflection(self) -> "FlatSE":
+        """The element reflected through its centre, as a dilation needs."""
         xdim, ydim = self.getXDim(), self.getYDim()
         se = FlatSE(xdim, ydim, Point(xdim - 1 - self.center.x, ydim - 1 - self.center.y))
         se.fillBoolean(False)

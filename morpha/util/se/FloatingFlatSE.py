@@ -1,6 +1,5 @@
-"""A structuring element whose coordinates are real-valued rather than snapped
-to the pixel grid, sampled from ``Image.pgetXYCDouble``'s bilinear read. Used
-by the ``mm/gray/floating`` operators.
+"""A structuring element whose coordinates are real-valued rather than snapped to the pixel grid,
+so that the ``mm/gray/floating`` operators interpolate the image bilinearly between its pixels.
 """
 
 from __future__ import annotations
@@ -23,6 +22,7 @@ class FloatingFlatSE:
 
     @staticmethod
     def circle(radius: int, perimeter: int) -> "FloatingFlatSE":
+        """``perimeter`` points equally spaced on a circle, between pixels, without its centre."""
         se = FloatingFlatSE()
         se.center = Point2D(0.0, 0.0)
         se.coords = cast("list[Point2D]", [None] * perimeter)
@@ -37,10 +37,12 @@ class FloatingFlatSE:
         return se
 
     def reflection(self) -> "FloatingFlatSE":
+        """The element reflected through its centre."""
         se = FloatingFlatSE()
         se.center = Point2D(-self.center.x, -self.center.y)
         se.coords = [Point2D(-p.x, -p.y) for p in self.coords]
         return se
 
     def getCoords(self):
+        """The offsets of the points from the centre."""
         return self.coords

@@ -1,6 +1,4 @@
-"""Distances and similarities between two vectors, such as histograms or pixels. ``cosine`` and
-``innerProduct`` grow with likeness; the others shrink.
-"""
+"""Distances between two vectors, such as histograms or pixels, or between two points."""
 
 from __future__ import annotations
 
@@ -36,6 +34,7 @@ class Distance:
 
     @staticmethod
     def spectralAngleDistance(p, q) -> float:
+        """The angle between two vectors in radians, whatever their lengths; NaN if one is zero."""
         if len(p) != len(q):
             return Distance._mismatch()
         from .Tools import Tools

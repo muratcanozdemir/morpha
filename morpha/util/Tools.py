@@ -36,6 +36,7 @@ class Tools:
     # ------------------------------------------------------------------
     @staticmethod
     def degree2radian(degree: float) -> float:
+        """Degrees to radians."""
         return degree * math.pi / 180.0
 
     @staticmethod
@@ -59,6 +60,7 @@ class Tools:
     # ------------------------------------------------------------------
     @staticmethod
     def EuclideanNorm(v) -> float:
+        """The length of the vector ``v``."""
         norm = 0.0
         for i in range(len(v)):
             norm += v[i] * v[i]
@@ -66,6 +68,7 @@ class Tools:
 
     @staticmethod
     def dotProduct(a, b) -> float:
+        """The sum of the products of the entries of ``a`` and ``b``."""
         d = 0.0
         for i in range(len(a)):
             d += a[i] * b[i]
@@ -74,6 +77,7 @@ class Tools:
     # ------------------------------------------------------------------
     @staticmethod
     def volume(img, channel: int) -> float:
+        """The sum of the values of one channel, as doubles."""
         d = 0.0
         for x in range(img.getXDim()):
             for y in range(img.getYDim()):
@@ -83,6 +87,8 @@ class Tools:
     # ------------------------------------------------------------------
     @staticmethod
     def circularVolume(img, channel: int, circleIndex: int, howManyCircles: int) -> float:
+        """The volume within the ``circleIndex``-th (from 0) of ``howManyCircles`` nested discs
+        about the centre; the last disc is the whole image."""
         centerX = trunc_div(img.getXDim(), 2)
         centerY = trunc_div(img.getYDim(), 2)
 
@@ -99,6 +105,8 @@ class Tools:
 
     @staticmethod
     def regularAngularVolumes(img, angleIndex: int, howManyAngles: int) -> float:
+        """The sum, right of the middle column, of the pixels whose direction from the centre lies
+        in the ``angleIndex``-th (from 0) of ``howManyAngles`` equal sectors of a half turn."""
         xdim = img.getXDim()
         ydim = img.getYDim()
 
@@ -126,6 +134,7 @@ class Tools:
 
     @staticmethod
     def numberOfDifferentPixels(img1, img2) -> int:
+        """How many pixels differ in byte value, or -1 if the images differ in size."""
         if not img1.hasSameDimensionsAs(img2):
             return -1
         counter = 0
@@ -138,6 +147,8 @@ class Tools:
     # ------------------------------------------------------------------
     @staticmethod
     def getAngleABC(a, b, c) -> int:
+        """The angle at ``b`` between ``a`` and ``c`` in whole degrees, negative where the cross
+        product of ``b - a`` and ``b - c`` is."""
         ab = Point(b.x - a.x, b.y - a.y)
         cb = Point(b.x - c.x, b.y - c.y)
 
@@ -171,6 +182,7 @@ class Tools:
     # ------------------------------------------------------------------
     @staticmethod
     def centroid(points):
+        """The mean of ``points``, truncated to whole pixels."""
         p = Point(0, 0)
         for q in points:
             p.x += q.x

@@ -107,6 +107,7 @@ class NonFlatSE(DoubleImage):
 
     # ------------------------------------------------------------------
     def reflection(self) -> "NonFlatSE":
+        """The element and its weights reflected through its centre."""
         se = NonFlatSE(self)
         se.center = Point(self.getXDim() - 1 - self.center.x, self.getYDim() - 1 - self.center.y)
         for x in range(self.getXDim()):
