@@ -31,5 +31,5 @@ class Laplacian(Algorithm):
             self.output = ContrastStretch.invoke(self.output)
 
     @staticmethod
-    def invoke(image: AnyImage, normalized: bool) -> AnyImage:
+    def invoke(image: AnyImage, normalized: bool = False) -> AnyImage:
         return Laplacian().preprocess(image, normalized)

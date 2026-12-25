@@ -75,5 +75,5 @@ class Sobel(Algorithm):
             raise GlobalException("Unsupported operation type")
 
     @staticmethod
-    def invoke(image: AnyImage, type: int, normalized: bool) -> AnyImage:
+    def invoke(image: AnyImage, type: int = GRAD, normalized: bool = False) -> AnyImage:
         return Sobel().preprocess(image, type, normalized)

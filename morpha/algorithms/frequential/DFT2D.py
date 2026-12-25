@@ -41,10 +41,12 @@ class DFT2D(Algorithm):
 
     @overload
     @staticmethod
-    def invoke(image: Image, shifted: bool) -> list[DoubleImage]: ...
+    def invoke(image: Image, shifted: bool = False) -> list[DoubleImage]: ...
     @overload
     @staticmethod
-    def invoke(image: np.ndarray, shifted: bool) -> list[np.ndarray]: ...
+    def invoke(image: np.ndarray, shifted: bool = False) -> list[np.ndarray]: ...
     @staticmethod
-    def invoke(image: Image | np.ndarray, shifted: bool) -> list[DoubleImage] | list[np.ndarray]:
+    def invoke(
+        image: Image | np.ndarray, shifted: bool = False
+    ) -> list[DoubleImage] | list[np.ndarray]:
         return DFT2D().preprocess(image, shifted)

@@ -254,5 +254,7 @@ class FastGrayReconstruction(Algorithm):
 
     # ------------------------------------------------------------------
     @staticmethod
-    def invoke(marker: AnyImage, mask: AnyImage, connectivity: int, inverse: bool) -> AnyImage:
+    def invoke(
+        marker: AnyImage, mask: AnyImage, connectivity: int = 8, inverse: bool = False
+    ) -> AnyImage:
         return FastGrayReconstruction().preprocess(marker, mask, connectivity, inverse)

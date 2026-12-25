@@ -17,7 +17,7 @@ finishes it.
 
 ## API
 
-- [ ] **Defaults.** Operators with an obvious choice, such as `Sobel`, should
+- [x] **Defaults.** Operators with an obvious choice, such as `Sobel`, should
   not require it.
 - [ ] **Median filter.** A plain median filter under an obvious name, and a
   docstring that tells it apart from `GMedianImage`.
