@@ -23,7 +23,7 @@ finishes it.
   not require it.
 - [x] **Median filter.** A plain median filter under an obvious name, and a
   docstring that tells it apart from `GMedianImage`.
-- [ ] **Gaussian blur.** A smoothing filter, if none exists under another name.
+- [x] **Gaussian blur.** A smoothing filter.
 
 ## Project
 
