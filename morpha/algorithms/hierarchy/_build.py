@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ... import _accel
 from ...GlobalException import GlobalException
 from ...Image import Image
 
@@ -53,6 +54,16 @@ def binary_tree(
     """Merges components in order of edge weight. Returns ``parent``, the edge
     index behind each internal node, and the two children of each."""
     order = np.argsort(-weight if descending else weight, kind="stable")
+    if _accel.native is not None:
+        parent_b, used_b, children_b = _accel.native.binary_tree(
+            leaves, p[order].astype("<i8").tobytes(), q[order].astype("<i8").tobytes()
+        )
+        pairs = np.frombuffer(children_b, "<u8").reshape(-1, 2)
+        return (
+            np.frombuffer(parent_b, "<u8").tolist(),
+            order[np.frombuffer(used_b, "<u8").astype(np.int64)].tolist(),
+            list(zip(pairs[:, 0].tolist(), pairs[:, 1].tolist())),
+        )
     parent = list(range(2 * leaves - 1))
     root = list(range(2 * leaves - 1))
     used: list[int] = []
@@ -71,26 +82,32 @@ def binary_tree(
     return parent, used, children
 
 
-def merge_levels(leaves: int, parent: list[int], altitude: list[float]):
+def merge_levels(leaves: int, parent, altitude):
     """Merges every internal node into its parent where their altitudes are
     equal, and renumbers. Needs children numbered before parents."""
-    size = len(parent)
-    target = list(range(size))
-    for n in range(size - 2, leaves - 1, -1):
-        if altitude[n] == altitude[parent[n]]:
-            target[n] = target[parent[n]]
-    kept = [n for n in range(size) if target[n] == n]
-    number = {n: i for i, n in enumerate(kept)}
-    return [number[target[parent[n]]] for n in kept], [altitude[n] for n in kept]
+    parent = np.asarray(parent, np.int64)
+    altitude = np.asarray(altitude, np.float64)
+    nodes = np.arange(parent.size)
+    merged = altitude == altitude[parent]
+    merged[:leaves] = False
+    merged[-1:] = False
+    # Follow each chain of merged nodes to its end, doubling the step each time.
+    target = np.where(merged, parent, nodes)
+    while True:
+        further = target[target]
+        if np.array_equal(further, target):
+            break
+        target = further
+    kept = target == nodes
+    number = np.cumsum(kept) - 1
+    return number[target[parent[kept]]], altitude[kept]
 
 
-def node_per_component(leaves: int, parent: list[int], altitude: list[float]):
+def node_per_component(leaves: int, parent: np.ndarray, altitude: np.ndarray):
     """Gives each pixel whose altitude differs from its parent's a node of its
     own, so that every component is an internal node."""
-    alone = [i for i in range(leaves) if altitude[i] != altitude[parent[i]]]
-    shift = len(alone)
-    moved = [n if n < leaves else n + shift for n in parent]
-    out = moved[:leaves] + [moved[i] for i in alone] + moved[leaves:]
-    for new, i in enumerate(alone, leaves):
-        out[i] = new
-    return out, altitude[:leaves] + [altitude[i] for i in alone] + altitude[leaves:]
+    alone = np.flatnonzero(altitude[:leaves] != altitude[parent[:leaves]])
+    moved = np.where(parent < leaves, parent, parent + alone.size)
+    out = np.concatenate([moved[:leaves], moved[alone], moved[leaves:]])
+    out[alone] = np.arange(leaves, leaves + alone.size)
+    return out, np.concatenate([altitude[:leaves], altitude[alone], altitude[leaves:]])

@@ -33,9 +33,7 @@ class OmegaTree(Algorithm):
         alpha = AlphaTree.invoke(self.input, self.connectivity)
         values = alpha.values.reshape(alpha.leaves, -1).astype(np.float64)
         spread = alpha.accumulate(values, np.maximum) - alpha.accumulate(values, np.minimum)
-        parent, altitude = merge_levels(
-            alpha.leaves, alpha.parent.tolist(), spread.max(axis=1).tolist()
-        )
+        parent, altitude = merge_levels(alpha.leaves, alpha.parent, spread.max(axis=1))
         self.output = ComponentTree(parent, altitude, alpha.shape, alpha.values)
 
     @staticmethod

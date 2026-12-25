@@ -21,7 +21,7 @@ def extremum_tree(image: Image, connectivity: int, maximum: bool) -> ComponentTr
     p, q = edges(values.shape, connectivity)
     weight = (np.minimum if maximum else np.maximum)(flat[p], flat[q])
     parent, used, _ = binary_tree(flat.size, p, q, weight, descending=maximum)
-    altitude = flat.tolist() + weight[used].tolist()
+    altitude = np.concatenate([flat, weight[used]])
     parent, altitude = node_per_component(flat.size, *merge_levels(flat.size, parent, altitude))
     return ComponentTree(parent, altitude, values.shape, values)
 
