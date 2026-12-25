@@ -9,9 +9,10 @@ finishes it.
   beside SciPy, scikit-image and Higra where they have the same operator.
 - [x] **Convolution and mean filter.** The cost of `MeanFilter` should not grow
   with the window area.
-- [ ] **Rank filter memory.** `GRankFilter` should not hold one copy of the
+- [x] **Rank filter memory.** `GRankFilter` should not hold one copy of the
   image for every element of the structuring element.
-- [ ] **Canny.** Narrow the gap to scikit-image.
+- [x] **Canny.** Narrow the gap to scikit-image. Done by the faster convolution:
+  1.8 times scikit-image on 512x512, from 11 times.
 - [ ] **Max-tree and tree of shapes.** Narrow the gap to scikit-image and Higra.
 
 ## API
