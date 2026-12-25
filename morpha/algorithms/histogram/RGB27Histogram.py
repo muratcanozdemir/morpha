@@ -42,5 +42,5 @@ class RGB27Histogram(Algorithm):
         self.output = counts.tolist()
 
     @staticmethod
-    def invoke(image: Image | np.ndarray, normalized: bool) -> list[float]:
+    def invoke(image: Image | np.ndarray, normalized: bool = False) -> list[float]:
         return RGB27Histogram().preprocess(image, normalized)

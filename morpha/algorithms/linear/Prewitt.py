@@ -70,5 +70,5 @@ class Prewitt(Algorithm):
             raise GlobalException("Unsupported operation type")
 
     @staticmethod
-    def invoke(image: AnyImage, type: int) -> AnyImage:
+    def invoke(image: AnyImage, type: int = GRAD) -> AnyImage:
         return Prewitt().preprocess(image, type)

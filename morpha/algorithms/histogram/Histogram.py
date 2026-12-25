@@ -37,7 +37,9 @@ class Histogram(Algorithm):
         self.output = counts.reshape(-1).tolist()
 
     @staticmethod
-    def invoke(image: Image | np.ndarray, normalized: bool, levels: int = 256) -> list[float]:
+    def invoke(
+        image: Image | np.ndarray, normalized: bool = False, levels: int = 256
+    ) -> list[float]:
         algorithm = Histogram()
         algorithm.levels = levels
         return algorithm.preprocess(image, normalized)
