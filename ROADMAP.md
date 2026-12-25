@@ -13,7 +13,7 @@ finishes it.
   image for every element of the structuring element.
 - [x] **Canny.** Narrow the gap to scikit-image. Done by the faster convolution:
   1.8 times scikit-image on 512x512, from 11 times.
-- [ ] **Max-tree and tree of shapes.** Narrow the gap to scikit-image and Higra.
+- [x] **Max-tree and tree of shapes.** Narrow the gap to scikit-image and Higra.
 
 ## API
 
