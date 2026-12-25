@@ -13,6 +13,7 @@ import heapq
 
 import numpy as np
 
+from ... import _accel
 from ..._typing import UNSET
 from ...Algorithm import Algorithm
 from ...Image import Image
@@ -85,6 +86,50 @@ def _propagate(low: list, high: list, height: int, width: int):
     return order, flat
 
 
+def _shapes(low: np.ndarray, high: np.ndarray, image: np.ndarray, points: np.ndarray):
+    """The parent and altitude of every node: ``low`` and ``high`` bound each
+    point of the interpolated grid, and ``points`` are the pixels' places in it."""
+    height, width = low.shape
+    order, level = _propagate(low.ravel().tolist(), high.ravel().tolist(), height, width)
+
+    # Union-find in reverse order gives a parent for every grid point.
+    up = list(range(len(order)))
+    root = [-1] * len(order)
+    for n in reversed(order):
+        up[n] = root[n] = n
+        for m in _neighbours(n, height, width):
+            if root[m] >= 0:
+                r = find(root, m)
+                if r != n:
+                    up[r] = root[r] = n
+    for n in order:
+        if level[up[up[n]]] == level[up[n]]:
+            up[n] = up[up[n]]
+
+    # A node per level component; keep those holding pixels of their own or
+    # joining several kept nodes.
+    first = order[0]
+    canonical = [n for n in order if n == first or level[up[n]] != level[n]]
+    below: dict[int, list[int]] = {n: [] for n in canonical}
+    for i, n in enumerate(points.tolist()):
+        below[n if n in below else up[n]].append(i)
+
+    parent = list(range(image.size))
+    altitude = image.ravel().tolist()
+    for n in reversed(canonical):
+        children = below[n]
+        if len(children) > 1 or (children and children[0] < image.size):
+            node = len(parent)
+            parent.append(node)
+            altitude.append(level[n])
+            for child in children:
+                parent[child] = node
+            children = [node]
+        if n != first:
+            below[up[n]].extend(children)
+    return parent, altitude
+
+
 class TreeOfShapes(Algorithm):
     """The level-set components of a mono-channel image with their holes filled,
     ordered by inclusion. It treats bright and dark structures alike. The image
@@ -107,45 +152,20 @@ class TreeOfShapes(Algorithm):
 
         low, high = _interpolate(framed)
         height, width = low.shape
-        order, level = _propagate(low.ravel().tolist(), high.ravel().tolist(), height, width)
-
-        # Union-find in reverse order gives a parent for every grid point.
-        up = list(range(len(order)))
-        root = [-1] * len(order)
-        for n in reversed(order):
-            up[n] = root[n] = n
-            for m in _neighbours(n, height, width):
-                if root[m] >= 0:
-                    r = find(root, m)
-                    if r != n:
-                        up[r] = root[r] = n
-        for n in order:
-            if level[up[up[n]]] == level[up[n]]:
-                up[n] = up[up[n]]
-
-        # A node per level component; keep those holding pixels of their own or
-        # joining several kept nodes.
-        first = order[0]
-        canonical = [n for n in order if n == first or level[up[n]] != level[n]]
         ys, xs = np.divmod(np.arange(values.size), values.shape[1])
-        pixel = ((2 * ys + 2) * width + (2 * xs + 2)).tolist()
-        below: dict[int, list[int]] = {n: [] for n in canonical}
-        for i, n in enumerate(pixel):
-            below[n if n in below else up[n]].append(i)
-
-        parent = list(range(values.size))
-        altitude = image.ravel().tolist()
-        for n in reversed(canonical):
-            children = below[n]
-            if len(children) > 1 or (children and children[0] < values.size):
-                node = len(parent)
-                parent.append(node)
-                altitude.append(level[n])
-                for child in children:
-                    parent[child] = node
-                children = [node]
-            if n != first:
-                below[up[n]].extend(children)
+        points = (2 * ys + 2) * width + (2 * xs + 2)
+        if _accel.native is not None:
+            parent_b, altitude_b = _accel.native.tree_of_shapes(
+                low.astype("<f8").tobytes(),
+                high.astype("<f8").tobytes(),
+                height,
+                width,
+                image.astype("<f8").tobytes(),
+                points.astype("<i8").tobytes(),
+            )
+            parent, altitude = np.frombuffer(parent_b, "<u8"), np.frombuffer(altitude_b, "<f8")
+        else:
+            parent, altitude = _shapes(low, high, image, points)
 
         self.output = ComponentTree(parent, altitude, values.shape, values)
 

@@ -24,6 +24,7 @@ mod detmath;
 mod meanshift;
 mod path;
 mod reconstruct;
+mod trees;
 mod vector;
 mod watershed;
 
@@ -302,6 +303,85 @@ fn vector_extremum<'py>(
     py_bytes(py, &bytes)
 }
 
+/// Little-endian `i64`s that must all be indices below `bound`.
+fn read_indices(name: &str, bytes: &[u8], bound: usize) -> PyResult<Vec<usize>> {
+    let values = read_values(name, bytes, bytes.len() / 8, i64::from_le_bytes)?;
+    values
+        .into_iter()
+        .map(|v| match usize::try_from(v) {
+            Ok(i) if i < bound => Ok(i),
+            _ => Err(PyValueError::new_err(format!("{name}: index out of range"))),
+        })
+        .collect()
+}
+
+fn to_bytes<const N: usize, T: Copy>(values: &[T], to: fn(T) -> [u8; N]) -> Vec<u8> {
+    values.iter().flat_map(|&v| to(v)).collect()
+}
+
+/// Merging components along edges, see `trees::binary_tree`.
+///
+/// `p`, `q`: the edges' ends as little-endian `i64`s, in merge order. Returns
+/// the parents, the edges used and the children, as little-endian `u64`s.
+#[pyfunction]
+#[allow(clippy::type_complexity)]
+fn binary_tree<'py>(
+    py: Python<'py>,
+    leaves: usize,
+    p: &[u8],
+    q: &[u8],
+) -> PyResult<(
+    Bound<'py, PyBytes>,
+    Bound<'py, PyBytes>,
+    Bound<'py, PyBytes>,
+)> {
+    if leaves > isize::MAX as usize / 16 {
+        return Err(PyValueError::new_err("image too large"));
+    }
+    let p = read_indices("p", p, leaves)?;
+    let q = read_indices("q", q, leaves)?;
+    let (parent, used, children) = py.detach(|| trees::binary_tree(leaves, &p, &q));
+    Ok((
+        py_bytes(py, &to_bytes(&parent, u64::to_le_bytes))?,
+        py_bytes(py, &to_bytes(&used, u64::to_le_bytes))?,
+        py_bytes(py, &to_bytes(&children, u64::to_le_bytes))?,
+    ))
+}
+
+/// The tree of shapes of an interpolated image, see `trees::shapes`.
+///
+/// `low`, `high`: `height * width` finite little-endian `f64`s; `pixels`:
+/// little-endian `f64`s; `points`: as many little-endian `i64`s. Returns the
+/// parents as little-endian `u64`s and the altitudes as `f64`s.
+#[pyfunction]
+fn tree_of_shapes<'py>(
+    py: Python<'py>,
+    low: &[u8],
+    high: &[u8],
+    height: usize,
+    width: usize,
+    pixels: &[u8],
+    points: &[u8],
+) -> PyResult<(Bound<'py, PyBytes>, Bound<'py, PyBytes>)> {
+    let n = area_of(width, height)?;
+    if n == 0 {
+        return Err(PyValueError::new_err("empty grid"));
+    }
+    let low = read_values("low", low, n, f64::from_le_bytes)?;
+    let high = read_values("high", high, n, f64::from_le_bytes)?;
+    let pixels = read_values("pixels", pixels, pixels.len() / 8, f64::from_le_bytes)?;
+    let points = read_indices("points", points, n)?;
+    if points.len() != pixels.len() {
+        return Err(PyValueError::new_err("one point per pixel"));
+    }
+    let (parent, altitude) =
+        py.detach(|| trees::shapes(&low, &high, height, width, &pixels, &points));
+    Ok((
+        py_bytes(py, &to_bytes(&parent, u64::to_le_bytes))?,
+        py_bytes(py, &to_bytes(&altitude, f64::to_le_bytes))?,
+    ))
+}
+
 #[pymodule]
 fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(path_run_lengths, m)?)?;
@@ -313,6 +393,8 @@ fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(mean_shift_modes, m)?)?;
     m.add_function(wrap_pyfunction!(gray_reconstruction, m)?)?;
     m.add_function(wrap_pyfunction!(connected_components, m)?)?;
+    m.add_function(wrap_pyfunction!(binary_tree, m)?)?;
+    m.add_function(wrap_pyfunction!(tree_of_shapes, m)?)?;
     detmath::register(m)?;
     Ok(())
 }

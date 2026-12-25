@@ -19,6 +19,14 @@ import numpy as np
 import pytest
 
 from morpha import GlobalException, BooleanImage, ByteImage, DoubleImage, IntegerImage, _accel
+from morpha.algorithms.hierarchy import (
+    AlphaTree,
+    MaxTree,
+    MinTree,
+    OmegaTree,
+    TreeOfShapes,
+    WatershedHierarchy,
+)
 from morpha.algorithms.mm.binary.attribute import BAreaClosing, BAreaOpening
 from morpha.algorithms.mm.binary.path import BPathOpening
 from morpha.algorithms.mm.gray.adaptive import ComputeSEs
@@ -304,3 +312,20 @@ def test_gray_reconstruction_ties_and_mixed_types(monkeypatch, inverse):
             monkeypatch, lambda: FastGrayReconstruction.invoke(first, second, 8, inverse)
         )
         assert_same_image(native, pure)
+
+
+@pytest.mark.parametrize(
+    "algorithm", [MaxTree, MinTree, AlphaTree, OmegaTree, TreeOfShapes, WatershedHierarchy]
+)
+@pytest.mark.parametrize("shape", [(1, 1), (1, 9), (9, 1), (2, 2), (23, 17), (40, 40)])
+def test_component_trees(monkeypatch, shape, algorithm):
+    rng = np.random.default_rng([14, *shape])
+    for pixels in (
+        rng.integers(0, 4, shape).astype(np.uint8),  # many ties
+        rng.integers(0, 256, shape).astype(np.uint8),
+        rng.choice([-1.5, -0.0, 0.0, 0.25, 1e300], shape),
+        rng.random(shape),
+    ):
+        native, pure = run_both(monkeypatch, lambda: algorithm.invoke(pixels))
+        assert native.parent.tobytes() == pure.parent.tobytes()
+        assert native.altitude.tobytes() == pure.altitude.tobytes()
