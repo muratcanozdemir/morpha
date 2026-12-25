@@ -23,6 +23,14 @@ def _mirror(a: np.ndarray, size: int) -> np.ndarray:
     return np.where(a < size, a, 2 * size - 2 - a)
 
 
+def _pad(img: np.ndarray, rows: tuple[int, int], columns: tuple[int, int]) -> np.ndarray:
+    """``(ydim, xdim, cdim)`` with that many mirrored rows and columns around it."""
+    ydim, xdim = img.shape[:2]
+    y = _mirror(np.arange(-rows[0], ydim + rows[1]), ydim)
+    x = _mirror(np.arange(-columns[0], xdim + columns[1]), xdim)
+    return img.take(y, axis=0).take(x, axis=1)
+
+
 class Convolution(Algorithm):
     def __init__(self):
         super().__init__()
@@ -51,16 +59,20 @@ class Convolution(Algorithm):
             coeffSum += kernel
             kernelValues.append(kernel)
 
-        # X[y, x] == x, Y[y, x] == y: pixel-position grids matching the
-        # (ydim, xdim, cdim) layout used throughout.
-        X, Y = np.meshgrid(np.arange(self.xdim), np.arange(self.ydim))
         img = self.input.getDoubleArray().reshape(self.ydim, self.xdim, self.cdim)
+
+        # The image, mirrored out as far as the element reaches, so that the
+        # samples at each offset are one slice of it.
+        left = max([0] + [p.x for p in coords])
+        right = max([0] + [-p.x for p in coords])
+        top = max([0] + [p.y for p in coords])
+        bottom = max([0] + [-p.y for p in coords])
+        padded = _pad(img, (top, bottom), (left, right))
 
         output = np.zeros((self.ydim, self.xdim, self.cdim), dtype=np.float64)
         for p, kernel in zip(coords, kernelValues):
-            _x = _mirror(X - p.x, self.xdim)
-            _y = _mirror(Y - p.y, self.ydim)
-            output += img[_y, _x, :] * kernel
+            x, y = left - p.x, top - p.y
+            output += padded[y : y + self.ydim, x : x + self.xdim] * kernel
 
         if Tools.cmpr(coeffSum, 0.0) != 0:
             output = output / coeffSum

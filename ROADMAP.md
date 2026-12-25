@@ -7,7 +7,7 @@ finishes it.
 
 - [x] **Benchmarks.** A script that times common operators on a fixed image,
   beside SciPy, scikit-image and Higra where they have the same operator.
-- [ ] **Convolution and mean filter.** The cost of `MeanFilter` should not grow
+- [x] **Convolution and mean filter.** The cost of `MeanFilter` should not grow
   with the window area.
 - [ ] **Rank filter memory.** `GRankFilter` should not hold one copy of the
   image for every element of the structuring element.
