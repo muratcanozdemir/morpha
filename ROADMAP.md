@@ -21,7 +21,7 @@ finishes it.
 
 - [x] **Defaults.** Operators with an obvious choice, such as `Sobel`, should
   not require it.
-- [ ] **Median filter.** A plain median filter under an obvious name, and a
+- [x] **Median filter.** A plain median filter under an obvious name, and a
   docstring that tells it apart from `GMedianImage`.
 - [ ] **Gaussian blur.** A smoothing filter, if none exists under another name.
 
