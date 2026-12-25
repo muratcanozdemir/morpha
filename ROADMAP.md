@@ -5,7 +5,7 @@ finishes it.
 
 ## Speed and memory
 
-- [ ] **Benchmarks.** A script that times common operators on a fixed image,
+- [x] **Benchmarks.** A script that times common operators on a fixed image,
   beside SciPy, scikit-image and Higra where they have the same operator.
 - [ ] **Convolution and mean filter.** The cost of `MeanFilter` should not grow
   with the window area.
