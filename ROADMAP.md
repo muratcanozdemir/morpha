@@ -29,7 +29,7 @@ finishes it.
 
 - [x] **Security and contributing notes.** `SECURITY.md` and `CONTRIBUTING.md`,
   including how long an API change is announced before it is made.
-- [ ] **Second confirmation before publishing.** The `pypi` environment asks for
+- [x] **Second confirmation before publishing.** The `pypi` environment asks for
   approval.
 
 ## Towards 1.0

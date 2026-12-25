@@ -157,7 +157,8 @@ scikit-learn, NetworkX, Higra, mahotas and Pillow (skipped where these are not i
 [release-please](https://github.com/googleapis/release-please) manages versions
 from [conventional commit](https://www.conventionalcommits.org/) messages on
 `main`. Merging its release PR tags `vX.Y.Z`, then builds, tests and attaches
-the wheels and sdist to the GitHub release and publishes them to PyPI.
+the wheels and sdist to the GitHub release and publishes them to PyPI. The
+PyPI upload waits for a maintainer to approve the `pypi` environment.
 
 ## Layout
 
