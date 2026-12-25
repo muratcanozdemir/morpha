@@ -140,6 +140,9 @@ python3 scripts/gen_api_docs.py && uv run --group docs zensical serve
 `MORPHA_PURE_PYTHON=1` runs without the Rust extension;
 `MORPHA_REQUIRE_NATIVE=1` fails if it cannot be loaded.
 
+`uv run --group test python scripts/benchmark.py` times common operators beside
+SciPy, scikit-image and Higra.
+
 The tests stand on their own: `tests/test_definitions_*.py` and
 `tests/test_correctness.py` check algorithms against brute-force versions of their
 definitions and the laws they must obey, `tests/test_correct_rounding.py` checks
