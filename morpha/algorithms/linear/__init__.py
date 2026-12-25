@@ -3,6 +3,7 @@
 from .Canny import Canny
 from .Convolution import Convolution
 from .Gabor import Gabor
+from .GaussianFilter import GaussianFilter
 from .Laplacian import Laplacian
 from .MeanFilter import MeanFilter
 from .Prewitt import Prewitt
@@ -12,6 +13,7 @@ __all__ = [
     "Canny",
     "Convolution",
     "Gabor",
+    "GaussianFilter",
     "Laplacian",
     "MeanFilter",
     "Prewitt",

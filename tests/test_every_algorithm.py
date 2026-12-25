@@ -147,6 +147,7 @@ VALUES = {
     "blue": 0.2,
     "green": 0.5,
     "red": 0.8,
+    "sigma": 1.0,
     "coeffs": 5,
     "color": [255, 0, 0],
     "connectivity": 8,
