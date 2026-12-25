@@ -1,4 +1,5 @@
-"""Morphological median of two images."""
+"""Morphological median of two images. For the median filter of one image, see
+``GMedianFilter``."""
 
 from __future__ import annotations
 
