@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.5.0](https://github.com/muratcanozdemir/morpha/compare/v0.4.0...v0.5.0) (2026-12-25)
+
+
+### Features
+
+* add a Gaussian filter ([#49](https://github.com/muratcanozdemir/morpha/issues/49)) ([283133e](https://github.com/muratcanozdemir/morpha/commit/283133ee208a750952677902ffbadfbf029c9622))
+* add a median filter ([#48](https://github.com/muratcanozdemir/morpha/issues/48)) ([99cefe0](https://github.com/muratcanozdemir/morpha/commit/99cefe0f502edf5078c6ba8106930df8690ae916))
+* default the arguments that have a conventional choice ([#46](https://github.com/muratcanozdemir/morpha/issues/46)) ([8653055](https://github.com/muratcanozdemir/morpha/commit/8653055037b344a6d7b286ca1f0d34279b22d0e4))
+
+
+### Performance Improvements
+
+* build component trees in Rust ([#45](https://github.com/muratcanozdemir/morpha/issues/45)) ([fe98a7f](https://github.com/muratcanozdemir/morpha/commit/fe98a7f79a9b0fbedcc91db7a520fe2c9f5d63c5))
+* compute Sobel and Prewitt magnitude and direction on whole arrays ([#47](https://github.com/muratcanozdemir/morpha/issues/47)) ([79bf6bd](https://github.com/muratcanozdemir/morpha/commit/79bf6bd7f6fe7006998a0ba9ab4fa6e9c60c6d1c))
+* faster convolution and mean filter ([#43](https://github.com/muratcanozdemir/morpha/issues/43)) ([7c84079](https://github.com/muratcanozdemir/morpha/commit/7c84079539c02724745b7b37ddbb9134d76bd54b))
+* rank filter in bands, using a fixed amount of memory ([#44](https://github.com/muratcanozdemir/morpha/issues/44)) ([3a31ad1](https://github.com/muratcanozdemir/morpha/commit/3a31ad1d463eb2bc54e52590db084f2bfa691d62))
+
+
+### Documentation
+
+* add a roadmap ([#40](https://github.com/muratcanozdemir/morpha/issues/40)) ([296d376](https://github.com/muratcanozdemir/morpha/commit/296d376081437b334bc9182bfbdf281382f88117))
+* add security and contributing notes ([#50](https://github.com/muratcanozdemir/morpha/issues/50)) ([a7ca5d3](https://github.com/muratcanozdemir/morpha/commit/a7ca5d30badcb94b551a9c063be0ce2f57505c07))
+* say that publishing to PyPI waits for approval ([#51](https://github.com/muratcanozdemir/morpha/issues/51)) ([c6018c2](https://github.com/muratcanozdemir/morpha/commit/c6018c231be54e552da725c5e3a1b527426d7d42))
+
 ## [0.4.0](https://github.com/muratcanozdemir/morpha/compare/v0.3.0...v0.4.0) (2026-12-24)
 
 
