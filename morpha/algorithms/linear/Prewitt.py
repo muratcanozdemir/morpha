@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-import math
+import numpy as np
 
 from ..._typing import AnyImage
 from ..._typing import UNSET
-from ..._numerics import Point, det_atan2
+from ..._numerics import Point, det_atan2_arr
 from ...Algorithm import Algorithm
 from ...DoubleImage import DoubleImage
 from ...GlobalException import GlobalException
@@ -17,6 +17,12 @@ from .Convolution import Convolution
 
 _GX_KERNEL = [[1.0, 0.0, -1.0], [1.0, 0.0, -1.0], [1.0, 0.0, -1.0]]
 _GY_KERNEL = [[1.0, 1.0, 1.0], [0.0, 0.0, 0.0], [-1.0, -1.0, -1.0]]
+
+
+def _magnitude(gradx: Image, grady: Image) -> np.ndarray:
+    x, y = gradx.getDoubleArray(), grady.getDoubleArray()
+    with np.errstate(over="ignore"):  # as for Python floats, which give inf
+        return np.sqrt(x * x + y * y)
 
 
 class Prewitt(Algorithm):
@@ -49,10 +55,7 @@ class Prewitt(Algorithm):
             grady = Convolution.invoke(self.inputImage, NonFlatSE(Point(1, 1), _GY_KERNEL))
 
             self.output = DoubleImage(self.inputImage, False)
-            for i in range(gradx.getSize()):
-                px = gradx.getDouble(i)
-                py = grady.getDouble(i)
-                self.output.setDouble(i, math.sqrt(px * px + py * py))
+            self.output.setDoubleArray(_magnitude(gradx, grady))
             self.output = ContrastStretch.invoke(self.output)
 
         elif self.type == Prewitt.THETA:
@@ -60,10 +63,9 @@ class Prewitt(Algorithm):
             grady = Convolution.invoke(self.inputImage, NonFlatSE(Point(1, 1), _GY_KERNEL))
 
             self.output = DoubleImage(self.inputImage, False)
-            for i in range(gradx.getSize()):
-                px = gradx.getDouble(i)
-                py = grady.getDouble(i)
-                self.output.setDouble(i, det_atan2(py, px))
+            self.output.setDoubleArray(
+                det_atan2_arr(grady.getDoubleArray(), gradx.getDoubleArray())
+            )
             self.output = ContrastStretch.invoke(self.output)
 
         else:
