@@ -14,6 +14,8 @@ finishes it.
 - [x] **Canny.** Narrow the gap to scikit-image. Done by the faster convolution:
   1.8 times scikit-image on 512x512, from 11 times.
 - [x] **Max-tree and tree of shapes.** Narrow the gap to scikit-image and Higra.
+- [x] **Sobel and Prewitt.** No Python loop over pixels for the magnitude and
+  direction.
 
 ## API
 
