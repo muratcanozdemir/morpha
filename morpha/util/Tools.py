@@ -263,18 +263,14 @@ class Tools:
 
     @staticmethod
     def numberOfDifferentPixels(img1, img2) -> int:
-        """How many pixels differ in byte value, or -1 if the images differ in size.
+        """How many pixels differ in byte value in any channel, or -1 if the images differ in size.
 
-        NumPy: ``np.count_nonzero(img1.getByteArray() != img2.getByteArray())``
+        NumPy: ``(img1.getByteArray() != img2.getByteArray()).reshape(-1, img1.getCDim()).any(1).sum()``
         """
         if not img1.hasSameDimensionsAs(img2):
             return -1
-        counter = 0
-        for x in range(img1.getXDim()):
-            for y in range(img1.getYDim()):
-                if img2.getXYByte(x, y) != img1.getXYByte(x, y):
-                    counter += 1
-        return counter
+        differs = img1.getByteArray() != img2.getByteArray()
+        return int(differs.reshape(-1, img1.getCDim()).any(axis=1).sum())
 
     # ------------------------------------------------------------------
     @staticmethod

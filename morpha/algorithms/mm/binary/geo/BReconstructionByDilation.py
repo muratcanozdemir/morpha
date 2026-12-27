@@ -9,8 +9,9 @@ from ....._typing import UNSET
 from .....Algorithm import Algorithm
 from .....Image import Image
 from .....util.se import FlatSE
-from ....arithmetic.Equal import Equal
+from ....arithmetic.Maximum import Maximum
 from ....arithmetic.Minimum import Minimum
+from ..._iterate import untilStable
 from .BGeodesicDilation import BGeodesicDilation
 
 
@@ -31,11 +32,14 @@ class BReconstructionByDilation(Algorithm):
         mask = self.mask.newInstance(False)
         mask.setBooleanArray(self.mask.getBooleanArray())
         self.output = Minimum.invoke(marker, mask)
-        while True:
-            tmp = self.output
-            self.output = BGeodesicDilation.invoke(tmp, self.se, self.mask)
-            if Equal.invoke(tmp, self.output):
-                break
+        # Each step keeps the pixel among its own samples, so that the steps are monotone and
+        # end even for an element without its centre.
+        self.output = untilStable(
+            self.output,
+            lambda image: Maximum.invoke(
+                image, BGeodesicDilation.invoke(image, self.se, self.mask)
+            ),
+        )
 
     @staticmethod
     def invoke(marker: AnyImage, se: FlatSE, mask: AnyImage) -> AnyImage:

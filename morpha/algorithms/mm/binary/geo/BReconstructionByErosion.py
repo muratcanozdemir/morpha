@@ -9,8 +9,9 @@ from ....._typing import UNSET
 from .....Algorithm import Algorithm
 from .....Image import Image
 from .....util.se import FlatSE
-from ....arithmetic.Equal import Equal
 from ....arithmetic.Maximum import Maximum
+from ....arithmetic.Minimum import Minimum
+from ..._iterate import untilStable
 from .BGeodesicErosion import BGeodesicErosion
 
 
@@ -31,11 +32,12 @@ class BReconstructionByErosion(Algorithm):
         mask = self.mask.newInstance(False)
         mask.setBooleanArray(self.mask.getBooleanArray())
         self.output = Maximum.invoke(marker, mask)
-        while True:
-            tmp = self.output
-            self.output = BGeodesicErosion.invoke(tmp, self.se, self.mask)
-            if Equal.invoke(tmp, self.output):
-                break
+        # Each step keeps the pixel among its own samples, so that the steps are monotone and
+        # end even for an element without its centre.
+        self.output = untilStable(
+            self.output,
+            lambda image: Minimum.invoke(image, BGeodesicErosion.invoke(image, self.se, self.mask)),
+        )
 
     @staticmethod
     def invoke(marker: AnyImage, se: FlatSE, mask: AnyImage) -> AnyImage:

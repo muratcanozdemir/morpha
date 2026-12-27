@@ -15,7 +15,9 @@
   largest; an int32 level reads as the nearest byte.
 - The vector erosions, dilations and everything built on them ignore samples
   outside the image, as the gray and binary ones do. The rank filters replicate
-  the border instead, so that every rank exists at every pixel.
+  the border instead, so that every rank exists at every pixel. `GRankFilter`,
+  `GMedianFilter`, `GMedianMinimum` and `MRankFilter` take the element reflected
+  through its centre, as a dilation does; this matters only for an asymmetric one.
 - Transcendental functions go through `morpha._numerics`, so results are the
   same bit for bit on every platform with the Rust extension; the pure-Python
   fallback uses the platform's libm. `PCA` also differs: it uses the platform's
@@ -40,7 +42,10 @@
 - The binary geodesic operators, `BFillHole` and `BClearBorderObjects` read
   every argument as binary, so their results are binary too.
 - The reconstructions first limit the marker to the mask, keep the pixel values
-  as they are (no rounding to 256 levels) and raise on NaN.
+  as they are (no rounding to 256 levels) and raise on NaN. A step never takes a
+  pixel back, so they end for an element without its centre too.
+- `CompositeOrdering` is a majority vote and not transitive. Where that leads a
+  vectorial reconstruction or `MLambdaLeveling` round a cycle, it raises.
 - Regional maxima and minima are exact for every image type, and are marked with
   one grey level (1/255).
 - The levelings keep the pixel values as they are; `lambda_` counts grey levels

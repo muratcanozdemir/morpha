@@ -7,6 +7,7 @@ import numpy as np
 from ..._typing import AnyImage
 from ..._typing import UNSET
 from ...Algorithm import Algorithm
+from ...BooleanImage import BooleanImage
 from ...GlobalException import GlobalException
 from ...Image import Image
 from ...util.se import FlatSE
@@ -29,7 +30,7 @@ class PetioleRemoval(Algorithm):
         if cdim != 1:
             raise GlobalException("Only single-channel images are supported")
 
-        self.output = self.input.newInstance(True)
+        self.output = BooleanImage(self.input, True)
         shape = self.input.getBooleanArray().reshape(self.input.getYDim(), self.input.getXDim())
 
         self.input = BTopHat.invoke(self.input, FlatSE.hLine(31))

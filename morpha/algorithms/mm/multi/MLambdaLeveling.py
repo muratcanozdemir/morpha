@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import numpy as np
-
 from ...._typing import AnyImage
 from ...._typing import UNSET
 from ...._validate import requireNoNaN, requireSameDimensions
@@ -14,6 +12,7 @@ from ....Image import Image
 from ....util.ordering import AlgebraicOrdering
 from ....util.se import FlatSE
 from ....util.Tools import Tools
+from .._iterate import untilStable
 
 _BYTE_TO_DOUBLE = DoubleImage.byteToDouble
 
@@ -43,12 +42,7 @@ class MLambdaLeveling(Algorithm):
         # Double if either argument is, so that no input value is quantised.
         if isinstance(self.input, DoubleImage):
             self.marker = DoubleImage(self.marker, True)
-        while True:
-            tmp = self.marker
-            self.marker = self._level(self.marker, self.input)
-            if np.array_equal(self.marker.getDoubleArray(), tmp.getDoubleArray()):
-                break
-        self.output = self.marker
+        self.output = untilStable(self.marker, lambda marker: self._level(marker, self.input))
 
     def _level(self, marker: Image, input: Image) -> Image:
         tmp = marker.newInstance(True)

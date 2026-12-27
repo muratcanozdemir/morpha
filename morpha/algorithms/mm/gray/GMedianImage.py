@@ -3,13 +3,14 @@
 
 from __future__ import annotations
 
+import numpy as np
+
 from ...._typing import AnyImage
 from ...._typing import UNSET
 from ....Algorithm import Algorithm
 from ....GlobalException import GlobalException
 from ....Image import Image
 from ....util.se import FlatSE
-from ...arithmetic.Equal import Equal
 from ...arithmetic.Maximum import Maximum
 from ...arithmetic.Minimum import Minimum
 from .GDilation import GDilation
@@ -38,7 +39,7 @@ class GMedianImage(Algorithm):
             z = GDilation.invoke(z, se)
             w = GErosion.invoke(w, se)
             m = Maximum.invoke(Minimum.invoke(z, w), tmp)
-            if Equal.invoke(m, tmp):
+            if np.array_equal(m.getDoubleArray(), tmp.getDoubleArray(), equal_nan=True):
                 break
         self.output = m
 

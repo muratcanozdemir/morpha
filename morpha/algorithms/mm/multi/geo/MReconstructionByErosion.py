@@ -9,8 +9,9 @@ from .....Algorithm import Algorithm
 from .....Image import Image
 from .....util.ordering import AlgebraicOrdering
 from .....util.se import FlatSE
-from ....arithmetic.Equal import Equal
 from ....arithmetic.VectorialMaximum import VectorialMaximum
+from ....arithmetic.VectorialMinimum import VectorialMinimum
+from ..._iterate import untilStable
 from .MGeodesicErosion import MGeodesicErosion
 
 
@@ -29,11 +30,16 @@ class MReconstructionByErosion(Algorithm):
         requireNoNaN(self.inputImage, self.mask)
         # The first marker must lie on the right side of the mask, as the later ones do.
         self.output = VectorialMaximum.invoke(self.inputImage, self.mask, self.or_)
-        while True:
-            tmp = self.output
-            self.output = MGeodesicErosion.invoke(tmp, self.se, self.mask, self.or_)
-            if Equal.invoke(tmp, self.output):
-                break
+        # Each step keeps the pixel unless a sample lies strictly beyond it, so that an element
+        # without its centre ends too.
+        self.output = untilStable(
+            self.output,
+            lambda image: VectorialMinimum.invoke(
+                image,
+                MGeodesicErosion.invoke(image, self.se, self.mask, self.or_),
+                self.or_,
+            ),
+        )
 
     @staticmethod
     def invoke(image: AnyImage, se: FlatSE, mask: AnyImage, or_: AlgebraicOrdering) -> AnyImage:

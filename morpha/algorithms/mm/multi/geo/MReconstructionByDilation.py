@@ -9,8 +9,9 @@ from .....Algorithm import Algorithm
 from .....Image import Image
 from .....util.ordering import AlgebraicOrdering
 from .....util.se import FlatSE
-from ....arithmetic.Equal import Equal
+from ....arithmetic.VectorialMaximum import VectorialMaximum
 from ....arithmetic.VectorialMinimum import VectorialMinimum
+from ..._iterate import untilStable
 from .MGeodesicDilation import MGeodesicDilation
 
 
@@ -29,11 +30,16 @@ class MReconstructionByDilation(Algorithm):
         requireNoNaN(self.input, self.mask)
         # The first marker must lie on the right side of the mask, as the later ones do.
         self.output = VectorialMinimum.invoke(self.input, self.mask, self.or_)
-        while True:
-            tmp = self.output
-            self.output = MGeodesicDilation.invoke(tmp, self.se, self.mask, self.or_)
-            if Equal.invoke(tmp, self.output):
-                break
+        # Each step keeps the pixel unless a sample lies strictly beyond it, so that an element
+        # without its centre ends too.
+        self.output = untilStable(
+            self.output,
+            lambda image: VectorialMaximum.invoke(
+                MGeodesicDilation.invoke(image, self.se, self.mask, self.or_),
+                image,
+                self.or_,
+            ),
+        )
 
     @staticmethod
     def invoke(image: AnyImage, se: FlatSE, mask: AnyImage, or_: AlgebraicOrdering) -> AnyImage:

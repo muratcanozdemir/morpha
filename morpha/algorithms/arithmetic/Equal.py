@@ -1,4 +1,5 @@
-"""Whether two images are equal within ``Tools.epsilon``."""
+"""Whether two images are equal: exactly for two ``IntegerImage``s, whose neighbouring levels
+are closer than ``Tools.epsilon``, and within it for the rest."""
 
 from __future__ import annotations
 
@@ -8,6 +9,7 @@ from ..._typing import UNSET
 from ...Algorithm import Algorithm
 from ...GlobalException import GlobalException
 from ...Image import Image
+from ...IntegerImage import IntegerImage
 from ...util.Tools import Tools
 
 
@@ -23,6 +25,10 @@ class Equal(Algorithm):
     def execute(self) -> None:
         if not self.input1.hasSameDimensionsAs(self.input2):
             raise GlobalException("The arguments must have the same dimensions")
+
+        if isinstance(self.input1, IntegerImage) and isinstance(self.input2, IntegerImage):
+            self.output = bool(np.array_equal(self.input1.getIntArray(), self.input2.getIntArray()))
+            return
 
         p1 = self.input1.getDoubleArray()
         p2 = self.input2.getDoubleArray()
