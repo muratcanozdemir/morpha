@@ -15,7 +15,7 @@ TWO_PI = math.tau
 
 
 class NonFlatSE(DoubleImage):
-    __slots__ = ("center", "coords")
+    __slots__ = ("center", "coords", "_coordsKey")
 
     def __init__(self, *args):
         """NonFlatSE(center, DoubleImage) | (center, kernel2d) | (NonFlatSE)."""
@@ -31,6 +31,7 @@ class NonFlatSE(DoubleImage):
                 super().__init__(src)  # 2-D kernel, indexed [y][x]
             self.center = center
         self.coords = None
+        self._coordsKey: tuple[bytes, int, int] | None = None
 
     # ------------------------------------------------------------------
     @staticmethod
@@ -156,7 +157,9 @@ class NonFlatSE(DoubleImage):
 
     def getCoords(self):
         """Offsets of every coefficient that is not NaN, the centre first."""
-        if self.coords is not None:
+        # Cached until the set of NaN weights or the centre changes.
+        key = (np.isnan(self.getDoubleArray()).tobytes(), self.center.x, self.center.y)
+        if self.coords is not None and key == self._coordsKey:
             return self.coords
         inside = [
             Point(x - self.center.x, y - self.center.y)
@@ -165,4 +168,5 @@ class NonFlatSE(DoubleImage):
             if not math.isnan(self.getXYDouble(x, y))
         ]
         self.coords = sorted(inside, key=lambda p: p.x != 0 or p.y != 0)
+        self._coordsKey = key
         return self.coords

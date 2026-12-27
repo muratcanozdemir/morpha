@@ -63,7 +63,7 @@ class Distance:
 
         Deprecated: use NumPy.
 
-        NumPy: ``np.sqrt(1 - np.sqrt(np.multiply(p, q)).sum() / np.sqrt(np.sum(p) * np.sum(q)))``
+        NumPy: ``np.sqrt(max(1 - np.sqrt(np.multiply(p, q)).sum() / np.sqrt(np.sum(p) * np.sum(q)), 0))``
         """
         if len(p) != len(q):
             return Distance._mismatch()
@@ -180,7 +180,7 @@ class Distance:
 
         Deprecated: use NumPy.
 
-        NumPy: ``(np.subtract(p, q) ** 2 / np.add(p, q)).sum()``
+        NumPy: ``(np.subtract(p, q) ** 2 / np.where(np.add(p, q) == 0, 1, np.add(p, q))).sum()``
         """
         if len(p) != len(q):
             return Distance._mismatch()

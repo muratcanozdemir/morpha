@@ -382,7 +382,7 @@ def test_gabor_statistics_are_those_of_scipy_convolution():
         size = scale * 60 // 2 + 1
         x, y = np.meshgrid(np.arange(size) - size // 2, np.arange(size) - size // 2)
         kernel = 0
-        for turn in np.arange(6) * np.pi / 3:
+        for turn in np.arange(6) * np.pi / 6:
             u = x * np.cos(turn) + y * np.sin(turn)
             v = -x * np.sin(turn) + y * np.cos(turn)
             envelope = np.exp(-((u / sigma) ** 2 + (v * 0.5 / sigma) ** 2) / 2)

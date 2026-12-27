@@ -24,14 +24,25 @@ TWO_PI = math.tau
 
 
 class FlatSE(BooleanImage):
-    __slots__ = ("center", "coords", "listCoords", "BOX")
+    __slots__ = ("center", "coords", "listCoords", "_box", "_coordsKey")
 
     def __init__(self, xdim: int, ydim: int, center: Point):
         super().__init__(xdim, ydim, 1)
         self.center = center
         self.coords: list[Point] | None = None
         self.listCoords: list[Point] | None = None
-        self.BOX = False
+        self._coordsKey: tuple[bytes, int, int] | None = None
+        self._box = False
+
+    @property
+    def BOX(self) -> bool:
+        """Whether the element is a full rectangle, so that it splits into two lines. Clearing
+        any of its pixels makes it False."""
+        return self._box and bool(self.getBooleanArray().all())
+
+    @BOX.setter
+    def BOX(self, value: bool) -> None:
+        self._box = value
 
     # ------------------------------------------------------------------
     @staticmethod
@@ -290,9 +301,11 @@ class FlatSE(BooleanImage):
         """Set pixels as (dx, dy) offsets from the centre, centre first. The centre may lie
         outside the element, which only shifts the offsets.
 
-        Cached after the first call. Callers must not mutate the returned Points.
+        Cached until the pixels or the centre change. Callers must not mutate the returned
+        Points.
         """
-        if self.coords is not None:
+        key = (self.getBooleanArray().tobytes(), self.center.x, self.center.y)
+        if self.coords is not None and key == self._coordsKey:
             return self.coords
 
         size = 0
@@ -315,6 +328,7 @@ class FlatSE(BooleanImage):
                     coords[k] = Point(x - self.center.x, y - self.center.y)
                     k += 1
         self.coords = coords
+        self._coordsKey = key
         return coords
 
     @deprecated("getCoords")

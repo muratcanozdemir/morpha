@@ -48,8 +48,9 @@ class ZernikeMoment(Algorithm):
         # rotated images have the same magnitudes.
         i_0 = (self.xdim - 1) / 2.0
         j_0 = (self.ydim - 1) / 2.0
-        i_scale = math.sqrt(2.0) * i_0
-        j_scale = math.sqrt(2.0) * j_0
+        # A side of one pixel has only its centre, at 0.
+        i_scale = math.sqrt(2.0) * i_0 or 1.0
+        j_scale = math.sqrt(2.0) * j_0 or 1.0
 
         _y, _x = np.mgrid[0 : self.ydim, 0 : self.xdim]
         with np.errstate(divide="ignore", invalid="ignore"):

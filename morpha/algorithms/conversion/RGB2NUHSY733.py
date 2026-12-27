@@ -52,8 +52,9 @@ class RGB2NUHSY733(Algorithm):
 
         sat = np.maximum(r, np.maximum(g, b)) - np.minimum(r, np.minimum(g, b))
 
-        satOut = trunc_int32_arr(np.floor(255.0 * sat / 86.0))
-        lumOut = trunc_int32_arr(np.floor(255.0 * y_ / 86.0))
+        # Rounding noise is snapped before flooring: 89/255 - 3/255 is not quite 86/255.
+        satOut = trunc_int32_arr(np.floor(np.round(255.0 * sat / 86.0, 9)))
+        lumOut = trunc_int32_arr(np.floor(np.round(255.0 * y_ / 86.0, 9)))
 
         hueScaled = trunc_int32_arr(np.floor(hue0 * 360.0))
         hueOut = np.select(

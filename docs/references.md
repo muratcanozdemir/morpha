@@ -47,7 +47,7 @@ Used by `texture.AttributeProfile`.
 
 ## Douglas and Peucker (1973)
 
-Algorithms for the reduction of the number of points required to represent a digitized line. Cartographica 10, 112-122. [doi:10.3138/FM57-6770-U75U-7727](https://doi.org/10.3138/FM57-6770-U75U-7727)
+Algorithms for the reduction of the number of points required to represent a digitized line or its caricature. Cartographica 10, 112-122. [doi:10.3138/FM57-6770-U75U-7727](https://doi.org/10.3138/FM57-6770-U75U-7727)
 
 Used by `shape.DominantPointsDetection`.
 
@@ -99,7 +99,7 @@ Image filtering using morphological amoebas. Image and Vision Computing 25, 395-
 
 Used by `mm.gray.adaptive.ComputeSEs`.
 
-## Liu, Zhang, Hou and Li (2010)
+## Liu, Zhang, Hou, Li and Yang (2010)
 
 Image retrieval based on multi-texton histogram. Pattern Recognition 43, 2380-2389. [doi:10.1016/j.patcog.2010.02.012](https://doi.org/10.1016/j.patcog.2010.02.012)
 
@@ -179,7 +179,7 @@ Used by `statistical.ZernikeMoment`, `shape.ZernikeMoments`.
 
 ## Vincent (1993)
 
-Morphological grayscale reconstruction in image analysis. IEEE TIP 2, 176-201. [doi:10.1109/83.217222](https://doi.org/10.1109/83.217222)
+Morphological grayscale reconstruction in image analysis: applications and efficient algorithms. IEEE TIP 2, 176-201. [doi:10.1109/83.217222](https://doi.org/10.1109/83.217222)
 
 Used by `mm.gray.geo.FastGrayReconstruction`, `mm.multi.geo.MFastReconstruction`.
 
