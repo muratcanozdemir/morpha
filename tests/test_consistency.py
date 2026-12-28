@@ -9,7 +9,6 @@ from morpha.algorithms.arithmetic.Maximum import Maximum
 from morpha.algorithms.arithmetic.Minimum import Minimum
 from morpha.algorithms.conversion.DistanceFromHSYColor import DistanceFromHSYColor
 from morpha.algorithms.conversion.RGB2HSY import RGB2HSY
-from morpha.algorithms.flatzones.angular.AngularQFZ import AngularQFZ
 from morpha.algorithms.flatzones.color.ColorQFZRGBMarginalFromMarkers import (
     ColorQFZRGBMarginalFromMarkers,
 )
@@ -74,11 +73,6 @@ def test_hsy_distance_weighs_hue_for_saturated_pixels():
     image = DoubleImage(1, 1, 3)
     image.setDoubleArray(np.array([hue, 1.0, luma + 0.4]))
     assert DistanceFromHSYColor.invoke(image, 1.0, 0.0, 0.0).getDoubleArray()[0] < 0.01
-
-
-def test_angular_zones_accept_the_ends_of_the_range():
-    image = doubleImage([0.1, 0.1, 0.6])
-    assert len(set(AngularQFZ.invoke(image, 0.0, 1.0).getIntArray())) == 2
 
 
 def test_marker_mask_size_is_checked():

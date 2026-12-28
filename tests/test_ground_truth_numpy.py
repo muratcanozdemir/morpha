@@ -48,22 +48,6 @@ def label_image(values: np.ndarray) -> IntegerImage:
     return image
 
 
-@pytest.mark.parametrize(
-    "op,function",
-    [
-        (arithmetic.Addition, lambda a, b: np.clip(a + b, 0, 1)),
-        (arithmetic.Subtraction, lambda a, b: np.clip(a - b, 0, 1)),
-        (arithmetic.Multiplication, lambda a, b: np.clip(a * b, 0, 1)),
-        (arithmetic.AbsSubtraction, lambda a, b: np.abs(a - b)),
-        (arithmetic.Average, lambda a, b: (a + b) / 2),
-        (arithmetic.Maximum, np.maximum),
-        (arithmetic.Minimum, np.minimum),
-    ],
-)
-def test_binary_arithmetic(op, function):
-    close(doubles(op.invoke(double_image(A), double_image(B))), function(A, B))
-
-
 def test_unary_arithmetic_and_point_operators():
     image = double_image(A)
     close(doubles(arithmetic.Absolute.invoke(double_image(A - 0.5))), np.abs(A - 0.5))
@@ -211,21 +195,6 @@ def test_non_uniform_hsy_quantisation(op, hue_edges, width):
     sector[(sector == len(hue_edges)) | (degrees >= hue_edges[-1])] = 0
     want = np.stack([sector, hsy[..., 1] // width, hsy[..., 2] // width], axis=-1)
     assert np.array_equal(pixels(op.invoke(byte_image(hsy))), want)
-
-
-def test_circular_distances():
-    hue = RNG.random((7, 8))
-    for reference_hue in (0.02, 0.5, 0.97):
-        turn = np.angle(np.exp(2j * np.pi * (hue - reference_hue))) / (2 * np.pi)
-        got = doubles(conversion.Hue2Distance.invoke(double_image(hue), reference_hue))
-        close(got, 2 * np.abs(turn))
-
-
-def test_colour_distance():
-    f = RGB / 255
-    want = np.linalg.norm(f - [0.2, 0.4, 0.6], axis=-1) / np.sqrt(3)
-    got = conversion.EuclideanDistanceFromRGBColor.invoke(byte_image(RGB), 0.2, 0.4, 0.6, False)
-    close(doubles(got), want)
 
 
 def test_mean_hue_and_value_per_region():

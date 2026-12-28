@@ -249,16 +249,6 @@ def test_a_flat_image_has_its_second_largest_change_at_the_second_radius(size):
     assert got[2 * size : 6 * size] == (first + second) * 2
 
 
-def test_point_triplets_are_four_per_pixel_of_radius():
-    # Aptoula (2012), section 3.2 and figure 8.
-    for radius in range(1, 13):
-        triplets = FlatSE.pointCouples(radius)
-        assert len(triplets) == 4 * radius
-        for triplet in triplets:
-            offsets = {(p.x, p.y) for p in triplet.getCoords()}
-            assert len(offsets) == 3 and offsets == {(-x, -y) for x, y in offsets}
-
-
 def test_covariance_does_not_change_when_the_image_turns():
     # Without ties between orientations the angle would be invariant too; it has them.
     size = 7

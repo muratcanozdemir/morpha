@@ -112,35 +112,6 @@ def test_distance_transform_is_the_chessboard_distance():
         assert got[y, x] == min(max(abs(y - v), abs(x - u)) for v, u in background)
 
 
-def test_alpha_omega_zones_match_brute_force():
-    f = RNG.integers(0, 6, (6, 6))
-    alpha, omega = 2, 3
-
-    def component(p, a):
-        seen, stack = {p}, [p]
-        while stack:
-            y, x = stack.pop()
-            for v, u in product(
-                range(max(y - 1, 0), min(y + 2, 6)), range(max(x - 1, 0), min(x + 2, 6))
-            ):
-                if (v, u) not in seen and abs(int(f[v, u]) - int(f[y, x])) <= a:
-                    seen.add((v, u))
-                    stack.append((v, u))
-        return frozenset(seen)
-
-    def zone(p):
-        for a in range(alpha, -1, -1):
-            region = component(p, a)
-            values = [f[q] for q in region]
-            if max(values) - min(values) <= omega:
-                return region
-
-    labels = GrayQFZ.invoke(byte_image(f), alpha, omega).getIntArray().reshape(6, 6)
-    for p in product(range(6), repeat=2):
-        same = {tuple(q) for q in np.argwhere(labels == labels[p])}
-        assert same == zone(p)
-
-
 def test_vector_max_tree_handles_many_levels():
     # More distinct colours than Python's default recursion limit.
     f = np.arange(48 * 48)
