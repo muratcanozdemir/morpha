@@ -9,7 +9,7 @@ import numpy as np
 import pytest
 from _images import byte_image, double_image, doubles, pixels
 
-from morpha import ByteImage, DoubleImage, IntegerImage
+from morpha import ByteImage, DoubleImage, GlobalException, IntegerImage
 from morpha.algorithms import arithmetic, conversion, logical, point
 from morpha.util.ordering.Lexico import Lexico
 
@@ -183,3 +183,70 @@ def test_integer_images_round_trip_bytes():
     image.setDoubleArray(np.arange(256) / 255.0)
     assert image.getByteArray().tolist() == list(range(256))
     assert image.getDoubleArray()[[0, 255]].tolist() == [0.0, 1.0]
+
+
+# Values outside [0, 1], which only a DoubleImage holds, show where each operator clips.
+WIDE_X = np.array([[-1.5, -0.2, 0.25, 0.75, 1.5, 3.0]])
+WIDE_Y = np.array([[0.5, -0.5, 0.5, 0.75, 1.5, -0.5]])
+
+
+@pytest.mark.parametrize(
+    "name, law",
+    [
+        ("Addition", lambda x, y: np.clip(x + y, 0, 1)),
+        ("Subtraction", lambda x, y: np.clip(x - y, 0, 1)),
+        ("Multiplication", lambda x, y: np.clip(x * y, 0, 1)),
+        ("Average", lambda x, y: (x + y) / 2),
+        ("AbsSubtraction", lambda x, y: np.abs(x - y)),
+        ("Maximum", np.maximum),
+        ("Minimum", np.minimum),
+    ],
+)
+def test_binary_arithmetic_on_wide_and_mixed_images(name, law):
+    operator = getattr(arithmetic, name)
+    close(operator.invoke(double_image(WIDE_X), double_image(WIDE_Y)), law(WIDE_X, WIDE_Y), 0)
+    # One DoubleImage, on either side, is enough for a double result that keeps every value.
+    byte, wide = A[:1, :6, 0], WIDE_X
+    for first, second, x, y in [
+        (byte_image(byte), double_image(wide), byte / 255.0, wide),
+        (double_image(wide), byte_image(byte), wide, byte / 255.0),
+    ]:
+        result = operator.invoke(first, second)
+        assert isinstance(result, DoubleImage)
+        close(result, law(x, y), 0)
+
+
+@pytest.mark.parametrize("constant", [-0.5, 0.5])
+def test_constant_arithmetic_clips_a_double_image(constant):
+    image = double_image(WIDE_X)
+    close(arithmetic.AdditionC.invoke(image, constant), np.clip(WIDE_X + constant, 0, 1), 0)
+    close(arithmetic.SubtractionC.invoke(image, constant), np.clip(WIDE_X - constant, 0, 1), 0)
+
+
+@pytest.mark.parametrize("bit", [0, 9])
+def test_quantization_rejects_a_bit_count_outside_a_byte(bit):
+    with pytest.raises(GlobalException):
+        logical.Quantization.invoke(byte_image(A), bit)
+
+
+def test_equal_allows_for_rounding_only():
+    half = double_image(np.array([[0.5]]))
+    assert arithmetic.Equal.invoke(half, double_image(np.array([[0.5 + 3e-9]])))
+    assert not arithmetic.Equal.invoke(half, double_image(np.array([[0.5 + 3e-8]])))
+    # Against anything but another IntegerImage, the tolerance applies to integers too.
+    levels = IntegerImage(1, 1, 1)
+    levels.setDoubleArray(np.array([0.5]))
+    assert arithmetic.Equal.invoke(levels, double_image(np.array([[0.5 + 3e-9]])))
+    assert arithmetic.Equal.invoke(double_image(np.array([[0.5 + 3e-9]])), levels)
+
+
+def test_arithmetic_on_infinities_does_not_warn():
+    # RuntimeWarning is an error under pytest, so an unguarded inf - inf fails here.
+    x = double_image(np.array([[np.inf, np.inf, 0.0]]))
+    y = double_image(np.array([[np.inf, -np.inf, np.inf]]))
+    for name in ("Addition", "Subtraction", "AbsSubtraction", "Multiplication", "Average"):
+        getattr(arithmetic, name).invoke(x, y)
+    arithmetic.AdditionC.invoke(x, -np.inf)
+    arithmetic.SubtractionC.invoke(x, np.inf)
+    assert arithmetic.Equal.invoke(x, x)
+    assert not arithmetic.Equal.invoke(x, y)

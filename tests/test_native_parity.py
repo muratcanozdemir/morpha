@@ -329,3 +329,62 @@ def test_component_trees(monkeypatch, shape, algorithm):
         native, pure = run_both(monkeypatch, lambda: algorithm.invoke(pixels))
         assert native.parent.tobytes() == pure.parent.tobytes()
         assert native.altitude.tobytes() == pure.altitude.tobytes()
+
+
+@pytest.mark.parametrize(
+    "spatial,band", [(1.0, 3.0), (2.0, 6.0), (3.5, 12.0), (6.0, 4.0), (1e3, 3.0), (1e3, 9.0)]
+)
+def test_mean_shift_climbs_of_many_steps(spatial, band):
+    # Gentle slopes, where the mode drifts for many steps and the stopping rule tells.
+    rng = np.random.default_rng(51)
+    for xdim, ydim in [(23, 4), (4, 23), (16, 15)]:
+        y, x = np.divmod(np.arange(xdim * ydim), xdim)
+        colors = np.stack([x * 1.7, y * 1.3, (x + y) * 0.6], axis=1)
+        # ``flat`` moves the position alone; whole colour steps put pixels right on the band.
+        for flat, noise in ((1, 0.0), (1, 0.05), (1, 1.0), (0, 0.0), (0, 0.01)):
+            noisy = flat * colors + noise * rng.random(colors.shape)
+            a = _modes(noisy, xdim, ydim, spatial, band)
+            with pytest.MonkeyPatch.context() as patch:
+                patch.setattr(_accel, "native", None)
+                b = _modes(noisy, xdim, ydim, spatial, band)
+            for native, pure in zip(a, b):
+                assert native.tobytes() == pure.tobytes()
+
+    steps = np.repeat(np.arange(23.0) % 7 * 3, 3).reshape(-1, 3) * [1, 0, 0]
+    a = _modes(steps, 23, 1, spatial, 3.0)
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(_accel, "native", None)
+        b = _modes(steps, 23, 1, spatial, 3.0)
+    for native, pure in zip(a, b):
+        assert native.tobytes() == pure.tobytes()
+
+
+def test_tree_of_shapes_of_many_small_images(monkeypatch):
+    rng = np.random.default_rng(52)
+    for _ in range(300):
+        xdim, ydim = rng.integers(1, 7, 2).tolist()
+        img = gray(xdim, ydim, rng, int(rng.integers(2, 6)))
+        a, b = run_both(monkeypatch, lambda: TreeOfShapes.invoke(img))
+        np.testing.assert_array_equal(a.parent, b.parent)
+        np.testing.assert_array_equal(a.altitude, b.altitude)
+
+
+@pytest.mark.parametrize(
+    "call",
+    [
+        lambda n, short: n.amoeba_masks(short, 2, 2, 1, 1.0),
+        lambda n, short: n.gray_reconstruction(short, bytes(32), 2, 2, 8, False),
+        lambda n, short: n.gray_area_opening(bytes(7), 2, 2, 1),
+        lambda n, short: n.mean_shift_modes(bytes(88), 2, 2, 1.0, 1.0),
+        lambda n, short: n.vector_extremum(short, 2, 2, 1, [(0, 0)], 0, True),
+        lambda n, short: n.watershed_channel(bytes(3), 2, 2, 8),
+        lambda n, short: n.binary_tree(2, np.array([2], "<i8").tobytes(), bytes(8)),
+        lambda n, short: n.binary_tree(2**62, b"", b""),
+        lambda n, short: n.tree_of_shapes(b"", b"", 0, 1, b"", b""),
+    ],
+    ids=["amoeba", "reconstruction", "area", "meanshift", "vector", "watershed", "index",
+         "too_many_leaves", "empty_grid"],
+)  # fmt: skip
+def test_the_kernels_refuse_buffers_that_do_not_fit(call):
+    with pytest.raises(ValueError):
+        call(NATIVE, bytes(31))
