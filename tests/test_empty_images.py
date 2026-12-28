@@ -44,7 +44,7 @@ def _call(feature, image):
     return feature.invoke(*arguments)
 
 
-@pytest.mark.parametrize("feature", _features(), ids=lambda cls: cls.__name__)
+@pytest.mark.parametrize("feature", list(_features()), ids=lambda cls: cls.__name__)
 @pytest.mark.parametrize("shape", [(12, 12), (12, 12, 3)], ids=["gray", "colour"])
 def test_no_nan_from_an_empty_image(feature, shape):
     try:

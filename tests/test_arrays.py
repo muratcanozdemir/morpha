@@ -44,6 +44,6 @@ def _algorithms():
                 yield value
 
 
-@pytest.mark.parametrize("cls", _algorithms(), ids=lambda cls: cls.__name__)
+@pytest.mark.parametrize("cls", list(_algorithms()), ids=lambda cls: cls.__name__)
 def test_every_invoke_is_wrapped(cls):
     assert hasattr(cls.invoke, "__wrapped__")

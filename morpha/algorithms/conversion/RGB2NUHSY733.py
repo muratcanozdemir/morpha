@@ -56,7 +56,7 @@ class RGB2NUHSY733(Algorithm):
         satOut = trunc_int32_arr(np.floor(np.round(255.0 * sat / 86.0, 9)))
         lumOut = trunc_int32_arr(np.floor(np.round(255.0 * y_ / 86.0, 9)))
 
-        hueScaled = trunc_int32_arr(np.floor(hue0 * 360.0))
+        hueScaled = trunc_int32_arr(np.floor(np.round(hue0 * 360.0, 9)))
         hueOut = np.select(
             [
                 (hueScaled >= 330) | (hueScaled <= 22),
