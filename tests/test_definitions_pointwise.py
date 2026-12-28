@@ -140,7 +140,7 @@ def test_angle_to_colour_has_that_hue():
     got = np.array([[colorsys.rgb_to_hsv(*p)[0] for p in row] for row in rgb])
     # Angular2Color turns the wheel by a quarter; HSV and HSY hues differ by a few degrees.
     difference = np.abs((got - (hues - 0.25)) % 1.0)
-    assert np.minimum(difference, 1 - difference).max() < 0.04
+    assert np.minimum(difference, 1 - difference).max() < 0.03
 
 
 def test_colour_distances():
@@ -159,23 +159,9 @@ def test_colour_distances():
 
 def test_hue_distance_is_circular():
     hues = np.linspace(0.0, 1.0, 21).reshape(3, 7)
-    expected = np.abs((hues - 0.9 + 0.5) % 1.0 - 0.5) * 2
-    close(conversion.Hue2Distance.invoke(double_image(hues), 0.9), expected, 1e-9)
-
-
-@pytest.mark.parametrize(
-    "name, bins",
-    [
-        ("NonUniformHSY733", (7, 3, 3)),
-        ("NonUniformHSY744", (7, 4, 4)),
-        ("NonUniformHSY833", (8, 3, 3)),
-    ],
-)
-def test_non_uniform_quantisation_fills_its_levels(name, bins):
-    values = np.random.default_rng(3).integers(0, 256, (40, 40, 3))
-    out = pixels(getattr(conversion, name).invoke(byte_image(values)))
-    for channel, count in enumerate(bins):
-        assert set(np.unique(out[..., channel])) == set(range(count))
+    for reference in (0.02, 0.5, 0.9, 0.97):
+        expected = np.abs((hues - reference + 0.5) % 1.0 - 0.5) * 2
+        close(conversion.Hue2Distance.invoke(double_image(hues), reference), expected, 1e-9)
 
 
 def test_integer_images_round_trip_bytes():

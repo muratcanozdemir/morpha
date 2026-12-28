@@ -279,6 +279,23 @@ def snapshot(value):
     return value if isinstance(value, (int, str, bool, type(None))) else type(value).__name__
 
 
+def check_type(algorithm: str, result) -> None:
+    """The package is typed: what ``invoke`` returns is what it says it returns."""
+    annotated = str(inspect.signature(ALGORITHMS[algorithm].invoke).return_annotation).strip("'")
+    if annotated == "AnyImage":
+        annotated = "Image"
+    elif not annotated.startswith("list"):
+        annotated = annotated.split(" | ")[0]  # images in, so not the array alternative
+    if annotated in ("float", "int", "bool"):
+        assert type(result).__name__ == annotated
+    elif annotated.startswith("list"):
+        assert type(result) is list
+        if annotated in ("list[float]", "list[int]"):
+            assert {type(v).__name__ for v in result} <= {annotated[5:-1]}
+    elif annotated.endswith("Image"):
+        assert isinstance(result, Image)
+
+
 def run(algorithm: str, args: list):
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
@@ -296,30 +313,10 @@ def test_algorithm(algorithm, kind):
     first = run(algorithm, args)
     assert snapshot(args) == before, "an argument was changed"
     assert first is not None
+    if not (isinstance(first, str) and first.startswith("raised: ")):
+        check_type(algorithm, first)
     if not algorithm.startswith("noise."):
         assert snapshot(run(algorithm, arguments(algorithm, INPUTS[kind]))) == snapshot(first)
-
-
-@pytest.mark.parametrize("algorithm", ALGORITHMS)
-def test_result_has_the_annotated_type(algorithm):
-    """The package is typed: what ``invoke`` returns is what it says it returns."""
-    annotated = str(inspect.signature(ALGORITHMS[algorithm].invoke).return_annotation).strip("'")
-    if annotated == "AnyImage":
-        annotated = "Image"
-    elif not annotated.startswith("list"):
-        annotated = annotated.split(" | ")[0]  # images in, so not the array alternative
-    for make in INPUTS.values():
-        result = run(algorithm, arguments(algorithm, make))
-        if isinstance(result, str) and result.startswith("raised: "):
-            continue
-        if annotated in ("float", "int", "bool"):
-            assert type(result).__name__ == annotated
-        elif annotated.startswith("list"):
-            assert type(result) is list
-            if annotated in ("list[float]", "list[int]"):
-                assert {type(v).__name__ for v in result} <= {annotated[5:-1]}
-        elif annotated.endswith("Image"):
-            assert isinstance(result, Image)
 
 
 def parameters(kind: str) -> list:

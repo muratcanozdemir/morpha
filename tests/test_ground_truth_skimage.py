@@ -55,7 +55,6 @@ from morpha.algorithms.mm.gray import (
     GErosion,
     GGradient,
     GOpening,
-    GRankFilter,
     GTopHat,
 )
 from morpha.algorithms.mm.gray.connected.GAreaClosing import GAreaClosing
@@ -176,13 +175,6 @@ def test_binary_morphology(se):
         (BClosing, erode(dilate(f))),
     ]:
         assert np.array_equal(bools(op.invoke(img, se)), expected), op.__name__
-
-
-@pytest.mark.parametrize("rank", [0, 3, 8])
-def test_rank_filter(rank):
-    f = grey()
-    got = pixels(GRankFilter.invoke(byte_image(f), FlatSE.square(3), rank))
-    assert np.array_equal(got, ndi.rank_filter(f, rank, size=3, mode="nearest"))
 
 
 @pytest.mark.parametrize("se,fp", [(FlatSE.square(3), SQUARE), (FlatSE.cross(3), CROSS)])

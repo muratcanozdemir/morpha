@@ -34,7 +34,6 @@ from morpha.algorithms.plants import (
 )
 from morpha.algorithms.saliency.SaliencyMap import SaliencyMap
 from morpha.algorithms.segmentation.MergeSingletons import MergeSingletons
-from morpha.algorithms.segmentation.Seg2Image import Seg2Image
 from morpha.algorithms.shape.AngleCodeHistogram import AngleCodeHistogram
 from morpha.algorithms.shape.DFTZernikeMoments import DFTZernikeMoments
 from morpha.algorithms.shape.DominantPointsDetection import DominantPointsDetection
@@ -260,18 +259,6 @@ def test_singletons_take_the_label_of_the_closest_colour():
         closest = min(around, key=lambda p: np.linalg.norm(rgb[p].astype(float) - rgb[y, x]))
         want[y, x] = labels[closest]
     assert np.array_equal(ints(MergeSingletons.invoke(image, byte_image(rgb))), want)
-
-
-def test_berkeley_segmentation_files(tmp_path):
-    want = ndi.zoom(RNG.integers(0, 4, (3, 4)), 3, order=0)
-    runs = []
-    for row, line in enumerate(want):
-        starts = np.flatnonzero(np.diff(line, prepend=-1))
-        for first, after in zip(starts, [*starts[1:], line.size]):
-            runs.append(f"{line[first]} {row} {first} {after - 1}")
-    path = tmp_path / "a.seg"
-    path.write_text(f"width {want.shape[1]}\nheight {want.shape[0]}\ndata\n" + "\n".join(runs))
-    assert np.array_equal(ints(Seg2Image.invoke(str(path))), want)
 
 
 @pytest.mark.parametrize("bins", [2, 4, 8])

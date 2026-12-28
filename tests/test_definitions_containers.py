@@ -178,7 +178,7 @@ def test_a_radius_below_one_is_one(build):
 
 
 def test_disk_and_pixel_triplets():
-    for r in (1, 2, 4):
+    for r in range(1, 13):
         grid = product(range(-r, r + 1), repeat=2)
         assert _offsets(FlatSE.disk(r)) == {(x, y) for x, y in grid if x * x + y * y <= r * r}
         circle = _offsets(FlatSE.circle(r))

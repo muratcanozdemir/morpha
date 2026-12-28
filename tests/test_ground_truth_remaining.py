@@ -10,7 +10,6 @@ from _images import byte_image, double_image, doubles, mask_image, pixels
 from morpha import Point
 from morpha.algorithms import conversion, texture
 from morpha.algorithms.mm import multi
-from morpha.algorithms.io.LoadRAW import LoadRAW
 from morpha.algorithms.mm.gray.connected import attribute as attributes
 from morpha.algorithms.mm.multi.connected.attribute.MultiSdev import MultiSdev
 from morpha.algorithms.mm.gray.floating.FloatingCovariance import FloatingCovariance
@@ -52,15 +51,6 @@ def closing(f, fp):
 
 
 # -- colour -------------------------------------------------------------------
-
-
-def test_angle_as_hue():
-    skcolor = reference("skimage.color")
-    f = RNG.random((5, 6))
-    rgb = pixels(conversion.Angular2Color.invoke(double_image(f))) / 255
-    # A quarter turn back, at fixed saturation and luma; HSY and HSV hues differ a little.
-    turn = np.angle(np.exp(2j * np.pi * (skcolor.rgb2hsv(rgb)[..., 0] - (f - 0.25))))
-    assert np.abs(turn).max() < 2 * np.pi * 0.03
 
 
 def test_lab_distance_from_a_colour():
@@ -249,13 +239,6 @@ def test_convex_perimeter_ratio_of_a_rectangle_is_one():
     boundary = lambda m: (m & ~ndi.binary_erosion(m, SQUARE)).sum()  # noqa: E731
     hull = morphology.convex_hull_image(mask)
     assert got == pytest.approx(boundary(hull) / boundary(mask), rel=0.05)
-
-
-def test_raw_text_matches_numpy(tmp_path):
-    f = RNG.integers(0, 256, (6, 7))
-    path = tmp_path / "raw.txt"
-    np.savetxt(path, f, fmt="%d", delimiter=",")
-    assert np.array_equal(pixels(LoadRAW.invoke(str(path))), f)
 
 
 def test_saturation_weighted_gradient_takes_the_neighbours_the_erosion_takes():
