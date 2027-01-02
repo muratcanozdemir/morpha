@@ -52,6 +52,7 @@ nav:
       - noise: api/noise.md
       - plants: api/plants.md
       - point: api/point.md
+      - restoration: api/restoration.md
       - saliency: api/saliency.md
       - segmentation: api/segmentation.md
       - shape: api/shape.md
