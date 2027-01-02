@@ -69,6 +69,12 @@ A quasi-linear algorithm to compute the tree of shapes of nD images. ISMM, 98-11
 
 Used by `hierarchy.TreeOfShapes`.
 
+## Giakoumis, Nikolaidis and Pitas (2006)
+
+Digital image processing techniques for the detection and removal of cracks in digitized paintings. IEEE TIP 15, 178-188. [doi:10.1109/TIP.2005.860311](https://doi.org/10.1109/TIP.2005.860311)
+
+Used by `restoration.CrackRemoval`.
+
 ## Heijmans, Buckley and Talbot (2005)
 
 Path openings and closings. JMIV 22, 107-119. [doi:10.1007/s10851-005-4885-3](https://doi.org/10.1007/s10851-005-4885-3)
